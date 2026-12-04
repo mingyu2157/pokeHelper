@@ -368,21 +368,19 @@ resource "aws_ecs_task_definition" "backend" {
 # 눈에 보이게 늘면 ECS Service Connect 로 바꾼다. 그쪽은 태스크마다 Envoy
 # 프록시(~64MB)가 붙는 대신 왕복이 VPC 안에서 끝난다.
 #
-# ★★ `NEXT_PUBLIC_API_URL` 이 **없다** — 넣어도 동작하지 않기 때문이다 ★★
+# ★★ `NEXT_PUBLIC_API_URL` 이 **없다** — 넣어도 동작하지 않고, 필요도 없다 ★★
 #
 # Next.js 는 `NEXT_PUBLIC_*` 를 **빌드 시점에 번들에 인라인한다.** 런타임
-# 환경변수로 주면 브라우저 코드는 그 값을 보지 못한다. 그리고
-# `frontend/Dockerfile` 의 builder 스테이지는 그 변수를 받지 않으므로, 지금
-# 이미지의 브라우저 번들에는 `http://localhost:8000` 이 박혀 있다
-# (`frontend/src/lib/api/config.ts` 의 기본값).
+# 환경변수로 주면 브라우저 코드는 그 값을 보지 못한다.
 #
-# ★ 그래서 **클라이언트 컴포넌트 하나가 운영에서 깨진다** —
-#   `components/health-status.tsx` 가 브라우저에서 `/health` 를 직접 부른다.
-#   SSR 로 렌더되는 페이지는 정상이고(서버 쪽은 런타임에 읽는다), 그 위젯만
-#   실패한다. 고치려면 Dockerfile 에 build arg 를 추가해 다시 빌드해야 하고,
-#   그러면 **이미지가 도메인에 묶인다.** 트레이드오프가 있어 별건으로 둔다
-#   (JOURNAL 2026-11-24). 여기에 쓸모없는 환경변수를 넣어 "설정했다"고
-#   착각하게 만들지 않는다.
+# 2026-11-24 에는 그 결과로 브라우저 번들에 `http://localhost:8000` 이 박혀
+# 있었고, `components/health-status.tsx` 가 운영 방문자의 PC 를 불렀다
+# (JOURNAL 2026-11-24). ADR-024 로 **브라우저는 같은 오리진 상대 경로**
+# (`/health`)를 쓰게 바꿨다 — `alb.tf` 의 경로 규칙이 같은 도메인의 `/api/*`·`/health`
+# 를 백엔드로 보내므로 값 없이 닿는다. 이미지는 도메인에 묶이지 않는다.
+# 번들에 localhost 가 다시 박히면 CI 가 빌드 산출물을 검사해 깨진다.
+#
+# 여기에 쓸모없는 환경변수를 넣어 "설정했다"고 착각하게 만들지 않는다.
 ############################################################
 
 resource "aws_ecs_task_definition" "frontend" {

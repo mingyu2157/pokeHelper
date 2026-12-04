@@ -2388,3 +2388,42 @@
   (인스턴스가 그만큼만 살았다). "백업 7일 보존"을 "7일 전으로 돌아갈 수 있다"로
   읽으면 틀린다.
 - 소요: 10분
+
+## 2026-12-04 — 브라우저 번들의 `localhost:8000` 을 고쳤다 (11-24 항목의 해결)
+
+- 증상: 운영 홈의 "백엔드 연결 상태" 위젯이 `연결 실패: Failed to fetch`.
+  위젯이 찍은 요청 주소는 `GET http://localhost:8000/health`. 같은 시각에
+  주소창의 `https://<도메인>/health` 는 200, 서버에서 그리는 메타 현황 페이지도
+  정상이었다 (2026-12-02 사용자 확인). 원인은 2026-11-24 항목에 적어 두고 미뤘다.
+- 기대 동작: 브라우저가 같은 도메인의 `/health` 를 불러 200 을 받는다.
+- 재현 절차 (수정 전 커밋에서):
+  ```bash
+  cd /c/project/pokehelper
+  git checkout 4496288 -- frontend/src/lib/api/config.ts
+  docker build --target builder -t ph-fe-builder:before ./frontend
+  docker run --rm ph-fe-builder:before sh -c 'grep -rnoE "https?://(localhost|127\.0\.0\.1)(:[0-9]+)?" .next/static'
+  # → .next/static/chunks/<해시>.js:1:http://localhost:8000
+  git checkout HEAD -- frontend/src/lib/api/config.ts
+  ```
+- 원인: `NEXT_PUBLIC_*` 는 `next build` 때 번들에 인라인된다. 빌드 단계에 값이
+  없어 `fromEnv` 의 기본값 `http://localhost:8000` 이 박혔고, ECS 의 실행 시점
+  환경변수는 브라우저 코드에 닿지 않는다 (11-24 항목과 같다).
+- 해결: ADR-024 B안 — 브라우저용 주소를 "지정이 없으면 빈 문자열(같은 오리진
+  상대 경로)"로 바꿨다. 운영은 ALB 가 같은 도메인의 `/health`·`/api/*` 를 백엔드로
+  보낸다. 서버용 주소는 그대로다.
+  - 고친 뒤 같은 명령으로 빌드하면 grep 결과가 없고(종료 코드 1), 번들에는
+    `/health` 만 남는다.
+  - ★ CI frontend 작업에 같은 grep 을 넣었다. **수정 전 산출물에서 실패하는 것을
+    먼저 확인했다** — 결함을 못 보는 검사가 초록인 것은 검사가 아니다
+    (JOURNAL 2026-11-19 "새 테스트가 아무것도 검사하지 않은 채 통과했다" 의 교훈).
+  - `docker-compose.prod.yml` 의 `NEXT_PUBLIC_API_URL: http://localhost:18000` 을
+    지웠다. 실행 시점에 적힌 빌드 시점 변수라 아무 효과 없이 설정된 것처럼 보였다.
+    그 compose 에는 ALB 가 없어 위젯은 404 가 정상이고, 주석에 적었다.
+  - 운영 반영은 프론트 이미지 재빌드·푸시·ECS 재배포가 필요하다 — 이 항목 작성
+    시점에는 **아직 하지 않았다.**
+- 배운 것: ★ **설정이 "언제" 읽히는지가 "어디에" 적혔는지보다 먼저다.** 같은
+  `NEXT_PUBLIC_API_URL` 이 `next dev` 에서는 실행 시점에, `next build` 에서는 빌드
+  시점에 읽힌다. 그래서 로컬 개발에서는 늘 맞았고 운영에서만 틀렸다.
+  그리고 결함이 **산출물에만** 있으면 검사도 산출물을 봐야 한다. 소스·타입·lint 는
+  전부 정상이었다.
+- 소요: 약 60분 (Docker 기동·빌드 2회 포함. 11-24 의 원인 조사 15분은 별도)

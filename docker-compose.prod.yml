@@ -128,7 +128,13 @@ services:
       NODE_ENV: production
       # 브라우저가 아니라 Next.js 서버가 쓰는 주소다 (SSR).
       SERVER_API_URL: http://backend:8000
-      NEXT_PUBLIC_API_URL: http://localhost:18000
+      # ★ `NEXT_PUBLIC_API_URL` 을 두지 않는다 (ADR-024) ★
+      # 빌드 때 번들에 박히는 값이라 여기(실행 시점)에 적어도 아무 효과가 없다.
+      # 전에는 `http://localhost:18000` 이 적혀 있어 설정된 것처럼 보였다.
+      # 운영 이미지는 브라우저 요청을 같은 오리진(`/health`)으로 보내고, 운영에서는
+      # ALB 가 그 경로를 백엔드로 나눈다. 이 compose 에는 ALB 가 없으므로
+      # **홈의 "백엔드 연결 상태" 위젯은 여기서 HTTP 404 가 정상이다.**
+      # 백엔드 확인은 파일 맨 위 주석의 `curl http://localhost:18000/health` 로 한다.
     ports: ["13000:3000"]
     depends_on:
       backend: { condition: service_healthy }
