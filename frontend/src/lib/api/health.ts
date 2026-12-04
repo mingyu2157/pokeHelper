@@ -14,7 +14,8 @@ export { API_BASE_URL };
 
 /**
  * 브라우저에서 백엔드 /health 를 직접 호출한다.
- * 컨테이너 내부 주소(http://backend:8000)가 아니라 호스트에서 보이는 주소를 쓴다.
+ * 운영에서는 같은 오리진 상대 경로(`/health`), 로컬 개발에서는 compose 가 준
+ * 호스트 주소다. 컨테이너 내부 주소(http://backend:8000)는 브라우저가 모른다.
  */
 export async function fetchHealth(): Promise<HealthResponse> {
   const response = await fetch(`${API_BASE_URL}/health`, { cache: "no-store" });
