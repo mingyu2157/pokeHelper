@@ -255,7 +255,7 @@ terraform apply deploy.tfplan
 
 | 문서 | 내용 |
 |---|---|
-| [docs/adr/](docs/adr/) | 설계 결정 기록 24건 — 선택지 · 근거 · 포기한 것 · **되돌리는 조건** · 결과 |
+| [docs/adr/](docs/adr/) | 설계 결정 기록 25건 — 선택지 · 근거 · 포기한 것 · **되돌리는 조건** · 결과 |
 | [docs/decisions/JOURNAL.md](docs/decisions/JOURNAL.md) | 결정 · 문제 해결 일지 76건 — 증상 · 기대 동작 · 재현 절차 · 원인 · 해결 |
 | [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md) | 테스트 레벨 · 설계 기법 매핑 · 테스트 오라클 문제 |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | 장애 1차 대응 (실행해 확인한 명령만, 나머지는 `미검증` 표시) |
@@ -285,7 +285,7 @@ terraform apply deploy.tfplan
 | ⬜ | 3 | 선출 추천 API + 화면 | |
 | ⬜ | 4 | LLM 설명 레이어 | |
 | ⬜ | 5 | 파티 빌더 | |
-| ✅ | 6 | AWS 배포 (ECS Fargate · Terraform) | 운영 중. 남은 것: 운영 경보 수신 · 태스크 보안그룹 분리 |
+| ✅ | 6 | AWS 배포 (ECS Fargate · Terraform) | 운영 중. 진행 중: EC2 2대 kubeadm 클러스터 + Argo CD 로 이전 ([ADR-025](docs/adr/025-self-managed-kubernetes.md)). 남은 것: 운영 경보 수신 |
 
 ---
 
