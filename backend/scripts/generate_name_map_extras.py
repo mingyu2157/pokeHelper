@@ -84,8 +84,14 @@ def to_slug(text: str) -> str:
 
     결정적 정규화다 — 유사도 매칭이 아니다 (§8-4). 틀린 슬러그는 404 로 드러나고,
     맞는 슬러그여도 교차검증을 따로 통과해야 한다.
+
+    ★ 아포스트로피는 하이픈이 아니라 **삭제**한다 ★
+    PokéAPI 는 "Dragon's Maw" 를 `dragons-maw` 로 쓴다. 하이픈으로 바꾸면
+    `dragon-s-maw` 가 되어 404 가 난다 — M-D 시즌에 레지드래고가 들어오며
+    처음 드러났다 (2026-12-05). 둥근 따옴표(’)도 같은 문자로 취급한다.
     """
-    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]", "-", text.lower())).strip("-")
+    text = text.lower().replace("'", "").replace("’", "")
+    return re.sub(r"-+", "-", re.sub(r"[^a-z0-9]", "-", text)).strip("-")
 
 
 def _fetch_json(url: str) -> Any:

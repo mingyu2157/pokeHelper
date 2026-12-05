@@ -15,9 +15,9 @@
       },
       "rises": {
         "opgg_label": "상승",
-        "members": 5,
+        "members": 6,
         "meaning": "op.gg 가 '상승'으로 묶었다는 사실만 나타낸다. 기계적 공통점은 없다.",
-        "evidence": "사용자 확인(2026-11-08) 결과 멤버가 세 갈래로 갈린다. (1) 공중날기·튕겨오르기 = 1턴차 상승으로 회피 후 2턴차 데미지, 예외 기술 있음(미확인). (2) 전자부유 = 5턴간 '부유' 특성, 땅 타입 무효. (3) 무릎차기·플라잉프레스 = 효과 없음(설명문 표현만).",
+        "evidence": "사용자 확인(2026-11-08) 결과 멤버가 세 갈래로 갈린다. (1) 공중날기·튕겨오르기 = 1턴차 상승으로 회피 후 2턴차 데미지, 예외 기술 있음(미확인). (2) 전자부유 = 5턴간 '부유' 특성, 땅 타입 무효. (3) 무릎차기·플라잉프레스 = 효과 없음(설명문 표현만). 2026-12-05 튀어오르기 추가 — 기술 자체에 아무 효과가 없다(사용자 확인).",
         "confirmed_by_user": true,
         "usable_as_a_group": false
       },
@@ -26,21 +26,21 @@
     "cross_checks": {
       "champions_helper": {
         "url": "https://champions-helper.com/data/moves.json",
-        "checked": 336,
+        "checked": 348,
         "source_size": 648,
         "expected_power_diffs": 15,
-        "expected_accuracy_diffs": 3
+        "expected_accuracy_diffs": 6
       },
       "smartnuo": {
         "url": "https://smartnuo.com/api/move",
-        "checked": 516,
+        "checked": 530,
         "source_size": 892
       },
       "usage_join": {
         "source": "https://championsbattledata.com/api",
-        "pokemon_fetched": 262,
-        "pokemon_without_battle_data": 1,
-        "moves_seen": 379,
+        "pokemon_fetched": 286,
+        "pokemon_without_battle_data": 3,
+        "moves_seen": 392,
         "unresolved": 0
       },
       "recovered": [
@@ -49,7 +49,7 @@
     },
     "listed_on_source": 515,
     "recovered_from_learnset": 1,
-    "count": 516
+    "count": 530
   },
   "moves": {
     "accelerock": {
@@ -338,6 +338,18 @@
       "power": 60,
       "accuracy": 100,
       "pp": 12,
+      "priority": 0,
+      "contact": true,
+      "flags": [],
+      "target": "selected"
+    },
+    "astonish": {
+      "slug": "astonish",
+      "type": "ghost",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 100,
+      "pp": 16,
       "priority": 0,
       "contact": true,
       "flags": [],
@@ -846,6 +858,18 @@
       "flags": [],
       "target": "self"
     },
+    "camouflage": {
+      "slug": "camouflage",
+      "type": "normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "self"
+    },
     "ceaselessedge": {
       "slug": "ceaseless-edge",
       "type": "dark",
@@ -1033,6 +1057,30 @@
       "flags": [],
       "target": "selected"
     },
+    "conversion": {
+      "slug": "conversion",
+      "type": "normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "self"
+    },
+    "conversion2": {
+      "slug": "conversion-2",
+      "type": "normal",
+      "category": "status",
+      "power": null,
+      "accuracy": null,
+      "pp": 20,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
+    },
     "copycat": {
       "slug": "copycat",
       "type": "normal",
@@ -1197,6 +1245,18 @@
       ],
       "target": "selected"
     },
+    "crushgrip": {
+      "slug": "crush-grip",
+      "type": "normal",
+      "category": "physical",
+      "power": null,
+      "accuracy": 100,
+      "pp": 8,
+      "priority": 0,
+      "contact": true,
+      "flags": [],
+      "target": "selected"
+    },
     "curse": {
       "slug": "curse",
       "type": "ghost",
@@ -1357,6 +1417,18 @@
       "flags": [],
       "target": "selected"
     },
+    "doodle": {
+      "slug": "doodle",
+      "type": "normal",
+      "category": "status",
+      "power": null,
+      "accuracy": 100,
+      "pp": 12,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
+    },
     "doubleedge": {
       "slug": "double-edge",
       "type": "normal",
@@ -1376,6 +1448,18 @@
       "power": 35,
       "accuracy": 90,
       "pp": 12,
+      "priority": 0,
+      "contact": true,
+      "flags": [],
+      "target": "selected"
+    },
+    "doublekick": {
+      "slug": "double-kick",
+      "type": "fighting",
+      "category": "physical",
+      "power": 30,
+      "accuracy": 100,
+      "pp": 20,
       "priority": 0,
       "contact": true,
       "flags": [],
@@ -1472,6 +1556,18 @@
       "contact": false,
       "flags": [],
       "target": "selected"
+    },
+    "dragonenergy": {
+      "slug": "dragon-energy",
+      "type": "dragon",
+      "category": "special",
+      "power": 150,
+      "accuracy": 100,
+      "pp": 8,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "all_opponents"
     },
     "dragonpulse": {
       "slug": "dragon-pulse",
@@ -2289,7 +2385,7 @@
       "type": "ice",
       "category": "special",
       "power": 60,
-      "accuracy": 90,
+      "accuracy": 100,
       "pp": 12,
       "priority": 0,
       "contact": false,
@@ -3320,6 +3416,18 @@
       "flags": [],
       "target": "selected"
     },
+    "lusterpurge": {
+      "slug": "luster-purge",
+      "type": "psychic",
+      "category": "special",
+      "power": 95,
+      "accuracy": 100,
+      "pp": 8,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
+    },
     "machpunch": {
       "slug": "mach-punch",
       "type": "fighting",
@@ -3359,6 +3467,18 @@
       "contact": false,
       "flags": [],
       "target": "entire_field"
+    },
+    "magmastorm": {
+      "slug": "magma-storm",
+      "type": "fire",
+      "category": "special",
+      "power": 100,
+      "accuracy": 75,
+      "pp": 8,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
     },
     "magneticflux": {
       "slug": "magnetic-flux",
@@ -3470,12 +3590,24 @@
       "flags": [],
       "target": "specific_move"
     },
+    "metalclaw": {
+      "slug": "metal-claw",
+      "type": "steel",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 95,
+      "pp": 20,
+      "priority": 0,
+      "contact": true,
+      "flags": [],
+      "target": "selected"
+    },
     "metalsound": {
       "slug": "metal-sound",
       "type": "steel",
       "category": "status",
       "power": null,
-      "accuracy": 85,
+      "accuracy": 100,
       "pp": 20,
       "priority": 0,
       "contact": false,
@@ -3557,6 +3689,20 @@
       "contact": false,
       "flags": [],
       "target": "specific_move"
+    },
+    "mistball": {
+      "slug": "mist-ball",
+      "type": "psychic",
+      "category": "special",
+      "power": 95,
+      "accuracy": 100,
+      "pp": 8,
+      "priority": 0,
+      "contact": false,
+      "flags": [
+        "bullet"
+      ],
+      "target": "selected"
     },
     "mistyexplosion": {
       "slug": "misty-explosion",
@@ -3790,6 +3936,18 @@
       "flags": [],
       "target": "selected"
     },
+    "orderup": {
+      "slug": "order-up",
+      "type": "dragon",
+      "category": "physical",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 12,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
+    },
     "outrage": {
       "slug": "outrage",
       "type": "dragon",
@@ -4008,6 +4166,18 @@
       ],
       "target": "selected"
     },
+    "poisontail": {
+      "slug": "poison-tail",
+      "type": "poison",
+      "category": "physical",
+      "power": 50,
+      "accuracy": 100,
+      "pp": 20,
+      "priority": 0,
+      "contact": true,
+      "flags": [],
+      "target": "selected"
+    },
     "pollenpuff": {
       "slug": "pollen-puff",
       "type": "bug",
@@ -4083,18 +4253,6 @@
       "contact": false,
       "flags": [],
       "target": "selected"
-    },
-    "powershift": {
-      "slug": "power-shift",
-      "type": "normal",
-      "category": "status",
-      "power": null,
-      "accuracy": null,
-      "pp": 12,
-      "priority": 0,
-      "contact": false,
-      "flags": [],
-      "target": "self"
     },
     "powersplit": {
       "slug": "power-split",
@@ -4565,7 +4723,7 @@
       "type": "rock",
       "category": "physical",
       "power": 75,
-      "accuracy": 90,
+      "accuracy": 95,
       "pp": 12,
       "priority": 0,
       "contact": false,
@@ -4753,7 +4911,7 @@
       "type": "normal",
       "category": "status",
       "power": null,
-      "accuracy": 85,
+      "accuracy": 100,
       "pp": 20,
       "priority": 0,
       "contact": false,
@@ -5166,18 +5324,6 @@
       "flags": [],
       "target": "selected"
     },
-    "softboiled": {
-      "slug": "soft-boiled",
-      "type": "normal",
-      "category": "status",
-      "power": null,
-      "accuracy": null,
-      "pp": 8,
-      "priority": 0,
-      "contact": false,
-      "flags": [],
-      "target": "self"
-    },
     "solarbeam": {
       "slug": "solar-beam",
       "type": "grass",
@@ -5314,19 +5460,19 @@
       "flags": [],
       "target": "selected"
     },
-    "spore": {
-      "slug": "spore",
-      "type": "grass",
+    "splash": {
+      "slug": "splash",
+      "type": "normal",
       "category": "status",
       "power": null,
-      "accuracy": 100,
-      "pp": 16,
+      "accuracy": null,
+      "pp": 20,
       "priority": 0,
       "contact": false,
       "flags": [
-        "powder"
+        "rises"
       ],
-      "target": "selected"
+      "target": "self"
     },
     "stealthrock": {
       "slug": "stealth-rock",
@@ -5369,7 +5515,7 @@
       "type": "steel",
       "category": "physical",
       "power": 70,
-      "accuracy": 90,
+      "accuracy": 100,
       "pp": 20,
       "priority": 0,
       "contact": true,
@@ -5810,6 +5956,18 @@
       "flags": [],
       "target": "selected"
     },
+    "terablast": {
+      "slug": "tera-blast",
+      "type": "normal",
+      "category": "special",
+      "power": 80,
+      "accuracy": 100,
+      "pp": 12,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
+    },
     "terrainpulse": {
       "slug": "terrain-pulse",
       "type": "normal",
@@ -5878,6 +6036,18 @@
       "category": "special",
       "power": 90,
       "accuracy": 100,
+      "pp": 16,
+      "priority": 0,
+      "contact": false,
+      "flags": [],
+      "target": "selected"
+    },
+    "thundercage": {
+      "slug": "thunder-cage",
+      "type": "electric",
+      "category": "special",
+      "power": 80,
+      "accuracy": 90,
       "pp": 16,
       "priority": 0,
       "contact": false,

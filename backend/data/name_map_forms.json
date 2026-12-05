@@ -2,9 +2,9 @@
   "_meta": {
     "note": "검수된 폼 명칭. 생성기는 이 문자열을 **그대로** 쓴다 (ADR-005: 런타임 조합 금지). `confirmed: true` 인 항목만 name_map.json 에 합쳐진다. 신원 검증(종족값+타입)을 통과하지 않은 항목은 confirmed 여도 거부된다. 표기 기준은 공식 게임 내 표기다.",
     "표기_기준": "공식 게임 내 표기 (사용자 결정, 2026-11-09)",
-    "count": 40,
-    "confirmed_count": 40,
-    "reviewed_by": "사용자 (2026-11-09)"
+    "count": 44,
+    "confirmed_count": 44,
+    "reviewed_by": "사용자 (2026-11-09, 2026-12-05)"
   },
   "pokemon": {
     "aegislash": {
@@ -158,6 +158,20 @@
         "species_ko": "펌킨인"
       },
       "form_kind": "Jumbo Variety"
+    },
+    "greninjabond": {
+      "ko": "개굴닌자(유대변화)",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "pokeapi_slug": "greninja-battle-bond",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": null,
+        "species_ko": "개굴닌자"
+      },
+      "form_kind": "Battle Bond",
+      "note": "사용자 확인값 (2026-12-05). 외형이 바뀌는 폼이 아니다 — 유대변화 특성으로 공격·특수공격·스피드가 1랭크씩 오를 뿐이다(사용자 설명). 게임 내 표시는 '개굴닌자' 라 기본 개굴닌자와 겹치므로, 괄호 안은 폼 라벨이 아니라 구분용 특성명이다. smartnuo 다리가 없어 PokéAPI 슬러그를 지정했다 (종족값·타입 일치: 72/95/67/103/71/122, water/dark)."
     },
     "indeedeef": {
       "ko": "에써르(암컷의 모습)",
@@ -433,6 +447,45 @@
         "species_ko": "메더"
       },
       "form_kind": "Galarian"
+    },
+    "tatsugiri": {
+      "ko": "싸리용(젖힌모습)",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "싸리용 (젖힌)",
+        "species_ko": "싸리용"
+      },
+      "form_kind": "Base",
+      "note": "사용자 확인값 (2026-12-05). 출처가 세 폼을 모두 Base 로 표기해 종 명칭이 겹쳤다 (파밀리쥐·시비꼬 선례)."
+    },
+    "tatsugiridroopy": {
+      "ko": "싸리용(늘어진모습)",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "싸리용 (늘어진)",
+        "species_ko": "싸리용"
+      },
+      "form_kind": "Base",
+      "note": "사용자 확인값 (2026-12-05). 출처가 세 폼을 모두 Base 로 표기해 종 명칭이 겹쳤다 (파밀리쥐·시비꼬 선례)."
+    },
+    "tatsugiristretchy": {
+      "ko": "싸리용(뻗은모습)",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "싸리용 (뻗은)",
+        "species_ko": "싸리용"
+      },
+      "form_kind": "Base",
+      "note": "사용자 확인값 (2026-12-05). 출처가 세 폼을 모두 Base 로 표기해 종 명칭이 겹쳤다 (파밀리쥐·시비꼬 선례)."
     },
     "taurospaldeaaqua": {
       "ko": "켄타로스(팔데아의 모습/워터종)",

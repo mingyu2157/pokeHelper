@@ -8,9 +8,9 @@
     "generated_by": "backend/scripts/generate_name_map.py",
     "key": "showdown_id -> 한국 서버 명칭",
     "note": "자동 확정 조건: 종족값 6개 일치 + 타입 일치 + 종 한국어명 존재 + Base 폼. 폼은 공식 표기가 조합이 필요해 사람 검수를 거친다 (ADR-005). 퍼지 매칭 금지 — 정확 일치 조회만 한다.",
-    "confirmed": 263,
+    "confirmed": 289,
     "pending": 0,
-    "total": 263
+    "total": 289
   },
   "pokemon": {
     "abomasnow": {
@@ -386,6 +386,14 @@
         "types"
       ]
     },
+    "cobalion": {
+      "ko": "코바르온",
+      "pokeapi_slug": "cobalion",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
     "cofagrigus": {
       "ko": "데스니칸",
       "pokeapi_slug": "cofagrigus",
@@ -413,6 +421,14 @@
     "crabominable": {
       "ko": "모단단게",
       "pokeapi_slug": "crabominable",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "cryogonal": {
+      "ko": "프리지오",
+      "pokeapi_slug": "cryogonal",
       "verified": [
         "base_stats",
         "types"
@@ -462,6 +478,14 @@
     "ditto": {
       "ko": "메타몽",
       "pokeapi_slug": "ditto",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "dondozo": {
+      "ko": "어써러셔",
+      "pokeapi_slug": "dondozo",
       "verified": [
         "base_stats",
         "types"
@@ -587,6 +611,14 @@
         "types"
       ]
     },
+    "flamigo": {
+      "ko": "꼬이밍고",
+      "pokeapi_slug": "flamigo",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
     "flapple": {
       "ko": "애프룡",
       "pokeapi_slug": "flapple",
@@ -619,6 +651,14 @@
         "types"
       ],
       "source": "reviewed_form"
+    },
+    "flygon": {
+      "ko": "플라이곤",
+      "pokeapi_slug": "flygon",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
     },
     "forretress": {
       "ko": "쏘콘",
@@ -809,6 +849,14 @@
       ],
       "source": "reviewed_form"
     },
+    "grafaiai": {
+      "ko": "태깅구르",
+      "pokeapi_slug": "grafaiai",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
     "grapploct": {
       "ko": "케오퍼스",
       "pokeapi_slug": "grapploct",
@@ -825,9 +873,26 @@
         "types"
       ]
     },
+    "greninjabond": {
+      "ko": "개굴닌자(유대변화)",
+      "pokeapi_slug": "greninja-battle-bond",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "grimmsnarl": {
       "ko": "오롱털",
       "pokeapi_slug": "grimmsnarl",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "grumpig": {
+      "ko": "피그킹",
+      "pokeapi_slug": "grumpig",
       "verified": [
         "base_stats",
         "types"
@@ -852,6 +917,14 @@
     "hawlucha": {
       "ko": "루차불",
       "pokeapi_slug": "hawlucha",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "heatran": {
+      "ko": "히드런",
+      "pokeapi_slug": "heatran",
       "verified": [
         "base_stats",
         "types"
@@ -970,6 +1043,14 @@
         "types"
       ]
     },
+    "kecleon": {
+      "ko": "켈리몬",
+      "pokeapi_slug": "kecleon",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
     "kingambit": {
       "ko": "대도각참",
       "pokeapi_slug": "kingambit",
@@ -1005,6 +1086,22 @@
     "krookodile": {
       "ko": "악비아르",
       "pokeapi_slug": "krookodile",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "latias": {
+      "ko": "라티아스",
+      "pokeapi_slug": "latias",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "latios": {
+      "ko": "라티오스",
+      "pokeapi_slug": "latios",
       "verified": [
         "base_stats",
         "types"
@@ -1410,6 +1507,14 @@
         "types"
       ]
     },
+    "porygonz": {
+      "ko": "폴리곤Z",
+      "pokeapi_slug": "porygon-z",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
     "primarina": {
       "ko": "누리레느",
       "pokeapi_slug": "primarina",
@@ -1462,6 +1567,54 @@
     "rampardos": {
       "ko": "램펄드",
       "pokeapi_slug": "rampardos",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "regice": {
+      "ko": "레지아이스",
+      "pokeapi_slug": "regice",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "regidrago": {
+      "ko": "레지드래고",
+      "pokeapi_slug": "regidrago",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "regieleki": {
+      "ko": "레지에레키",
+      "pokeapi_slug": "regieleki",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "regigigas": {
+      "ko": "레지기가스",
+      "pokeapi_slug": "regigigas",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "regirock": {
+      "ko": "레지락",
+      "pokeapi_slug": "regirock",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "registeel": {
+      "ko": "레지스틸",
+      "pokeapi_slug": "registeel",
       "verified": [
         "base_stats",
         "types"
@@ -1652,6 +1805,14 @@
     "serperior": {
       "ko": "샤로다",
       "pokeapi_slug": "serperior",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "seviper": {
+      "ko": "세비퍼",
+      "pokeapi_slug": "seviper",
       "verified": [
         "base_stats",
         "types"
@@ -1878,6 +2039,33 @@
         "types"
       ]
     },
+    "tatsugiri": {
+      "ko": "싸리용(젖힌모습)",
+      "pokeapi_slug": "tatsugiri-curly",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "tatsugiridroopy": {
+      "ko": "싸리용(늘어진모습)",
+      "pokeapi_slug": "tatsugiri-droopy",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "tatsugiristretchy": {
+      "ko": "싸리용(뻗은모습)",
+      "pokeapi_slug": "tatsugiri-stretchy",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "tauros": {
       "ko": "켄타로스",
       "pokeapi_slug": "tauros",
@@ -1912,6 +2100,14 @@
         "types"
       ],
       "source": "reviewed_form"
+    },
+    "terrakion": {
+      "ko": "테라키온",
+      "pokeapi_slug": "terrakion",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
     },
     "thievul": {
       "ko": "폭슬라이",
@@ -2083,6 +2279,14 @@
         "types"
       ]
     },
+    "virizion": {
+      "ko": "비리디온",
+      "pokeapi_slug": "virizion",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
     "vivillonfancy": {
       "ko": "비비용",
       "pokeapi_slug": "vivillon",
@@ -2135,6 +2339,14 @@
     "wyrdeer": {
       "ko": "신비록",
       "pokeapi_slug": "wyrdeer",
+      "verified": [
+        "base_stats",
+        "types"
+      ]
+    },
+    "zangoose": {
+      "ko": "쟝고",
+      "pokeapi_slug": "zangoose",
       "verified": [
         "base_stats",
         "types"
