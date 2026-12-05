@@ -1,6 +1,6 @@
 # ADR-026: 매니페스트는 별도 비공개 저장소에 두고, 운영 반영은 develop → main PR 로 분리한다
 
-- 상태: 채택 (2026-12-05) — 결정 4(작성 도구)의 근거는 사용자 확인 대기
+- 상태: 채택 (2026-12-05)
 - 관련: Phase 6, 쿠버네티스 이전 1단계
 - 관련 결정: [ADR-025](025-self-managed-kubernetes.md) ("이 ADR 이 정하지 않은 것" 중 매니페스트 위치를 이 ADR 이 정한다),
   [ADR-021](021-aws-access-and-least-privilege.md) (CI OIDC 전환 — 이미지 태그 반영 자동화의 전제)
@@ -113,7 +113,7 @@ Claude 추천(A안, 같은 저장소)과 다른 선택이다. deploy 저장소 �
 **3번, gitflow** — "gitflow 방식으로 진행중이라 실제 운영 버전만 main에 올리고 개발은 develop에서만
 진행할거야, 운영 반영은 pr로 분리하는 추천 방식이 원래 내가 원하는 방식이야."
 
-**4번, Kustomize** — (사용자 확인 대기)
+**4번, Kustomize** — "kustomize 근거는 추천대로 가자." 검토 결과 Claude 제안에 동의.
 
 ## 포기한 것
 
