@@ -4,7 +4,7 @@
     "generated_by": "backend/scripts/generate_pokemon.py",
     "note": "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. HP 는 -75, 나머지는 -20 하여 종족값으로 환원해 저장했다. 한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관).",
     "key": "showdownId (CLAUDE.md 8-1 의 조인 키)",
-    "count": 263
+    "count": 289
   },
   "pokemon": {
     "abomasnow": {
@@ -975,6 +975,26 @@
         "Unaware"
       ]
     },
+    "cobalion": {
+      "name": "Cobalion",
+      "display_name": "Cobalion",
+      "form_kind": "Base",
+      "types": [
+        "steel",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 91,
+        "attack": 90,
+        "defense": 129,
+        "sp_attack": 90,
+        "sp_defense": 72,
+        "speed": 108
+      },
+      "abilities": [
+        "Justified"
+      ]
+    },
     "cofagrigus": {
       "name": "Cofagrigus",
       "display_name": "Cofagrigus",
@@ -1057,6 +1077,25 @@
         "Hyper Cutter",
         "Iron Fist",
         "Anger Point"
+      ]
+    },
+    "cryogonal": {
+      "name": "Cryogonal",
+      "display_name": "Cryogonal",
+      "form_kind": "Base",
+      "types": [
+        "ice"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 50,
+        "defense": 50,
+        "sp_attack": 95,
+        "sp_defense": 135,
+        "speed": 105
+      },
+      "abilities": [
+        "Levitate"
       ]
     },
     "decidueye": {
@@ -1184,6 +1223,27 @@
       "abilities": [
         "Limber",
         "Imposter"
+      ]
+    },
+    "dondozo": {
+      "name": "Dondozo",
+      "display_name": "Dondozo",
+      "form_kind": "Base",
+      "types": [
+        "water"
+      ],
+      "base_stats": {
+        "hp": 150,
+        "attack": 100,
+        "defense": 115,
+        "sp_attack": 65,
+        "sp_defense": 65,
+        "speed": 35
+      },
+      "abilities": [
+        "Unaware",
+        "Oblivious",
+        "Water Veil"
       ]
     },
     "dragalge": {
@@ -1502,6 +1562,28 @@
         "Sheer Force"
       ]
     },
+    "flamigo": {
+      "name": "Flamigo",
+      "display_name": "Flamigo",
+      "form_kind": "Base",
+      "types": [
+        "flying",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 82,
+        "attack": 115,
+        "defense": 74,
+        "sp_attack": 75,
+        "sp_defense": 64,
+        "speed": 90
+      },
+      "abilities": [
+        "Scrappy",
+        "Tangled Feet",
+        "Costar"
+      ]
+    },
     "flapple": {
       "name": "Flapple",
       "display_name": "Flapple",
@@ -1582,6 +1664,26 @@
       "abilities": [
         "Flower Veil",
         "Symbiosis"
+      ]
+    },
+    "flygon": {
+      "name": "Flygon",
+      "display_name": "Flygon",
+      "form_kind": "Base",
+      "types": [
+        "ground",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 80,
+        "sp_attack": 80,
+        "sp_defense": 80,
+        "speed": 100
+      },
+      "abilities": [
+        "Levitate"
       ]
     },
     "forretress": {
@@ -2069,6 +2171,28 @@
         "Insomnia"
       ]
     },
+    "grafaiai": {
+      "name": "Grafaiai",
+      "display_name": "Grafaiai",
+      "form_kind": "Base",
+      "types": [
+        "poison",
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 63,
+        "attack": 95,
+        "defense": 65,
+        "sp_attack": 80,
+        "sp_defense": 72,
+        "speed": 110
+      },
+      "abilities": [
+        "Unburden",
+        "Poison Touch",
+        "Prankster"
+      ]
+    },
     "grapploct": {
       "name": "Grapploct",
       "display_name": "Grapploct",
@@ -2110,6 +2234,26 @@
         "Protean"
       ]
     },
+    "greninjabond": {
+      "name": "Greninja-Bond",
+      "display_name": "Greninja Battle Bond",
+      "form_kind": "Battle Bond",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "base_stats": {
+        "hp": 72,
+        "attack": 95,
+        "defense": 67,
+        "sp_attack": 103,
+        "sp_defense": 71,
+        "speed": 122
+      },
+      "abilities": [
+        "Battle Bond"
+      ]
+    },
     "grimmsnarl": {
       "name": "Grimmsnarl",
       "display_name": "Grimmsnarl",
@@ -2130,6 +2274,27 @@
         "Prankster",
         "Frisk",
         "Pickpocket"
+      ]
+    },
+    "grumpig": {
+      "name": "Grumpig",
+      "display_name": "Grumpig",
+      "form_kind": "Base",
+      "types": [
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 45,
+        "defense": 65,
+        "sp_attack": 90,
+        "sp_defense": 110,
+        "speed": 80
+      },
+      "abilities": [
+        "Thick Fat",
+        "Own Tempo",
+        "Gluttony"
       ]
     },
     "gyarados": {
@@ -2195,6 +2360,27 @@
         "Limber",
         "Unburden",
         "Mold Breaker"
+      ]
+    },
+    "heatran": {
+      "name": "Heatran",
+      "display_name": "Heatran",
+      "form_kind": "Base",
+      "types": [
+        "fire",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 91,
+        "attack": 90,
+        "defense": 106,
+        "sp_attack": 130,
+        "sp_defense": 106,
+        "speed": 77
+      },
+      "abilities": [
+        "Flash Fire",
+        "Flame Body"
       ]
     },
     "heliolisk": {
@@ -2492,6 +2678,26 @@
         "Inner Focus"
       ]
     },
+    "kecleon": {
+      "name": "Kecleon",
+      "display_name": "Kecleon",
+      "form_kind": "Base",
+      "types": [
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 90,
+        "defense": 70,
+        "sp_attack": 60,
+        "sp_defense": 120,
+        "speed": 40
+      },
+      "abilities": [
+        "Color Change",
+        "Protean"
+      ]
+    },
     "kingambit": {
       "name": "Kingambit",
       "display_name": "Kingambit",
@@ -2599,6 +2805,46 @@
         "Intimidate",
         "Moxie",
         "Anger Point"
+      ]
+    },
+    "latias": {
+      "name": "Latias",
+      "display_name": "Latias",
+      "form_kind": "Base",
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 80,
+        "defense": 90,
+        "sp_attack": 110,
+        "sp_defense": 130,
+        "speed": 110
+      },
+      "abilities": [
+        "Levitate"
+      ]
+    },
+    "latios": {
+      "name": "Latios",
+      "display_name": "Latios",
+      "form_kind": "Base",
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 90,
+        "defense": 80,
+        "sp_attack": 130,
+        "sp_defense": 110,
+        "speed": 110
+      },
+      "abilities": [
+        "Levitate"
       ]
     },
     "leafeon": {
@@ -3629,6 +3875,27 @@
         "Cursed Body"
       ]
     },
+    "porygonz": {
+      "name": "Porygon-Z",
+      "display_name": "Porygon-Z",
+      "form_kind": "Base",
+      "types": [
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 85,
+        "attack": 80,
+        "defense": 70,
+        "sp_attack": 135,
+        "sp_defense": 75,
+        "speed": 90
+      },
+      "abilities": [
+        "Adaptability",
+        "Download",
+        "Analytic"
+      ]
+    },
     "primarina": {
       "name": "Primarina",
       "display_name": "Primarina",
@@ -3773,6 +4040,123 @@
       "abilities": [
         "Mold Breaker",
         "Sheer Force"
+      ]
+    },
+    "regice": {
+      "name": "Regice",
+      "display_name": "Regice",
+      "form_kind": "Base",
+      "types": [
+        "ice"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 50,
+        "defense": 100,
+        "sp_attack": 100,
+        "sp_defense": 200,
+        "speed": 50
+      },
+      "abilities": [
+        "Clear Body",
+        "Ice Body"
+      ]
+    },
+    "regidrago": {
+      "name": "Regidrago",
+      "display_name": "Regidrago",
+      "form_kind": "Base",
+      "types": [
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 200,
+        "attack": 100,
+        "defense": 50,
+        "sp_attack": 100,
+        "sp_defense": 50,
+        "speed": 80
+      },
+      "abilities": [
+        "Dragon's Maw"
+      ]
+    },
+    "regieleki": {
+      "name": "Regieleki",
+      "display_name": "Regieleki",
+      "form_kind": "Base",
+      "types": [
+        "electric"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 50,
+        "sp_attack": 100,
+        "sp_defense": 50,
+        "speed": 200
+      },
+      "abilities": [
+        "Transistor"
+      ]
+    },
+    "regigigas": {
+      "name": "Regigigas",
+      "display_name": "Regigigas",
+      "form_kind": "Base",
+      "types": [
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 110,
+        "attack": 160,
+        "defense": 110,
+        "sp_attack": 80,
+        "sp_defense": 110,
+        "speed": 100
+      },
+      "abilities": [
+        "Slow Start"
+      ]
+    },
+    "regirock": {
+      "name": "Regirock",
+      "display_name": "Regirock",
+      "form_kind": "Base",
+      "types": [
+        "rock"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 200,
+        "sp_attack": 50,
+        "sp_defense": 100,
+        "speed": 50
+      },
+      "abilities": [
+        "Clear Body",
+        "Sturdy"
+      ]
+    },
+    "registeel": {
+      "name": "Registeel",
+      "display_name": "Registeel",
+      "form_kind": "Base",
+      "types": [
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 75,
+        "defense": 150,
+        "sp_attack": 75,
+        "sp_defense": 150,
+        "speed": 50
+      },
+      "abilities": [
+        "Clear Body",
+        "Light Metal"
       ]
     },
     "reuniclus": {
@@ -4252,6 +4636,26 @@
       "abilities": [
         "Overgrow",
         "Contrary"
+      ]
+    },
+    "seviper": {
+      "name": "Seviper",
+      "display_name": "Seviper",
+      "form_kind": "Base",
+      "types": [
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 73,
+        "attack": 100,
+        "defense": 60,
+        "sp_attack": 100,
+        "sp_defense": 60,
+        "speed": 65
+      },
+      "abilities": [
+        "Shed Skin",
+        "Infiltrator"
       ]
     },
     "sharpedo": {
@@ -4827,6 +5231,69 @@
         "Gale Wings"
       ]
     },
+    "tatsugiri": {
+      "name": "Tatsugiri",
+      "display_name": "Tatsugiri",
+      "form_kind": "Base",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "base_stats": {
+        "hp": 68,
+        "attack": 50,
+        "defense": 60,
+        "sp_attack": 120,
+        "sp_defense": 95,
+        "speed": 82
+      },
+      "abilities": [
+        "Commander",
+        "Storm Drain"
+      ]
+    },
+    "tatsugiridroopy": {
+      "name": "Tatsugiri-Droopy",
+      "display_name": "Tatsugiri",
+      "form_kind": "Base",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "base_stats": {
+        "hp": 68,
+        "attack": 50,
+        "defense": 60,
+        "sp_attack": 120,
+        "sp_defense": 95,
+        "speed": 82
+      },
+      "abilities": [
+        "Commander",
+        "Storm Drain"
+      ]
+    },
+    "tatsugiristretchy": {
+      "name": "Tatsugiri-Stretchy",
+      "display_name": "Tatsugiri",
+      "form_kind": "Base",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "base_stats": {
+        "hp": 68,
+        "attack": 50,
+        "defense": 60,
+        "sp_attack": 120,
+        "sp_defense": 95,
+        "speed": 82
+      },
+      "abilities": [
+        "Commander",
+        "Storm Drain"
+      ]
+    },
     "tauros": {
       "name": "Tauros",
       "display_name": "Tauros",
@@ -4911,6 +5378,26 @@
         "Intimidate",
         "Anger Point",
         "Cud Chew"
+      ]
+    },
+    "terrakion": {
+      "name": "Terrakion",
+      "display_name": "Terrakion",
+      "form_kind": "Base",
+      "types": [
+        "rock",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 91,
+        "attack": 129,
+        "defense": 90,
+        "sp_attack": 72,
+        "sp_defense": 90,
+        "speed": 108
+      },
+      "abilities": [
+        "Justified"
       ]
     },
     "thievul": {
@@ -5358,6 +5845,26 @@
         "Effect Spore"
       ]
     },
+    "virizion": {
+      "name": "Virizion",
+      "display_name": "Virizion",
+      "form_kind": "Base",
+      "types": [
+        "grass",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 91,
+        "attack": 90,
+        "defense": 72,
+        "sp_attack": 90,
+        "sp_defense": 129,
+        "speed": 108
+      },
+      "abilities": [
+        "Justified"
+      ]
+    },
     "vivillonfancy": {
       "name": "Vivillon-Fancy",
       "display_name": "Vivillon Icy Snow Pattern",
@@ -5507,6 +6014,26 @@
         "Intimidate",
         "Frisk",
         "Sap Sipper"
+      ]
+    },
+    "zangoose": {
+      "name": "Zangoose",
+      "display_name": "Zangoose",
+      "form_kind": "Base",
+      "types": [
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 73,
+        "attack": 115,
+        "defense": 60,
+        "sp_attack": 60,
+        "sp_defense": 60,
+        "speed": 90
+      },
+      "abilities": [
+        "Immunity",
+        "Toxic Boost"
       ]
     },
     "zoroark": {

@@ -210,6 +210,17 @@ EXPECTED_ACCURACY_DIFFS: Final[dict[str, tuple[int, int]]] = {
     "crabhammer": (95, 90),
     "make-it-rain": (95, 100),
     "syrup-bomb": (90, 85),
+    # ★ 2026-12-02 밸런스 조정 (레귤레이션 M-D, 출처 API 의 시즌 M9) ★
+    # 생성기가 이 셋에서 멈췄다(2026-12-05). 근거는 두 갈래다:
+    #   1. 사전 공지된 패치 내역 — 바위깨기 90→95, 강철날개·얼음숨결 90→100
+    #      (https://pocketmonsters.net/news/9733 ,
+    #       https://www.pokeos.com/news/2054 — 둘 다 패치 **전** 게시)
+    #   2. 패치 **후** op.gg 표가 같은 값을 보여 준다.
+    # 같은 패치의 싫은소리·금속음(85→100)은 champions-helper 에 명중값이 없어 여기서
+    # 걸리지 않았다 — op.gg 값이 그대로 들어간다.
+    "frost-breath": (100, 90),
+    "rock-slide": (95, 90),
+    "steel-wing": (100, 90),
 }
 
 # champions-helper 의 오타. op.gg·smartnuo 가 '꿰매기' 로 일치한다.
@@ -711,7 +722,7 @@ def write_files(
                 },
                 "rises": {
                     "opgg_label": "상승",
-                    "members": 5,
+                    "members": 6,
                     "meaning": (
                         "op.gg 가 '상승'으로 묶었다는 사실만 나타낸다. 기계적 공통점은 없다."
                     ),
@@ -720,7 +731,8 @@ def write_files(
                         "(1) 공중날기·튕겨오르기 = 1턴차 상승으로 회피 후 2턴차 데미지, "
                         "예외 기술 있음(미확인). "
                         "(2) 전자부유 = 5턴간 '부유' 특성, 땅 타입 무효. "
-                        "(3) 무릎차기·플라잉프레스 = 효과 없음(설명문 표현만)."
+                        "(3) 무릎차기·플라잉프레스 = 효과 없음(설명문 표현만). "
+                        "2026-12-05 튀어오르기 추가 — 기술 자체에 아무 효과가 없다(사용자 확인)."
                     ),
                     "confirmed_by_user": True,
                     "usable_as_a_group": False,

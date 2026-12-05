@@ -8,7 +8,7 @@
     "generated_by": "backend/scripts/generate_moves.py",
     "key": "showdown 식 기술 id -> 한국 서버 명칭",
     "note": "Phase 2-3 한영 매핑의 기술 부분. 세 출처를 대조해 생성했다. 퍼지 매칭 금지 — 정확 일치 조회만 한다 (§8-4).",
-    "count": 516
+    "count": 530
   },
   "moves": {
     "accelerock": {
@@ -102,6 +102,10 @@
     "assurance": {
       "ko": "승부굳히기",
       "slug": "assurance"
+    },
+    "astonish": {
+      "ko": "놀래키기",
+      "slug": "astonish"
     },
     "attract": {
       "ko": "헤롱헤롱",
@@ -263,6 +267,10 @@
       "ko": "명상",
       "slug": "calm-mind"
     },
+    "camouflage": {
+      "ko": "보호색",
+      "slug": "camouflage"
+    },
     "ceaselessedge": {
       "ko": "비검천중파",
       "slug": "ceaseless-edge"
@@ -323,6 +331,14 @@
       "ko": "이상한빛",
       "slug": "confuse-ray"
     },
+    "conversion": {
+      "ko": "텍스처",
+      "slug": "conversion"
+    },
+    "conversion2": {
+      "ko": "텍스처2",
+      "slug": "conversion-2"
+    },
     "copycat": {
       "ko": "흉내쟁이",
       "slug": "copycat"
@@ -374,6 +390,10 @@
     "crushclaw": {
       "ko": "브레이크클로",
       "slug": "crush-claw"
+    },
+    "crushgrip": {
+      "ko": "묵사발",
+      "slug": "crush-grip"
     },
     "curse": {
       "ko": "저주",
@@ -427,6 +447,10 @@
       "ko": "다이빙",
       "slug": "dive"
     },
+    "doodle": {
+      "ko": "베껴그리기",
+      "slug": "doodle"
+    },
     "doubleedge": {
       "ko": "이판사판태클",
       "slug": "double-edge"
@@ -434,6 +458,10 @@
     "doublehit": {
       "ko": "더블어택",
       "slug": "double-hit"
+    },
+    "doublekick": {
+      "ko": "두번차기",
+      "slug": "double-kick"
     },
     "doubleshock": {
       "ko": "전광쌍격",
@@ -462,6 +490,10 @@
     "dragondarts": {
       "ko": "드래곤애로",
       "slug": "dragon-darts"
+    },
+    "dragonenergy": {
+      "ko": "드래곤에너지",
+      "slug": "dragon-energy"
     },
     "dragonpulse": {
       "ko": "용의파동",
@@ -1055,6 +1087,10 @@
       "ko": "덤벼들기",
       "slug": "lunge"
     },
+    "lusterpurge": {
+      "ko": "러스터퍼지",
+      "slug": "luster-purge"
+    },
     "machpunch": {
       "ko": "마하펀치",
       "slug": "mach-punch"
@@ -1066,6 +1102,10 @@
     "magicroom": {
       "ko": "매직룸",
       "slug": "magic-room"
+    },
+    "magmastorm": {
+      "ko": "마그마스톰",
+      "slug": "magma-storm"
     },
     "magneticflux": {
       "ko": "자기장조작",
@@ -1103,6 +1143,10 @@
       "ko": "메탈버스트",
       "slug": "metal-burst"
     },
+    "metalclaw": {
+      "ko": "메탈클로",
+      "slug": "metal-claw"
+    },
     "metalsound": {
       "ko": "금속음",
       "slug": "metal-sound"
@@ -1130,6 +1174,10 @@
     "mirrorcoat": {
       "ko": "미러코트",
       "slug": "mirror-coat"
+    },
+    "mistball": {
+      "ko": "미스트볼",
+      "slug": "mist-ball"
     },
     "mistyexplosion": {
       "ko": "미스트버스트",
@@ -1207,6 +1255,10 @@
       "ko": "문어굳히기",
       "slug": "octolock"
     },
+    "orderup": {
+      "ko": "한판내기",
+      "slug": "order-up"
+    },
     "outrage": {
       "ko": "역린",
       "slug": "outrage"
@@ -1275,6 +1327,10 @@
       "ko": "독가루",
       "slug": "poison-powder"
     },
+    "poisontail": {
+      "ko": "포이즌테일",
+      "slug": "poison-tail"
+    },
     "pollenpuff": {
       "ko": "꽃가루경단",
       "slug": "pollen-puff"
@@ -1298,10 +1354,6 @@
     "powergem": {
       "ko": "파워젬",
       "slug": "power-gem"
-    },
-    "powershift": {
-      "ko": "파워시프트",
-      "slug": "power-shift"
     },
     "powersplit": {
       "ko": "파워셰어",
@@ -1643,10 +1695,6 @@
       "ko": "물붓기",
       "slug": "soak"
     },
-    "softboiled": {
-      "ko": "알낳기",
-      "slug": "soft-boiled"
-    },
     "solarbeam": {
       "ko": "솔라빔",
       "slug": "solar-beam"
@@ -1691,9 +1739,9 @@
       "ko": "토해내기",
       "slug": "spit-up"
     },
-    "spore": {
-      "ko": "버섯포자",
-      "slug": "spore"
+    "splash": {
+      "ko": "튀어오르기",
+      "slug": "splash"
     },
     "stealthrock": {
       "ko": "스텔스록",
@@ -1851,6 +1899,10 @@
       "ko": "열불내기",
       "slug": "temper-flare"
     },
+    "terablast": {
+      "ko": "테라버스트",
+      "slug": "tera-blast"
+    },
     "terrainpulse": {
       "ko": "대지의파동",
       "slug": "terrain-pulse"
@@ -1874,6 +1926,10 @@
     "thunderbolt": {
       "ko": "10만볼트",
       "slug": "thunderbolt"
+    },
+    "thundercage": {
+      "ko": "썬더프리즌",
+      "slug": "thunder-cage"
     },
     "thunderfang": {
       "ko": "번개엄니",
