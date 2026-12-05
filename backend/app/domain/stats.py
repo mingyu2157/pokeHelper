@@ -9,14 +9,19 @@ CLAUDE.md 5-1의 축약 공식:
 
 from app.domain.constants import (
     HP_OFFSET,
+    MAX_POINTS_PER_STAT,
+    MAX_RANK_STAGE,
+    MIN_ACTUAL_STAT,
     MIN_BASE_STAT,
+    MIN_RANK_STAGE,
     NATURE_DENOMINATOR,
     NATURE_DOWN_NUMERATOR,
     NATURE_UP_NUMERATOR,
+    RANK_BASE,
     SHEDINJA_BASE_HP,
     STAT_OFFSET,
 )
-from app.domain.exceptions import InvalidBaseStat
+from app.domain.exceptions import InvalidBaseStat, InvalidRankStage
 from app.domain.nature import NatureModifier
 
 _NUMERATORS: dict[NatureModifier, int] = {
@@ -56,3 +61,58 @@ def calc_stat(base_stat: int, effort_points: int, modifier: NatureModifier) -> i
     _require_valid_base_stat(base_stat)
     raw = base_stat + STAT_OFFSET + effort_points
     return raw * _NUMERATORS[modifier] // NATURE_DENOMINATOR
+
+
+def is_magic_number(base_stat: int, effort_points: int, modifier: NatureModifier) -> bool:
+    """상승보정에서 버림 손실이 0인 지점인가.
+
+    `종족값 + 20 + 포인트` 가 10의 배수면 `× 11/10` 이 정확히 떨어져
+    최종 실수치가 11의 배수가 된다. 커뮤니티에서 매직넘버라고 부른다.
+
+    상승보정에만 의미가 있다. 무보정은 애초에 버림이 없고,
+    하락보정은 반대로 정체 구간이 생긴다.
+    """
+    if modifier is not NatureModifier.UP:
+        return False
+    raw = base_stat + STAT_OFFSET + effort_points
+    return raw % NATURE_DENOMINATOR == 0
+
+
+def points_to_next_magic_number(
+    base_stat: int, effort_points: int, modifier: NatureModifier
+) -> int | None:
+    """다음 매직넘버까지 필요한 추가 포인트. 상승보정이 아니거나 범위를 벗어나면 None.
+
+    바로 직전 지점(`raw % 10 == 9`)에서 멈추면 1포인트로 실수치 2를 얻을 기회를 버린다.
+    """
+    if modifier is not NatureModifier.UP:
+        return None
+    raw = base_stat + STAT_OFFSET + effort_points
+    needed = (NATURE_DENOMINATOR - raw % NATURE_DENOMINATOR) % NATURE_DENOMINATOR
+    if needed == 0:
+        return 0
+    if effort_points + needed > MAX_POINTS_PER_STAT:
+        return None
+    return needed
+
+
+def apply_rank_stage(actual_stat: int, stage: int) -> int:
+    """랭크 단계를 실수치에 적용한다.
+
+    상승은 `(2+n)/2` 배, 하락은 `2/(2+n)` 배다 (본가와 동일, 2026-11-10 확인).
+    분수를 그대로 정수 연산으로 쓴다 — float 를 거치면 경계에서 어긋난다.
+
+    **이것은 스탯 단계 보정이다** (ADR-007). 데미지에 곱하는 배율이 아니라
+    기초 계산에 들어가는 실수치 자체를 바꾼다.
+    """
+    if actual_stat < MIN_ACTUAL_STAT:
+        raise InvalidBaseStat(f"실수치는 {MIN_ACTUAL_STAT} 이상이어야 한다: {actual_stat}")
+    if not MIN_RANK_STAGE <= stage <= MAX_RANK_STAGE:
+        raise InvalidRankStage(f"랭크 단계는 {MIN_RANK_STAGE} ~ {MAX_RANK_STAGE} 범위다: {stage}")
+
+    if stage >= 0:
+        numerator, denominator = RANK_BASE + stage, RANK_BASE
+    else:
+        numerator, denominator = RANK_BASE, RANK_BASE - stage
+
+    return max(actual_stat * numerator // denominator, MIN_ACTUAL_STAT)

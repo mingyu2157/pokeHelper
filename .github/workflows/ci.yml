@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, develop]
   pull_request:
 
 jobs:
@@ -12,6 +12,36 @@ jobs:
     defaults:
       run:
         working-directory: backend
+
+    # DB 통합 테스트는 **진짜 Postgres** 를 쓴다. SQLite 로 대체하지 않는다 —
+    # 이 스키마의 핵심 장치가 부분 유니크 인덱스(WHERE is_active)와 CHECK 제약인데
+    # 방언마다 동작이 다르거나 아예 없다. 가짜 DB 에서 통과하는 테스트는
+    # "활성 스냅샷은 하나"라는 보장을 지켜주지 못한다 (ADR-010).
+    services:
+      db:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: champs
+          POSTGRES_PASSWORD: devpassword
+          POSTGRES_DB: champs
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U champs -d champs"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
+    env:
+      # compose 안에서는 호스트명이 `db` 지만 러너에서는 서비스가 localhost 에 매핑된다.
+      #
+      # ★ 계정이 분리돼 있다 (ADR-015). CI 도 로컬과 같은 계정으로 돌려야
+      # "권한 때문에 운영에서만 깨지는" 상황을 CI 가 잡는다.
+      DATABASE_URL: postgresql+asyncpg://champs_app:devapp@localhost:5432/champs
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://champs_migrate:devmigrate@localhost:5432/champs
+      CHAMPS_MIGRATE_PASSWORD: devmigrate
+      CHAMPS_APP_PASSWORD: devapp
+      CHAMPS_READ_PASSWORD: devread
+
     steps:
       - uses: actions/checkout@v7
 
@@ -25,15 +55,60 @@ jobs:
       - name: Install dependencies
         run: uv sync --frozen
 
+      # 범위를 로컬과 맞춘다. app/ tests/ 만 보면 scripts/ 와 alembic/ 이
+      # 검사에서 빠지는데, 시드 생성기와 마이그레이션이 거기 있다.
       - name: ruff lint
-        run: uv run ruff check app/ tests/
+        run: uv run ruff check .
 
       - name: ruff format check
-        run: uv run ruff format --check app/ tests/
+        run: uv run ruff format --check .
 
       # domain 계층에만 strict 타입체크를 건다 (CLAUDE.md 6장)
       - name: mypy (domain)
         run: uv run mypy app/domain/
+
+      # ★ 스키마 파일이 코드와 같은가 ★
+      # 프론트 타입은 backend/openapi.json 에서 생성한다. 스키마를 바꿔놓고
+      # 이 파일을 갱신하지 않으면, 프론트는 **옛 스키마로 만든 타입**을 쓰면서
+      # 타입체크를 통과한다. 백엔드는 바뀌었는데 프론트는 모르고, 실패가
+      # 런타임까지 미뤄진다. 서버를 띄우지 않고 비교한다.
+      - name: OpenAPI 스키마 최신 여부
+        run: uv run python -m scripts.dump_openapi --check
+
+      # ★ DB 계정 분리 (ADR-015). alembic 보다 먼저 와야 한다 —
+      # 마이그레이션이 champs_migrate 로 돌기 때문에 그 역할이 먼저 있어야 한다.
+      #
+      # 서비스 컨테이너는 /docker-entrypoint-initdb.d/ 에 파일을 넣을 자리가 없어서
+      # compose 의 initdb 경로를 쓸 수 없다. 그래서 같은 SQL 을 스크립트로 돌린다.
+      - name: DB 계정 생성 (최소 권한)
+        run: bash scripts/init_roles.sh
+        env:
+          ROLES_SQL: sql/roles.sql
+          MASTER_ROLE_SQL: sql/master-role.sql
+          # champs_master 는 RDS 마스터에 대응하는 비슈퍼유저 역할이다.
+          # roles.sql 은 이 역할로 돈다 — CI 도 RDS 와 같은 조건을 탄다.
+          CHAMPS_MASTER_PASSWORD: devmaster
+          # ★ 부트스트랩 자격증명은 이 단계에만 둔다 ★
+          # 잡 레벨 env 에 두면 pytest 를 포함한 **모든 단계**가 슈퍼유저
+          # 자격증명을 환경에 들고 돈다. 스크립트들이 PG* 를 기본값보다
+          # 우선하므로, 나중에 CI 에 backup.sh 를 추가하면 champs_read 가
+          # 아니라 슈퍼유저로 돌게 된다 — 실패하지 않고 조용히 그렇게 된다.
+          #
+          # compose 안에서는 호스트명이 db 지만 러너에서는 localhost 다.
+          PGHOST: localhost
+          PGPORT: "5432"
+          PGUSER: champs
+          PGPASSWORD: devpassword
+          PGDATABASE: champs
+
+      # 스키마를 만들고 시드를 넣어야 통합 테스트가 돈다.
+      # 마이그레이션이 실제로 적용되는지도 여기서 같이 검증된다 —
+      # 모델만 고치고 마이그레이션을 빠뜨리면 이 단계에서 깨진다.
+      - name: alembic upgrade
+        run: uv run alembic upgrade head
+
+      - name: 시드 적재 (JSON -> DB)
+        run: uv run python -m scripts.load_seed_to_db
 
       - name: pytest
         run: uv run pytest
@@ -59,8 +134,107 @@ jobs:
       - name: eslint
         run: npm run lint
 
+      # ★ 커밋된 타입이 스키마에서 나온 그것인가 ★
+      # 손으로 고치거나 재생성을 빠뜨리면 여기서 깨진다. typecheck 보다
+      # 먼저 둔다 — 타입이 낡았으면 그 다음 검사들은 낡은 전제 위에서 돈다.
+      - name: API 타입 재생성 확인
+        run: npm run check:api
+
       - name: typecheck
         run: npm run typecheck
 
       - name: build
         run: npm run build
+
+      # ★ 브라우저 번들에 localhost 가 박혀 있지 않은가 ★ (ADR-024)
+      #
+      # 오류 추정 — 이미 한 번 난 결함의 흔적을 빌드 산출물에서 직접 찾는다.
+      # `NEXT_PUBLIC_*` 는 빌드 때 번들에 인라인되므로, 이 결함은 소스·타입·lint
+      # 어디에도 드러나지 않고 **`.next/static` 에만** 있다. 운영 이미지도 이
+      # 단계처럼 값 없이 빌드하므로 같은 산출물을 본다.
+      # 2026-11-24 에는 `/health` 200 수락 기준을 통과한 채로 남아 있었다.
+      # 수정 전 코드로 빌드하면 이 검사가 실패하는 것을 확인했다 (JOURNAL 2026-12-04).
+      - name: 브라우저 번들에 localhost 주소 없음
+        run: |
+          if grep -rnoE "https?://(localhost|127\.0\.0\.1)(:[0-9]+)?" .next/static; then
+            echo "::error::브라우저 번들에 localhost 주소가 있다 — 운영 방문자의 PC 를 부르게 된다 (ADR-024)"
+            exit 1
+          fi
+
+  # ──────────────────────────────────────────────────────────────────
+  # ★ 운영 이미지가 **실제로 뜨는가** ★
+  #
+  # 단위·통합 테스트는 전부 dev 이미지(소스 마운트, 개발 의존성 포함)에서 돈다.
+  # 그래서 **운영 이미지에만 있는 결함**을 아무도 보지 못한다. 실제로 두 개
+  # 있었다 (2026-11-18 실측):
+  #
+  #   1. prod 스테이지가 alembic 을 COPY 하지 않았다. "Phase 2 에서 되살린다"
+  #      는 주석만 남은 채 Phase 2 가 끝나 있었다. 이 이미지로는 스키마를
+  #      올릴 수 없고, 그건 **첫 배포에서** 터진다.
+  #   2. `--no-create-home` 때문에 gunicorn 이 부팅마다 Permission denied 를
+  #      남겼다. 서비스는 돌지만 평소에 에러가 쌓이면 진짜 문제를 못 가린다.
+  #
+  # 둘 다 "빌드 성공"으로는 안 잡힌다. **띄워서 로그를 봐야** 잡힌다.
+  prod-image:
+    name: prod 이미지 (빌드 + 기동)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - name: backend prod 이미지 빌드
+        run: docker build --target prod -t pokehelper-backend:ci ./backend
+
+      - name: frontend prod 이미지 빌드
+        run: docker build --target prod -t pokehelper-frontend:ci ./frontend
+
+      # 배포 절차가 이 이미지 안에서 돌아야 하는 것들이다. 빠지면 배포가
+      # 아니라 **배포 직전**에 막힌다.
+      - name: 배포에 필요한 것이 이미지에 들어 있는가
+        run: |
+          docker run --rm pokehelper-backend:ci sh -c '
+            set -e
+            test -d /app/alembic   || { echo "alembic 디렉토리가 없다 - 마이그레이션 불가"; exit 1; }
+            test -f /app/alembic.ini || { echo "alembic.ini 가 없다"; exit 1; }
+            test -d /app/data      || { echo "시드 데이터가 없다 - 계산 엔진이 읽는다"; exit 1; }
+            test -d /app/scripts   || { echo "scripts 가 없다 - 시드 적재 불가"; exit 1; }
+            echo "필요한 파일 전부 있음"
+          '
+
+      # ★ 개발 의존성이 운영 이미지에 새지 않았는가 ★
+      # pytest 가 들어 있으면 멀티스테이지가 깨진 것이다.
+      - name: 개발 의존성이 섞이지 않았는가
+        run: |
+          if docker run --rm pokehelper-backend:ci sh -c 'test -e /app/.venv/bin/pytest'; then
+            echo "운영 이미지에 pytest 가 있다 - deps 스테이지가 --no-dev 를 잃었다"
+            exit 1
+          fi
+          echo "개발 의존성 없음"
+
+      - name: 비루트로 도는가
+        run: |
+          user=$(docker run --rm pokehelper-backend:ci sh -c 'id -un')
+          test "$user" != "root" || { echo "root 로 돈다"; exit 1; }
+          echo "실행 사용자: $user"
+
+      # ★ 여기가 핵심이다 ★ 띄우고, 응답을 받고, **로그에 에러가 없는지** 본다.
+      # /health 는 DB 를 보지 않으므로(liveness) DB 없이 기동 검증이 된다.
+      - name: 기동 + 헬스체크 + 로그 검사
+        run: |
+          docker run -d --name prodsmoke -p 8000:8000 pokehelper-backend:ci
+          for i in $(seq 1 30); do
+            if curl -fs http://localhost:8000/health > /dev/null; then break; fi
+            sleep 1
+          done
+          curl -fs http://localhost:8000/health | tee /dev/stderr | grep -q '"status":"ok"'
+
+          echo "--- 기동 로그 ---"
+          docker logs prodsmoke
+          if docker logs prodsmoke 2>&1 | grep -iE '\[ERROR\]|Traceback|Permission denied'; then
+            echo "::error::기동 로그에 에러가 있다. 평소에 에러가 쌓이면 진짜 문제를 구분할 수 없다"
+            exit 1
+          fi
+          echo "기동 로그 깨끗함"
+
+      - name: 정리
+        if: always()
+        run: docker rm -f prodsmoke || true

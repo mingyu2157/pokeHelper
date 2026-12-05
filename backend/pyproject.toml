@@ -9,6 +9,18 @@ dependencies = [
     "pydantic>=2.9.0",
     "pydantic-settings>=2.6.0",
     "gunicorn>=23.0.0",
+    "sqlalchemy[asyncio]>=2.0.36",
+    "asyncpg>=0.30.0",
+    "alembic>=1.14.0",
+    "httpx>=0.27.0",
+    # ★ 8.0 이상이어야 한다. metrics.default(latency_lowr_buckets=...) 로
+    # 경로별 히스토그램 버킷을 바꾸는데, 그 인자가 없으면 느린 경로가 전부
+    # +Inf 버킷에 몰린다 (ADR-016). 실제로 검증한 버전은 8.1.0 이다.
+    "prometheus-fastapi-instrumentator>=8.1.0",
+    # 속도 제한 저장소 (ADR-019). CLAUDE.md 2장이 Redis 용도로 "rate limit" 을
+    # 이미 명시해뒀는데 앱이 쓰지 않고 있었다 — 결정은 있고 구현만 없던 상태다.
+    # 메모리 저장소는 프로세스당 세므로 워커가 여럿인 운영에서는 틀린 숫자다.
+    "redis>=5.2.0",
 ]
 
 [dependency-groups]
@@ -18,6 +30,13 @@ dev = [
     "httpx>=0.27.0",
     "ruff>=0.8.0",
     "mypy>=1.13.0",
+    "pytest-asyncio>=0.24.0",
+    "pyyaml>=6.0.2",
+    # 보안그룹 규칙을 .tf 소스에서 직접 검사한다 (ADR-020).
+    # `terraform plan` 은 자격증명이 필요해 CI 에서 못 돌린다. 정규식으로
+    # 훑으면 주석·줄바꿈에 취약하므로 파서를 쓴다. 테스트 전용 의존성이고
+    # 런타임 코드는 import 하지 않는다.
+    "python-hcl2>=7.0.0",
 ]
 
 # 애플리케이션이지 배포용 패키지가 아니다. 빌드 백엔드 없이 의존성만 관리한다.
@@ -48,4 +67,12 @@ warn_unreachable = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q"
+# 리허설 스위트는 기본 실행에서 뺀다 — `--profile rehearsal` 로 띄우는 컨테이너가
+# 필요해서, 포함하면 평소 `pytest` 가 환경에 따라 빨갛게 된다.
+# 돌리는 방법: pytest -m rehearsal   (컨테이너가 없으면 건너뛰지 않고 실패한다)
+addopts = "-q -m 'not rehearsal'"
+asyncio_mode = "auto"
+markers = [
+    "db: Postgres 컨테이너가 필요한 테스트",
+    "rehearsal: db-rehearsal 컨테이너가 필요한 복구 리허설 (--profile rehearsal)",
+]
