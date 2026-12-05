@@ -1,6 +1,6 @@
 # ADR-019: 배포 대상은 ECS Fargate, 쿠버네티스는 로컬 kind 로 비교한다
 
-- 상태: 채택 (2026-11-19)
+- 상태: 채택 (2026-11-19) · 결정 1(배포 대상)은 [ADR-025](025-self-managed-kubernetes.md) 로 대체 (2026-12-05)
 - 관련: Phase 6, `infra/terraform/`, `backend/app/core/ratelimit.py`,
   `backend/app/api/deps.py`, `backend/app/core/config.py`
 - 관련 결정: [ADR-001](001-tech-stack.md) (기술 스택 — ECS Fargate 를 처음 고른 곳),

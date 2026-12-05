@@ -1,6 +1,6 @@
 # ADR-020: 운영 구성 — 네트워크·상태 저장소·스케줄러·관측 배치
 
-- 상태: 채택 (2026-11-19)
+- 상태: 채택 (2026-11-19) · 결정 4·5·6(ECS RunTask 스케줄러·사이드카 관측·ECS SSR)은 [ADR-025](025-self-managed-kubernetes.md) 이전 완료 시 대체 예정
 - 관련: Phase 6, `infra/terraform/`
 - 관련 결정: [ADR-019](019-deployment-target-and-prerequisites.md) (배포 대상과 선결 조건),
   [ADR-011](011-scheduler-staging.md) (CLI 먼저, 스케줄러는 나중),
