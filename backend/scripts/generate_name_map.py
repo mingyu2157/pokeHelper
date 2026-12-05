@@ -210,6 +210,28 @@ def load_reviewed_forms() -> dict[str, str]:
     return reviewed
 
 
+def load_reviewed_slugs() -> dict[str, str]:
+    """검수 파일이 지정한 PokéAPI 슬러그를 읽는다. smartnuo 다리가 없는 폼용이다.
+
+    ★ 이 슬러그는 **다리일 뿐 확정이 아니다** ★
+    지정한 슬러그로도 종족값·타입 신원 검증(방어선 2)을 똑같이 통과해야 하고,
+    한글명은 여전히 `confirmed: true` 인 `ko` 만 쓴다. 그래서 `confirmed` 여부와
+    상관없이 읽는다 — 검증을 돌려야 검수자가 볼 후보가 생긴다.
+
+    smartnuo 에 이미 다리가 있으면 그쪽이 우선이다. 두 출처가 다르면 섞지 않는다.
+    처음 쓴 곳: 개굴닌자 유대변화 폼 (`greninjabond`, 2026-12-05).
+    """
+    if not REVIEWED_FORMS_PATH.exists():
+        return {}
+    with REVIEWED_FORMS_PATH.open(encoding="utf-8") as file:
+        payload = json.load(file)
+    return {
+        key: str(value["pokeapi_slug"]).strip()
+        for key, value in payload["pokemon"].items()
+        if value.get("pokeapi_slug")
+    }
+
+
 def verify_identity(ours: dict[str, Any], pokeapi: dict[str, Any]) -> list[str]:
     """종족값과 타입이 우리 데이터와 같은지 본다. ADR-005 방어선 2."""
     problems: list[str] = []
@@ -241,6 +263,11 @@ def main() -> None:
     print("smartnuo 로 PokéAPI 다리 구성...")
     bridge, hints = build_bridge(ours)
     print(f"  다리 {len(bridge)}/{len(ours)}")
+    reviewed_slugs = load_reviewed_slugs()
+    for showdown_id, slug in sorted(reviewed_slugs.items()):
+        if showdown_id in ours and showdown_id not in bridge:
+            bridge[showdown_id] = slug
+            print(f"  검수 파일이 다리 지정: {showdown_id} -> {slug}")
 
     confirmed: dict[str, dict[str, Any]] = {}
     pending: dict[str, dict[str, Any]] = {}

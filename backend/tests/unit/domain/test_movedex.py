@@ -189,6 +189,7 @@ class TestFlagsWeNamedOurselves:
         공중날기·튕겨오르기 = 1턴차 회피 후 2턴차 데미지
         전자부유           = 5턴간 '부유' 특성 (땅 타입 무효)
         무릎차기·플라잉프레스 = 효과 없음 (설명문 표현만)
+        튀어오르기         = 기술 자체에 효과가 없다 (M-D 시즌에 추가, 사용자 확인 2026-12-05)
 
         그래서 이 플래그로는 아무 판단도 하지 않는다. 이름도 성질을 주장하지 않는
         `rises` 다 — `airborne` 은 없는 공통 성질을 주장해서 바꿨다.
@@ -199,6 +200,7 @@ class TestFlagsWeNamedOurselves:
             "highjumpkick",
             "magnetrise",
             "flyingpress",
+            "splash",
         }
 
     def test_airborne_is_not_used_as_a_flag_name(self, raw_data):

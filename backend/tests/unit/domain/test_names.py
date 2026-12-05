@@ -86,13 +86,25 @@ class TestDataFile:
             assert any("가" <= ch <= "힣" for ch in korean), f"{showdown_id}: {korean!r}"
 
     def test_no_english_letters_in_names(self, raw_data):
-        """'Garchomp' 같은 값이 남아 있는지 본다. 알파벳이 섞인 표기는 검수 대상이다."""
+        """'Garchomp' 같은 값이 남아 있는지 본다. 알파벳이 섞인 표기는 검수 대상이다.
+
+        검수를 통과한 공식 표기는 `REVIEWED_ALPHABET_NAMES` 에 **문자열째로** 고정한다.
+        id 만 허용하면 그 id 에 나중에 'Porygon-Z' 같은 영문이 들어와도 통과한다.
+        """
         suspicious = {
             showdown_id: record["ko"]
             for showdown_id, record in raw_data["pokemon"].items()
             if any(ch.isascii() and ch.isalpha() for ch in record["ko"])
+            and REVIEWED_ALPHABET_NAMES.get(showdown_id) != record["ko"]
         }
         assert not suspicious, f"알파벳이 섞인 한글명: {suspicious}"
+
+
+# 알파벳이 들어간 **공식** 한글명. 사람이 검수한 것만 넣는다.
+REVIEWED_ALPHABET_NAMES: dict[str, str] = {
+    # PokéAPI 공식 한국어 종 명칭. M-D 시즌에 처음 들어왔다 (사용자 확인 2026-12-05).
+    "porygonz": "폴리곤Z",
+}
 
 
 class TestLookup:
