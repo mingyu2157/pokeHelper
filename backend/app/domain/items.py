@@ -33,6 +33,11 @@ class ItemEffectKind(Enum):
     SPEED = "SPEED"
     KO_GUARD = "KO_GUARD"
     NONE = "NONE"
+    # ★ NONE 과 배율은 같지만(1.0) 뜻이 다르다 ★
+    # NONE 은 "데미지 계산과 무관하다"는 **주장**이다. UNMODELED 는 "아직 계산에 넣지 않았다"는
+    # **고백**이다. 메가스톤처럼 실제로는 능력치를 바꾸는 도구에 NONE 을 붙이면 거짓이 된다.
+    # 호출자는 이 값을 보고 응답 assumptions 에 "반영되지 않았다"를 싣는다.
+    UNMODELED = "UNMODELED"
 
 
 @dataclass(frozen=True)

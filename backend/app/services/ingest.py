@@ -24,14 +24,16 @@ from typing import Any
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
-from app.core.seed import ability_name_map, move_dex, nature_name_map, pokedex
+from app.core.seed import (
+    ability_name_map,
+    item_name_map,
+    move_dex,
+    nature_name_map,
+    pokedex,
+)
 from app.domain.names import NameMap
 from app.ingestion.base import CollectionResult, PokemonUsage
 from app.repositories import snapshots
-
-# 도구는 아직 한영 매핑이 없다 (Phase 2-3c). 그래서 **해석 실패로 치지 않는다** —
-# 지금 포함하면 모든 수집이 전환에 실패한다. 매핑이 생기면 이 집합에서 뺀다.
-UNMAPPED_CATEGORIES: frozenset[str] = frozenset({"items"})
 
 
 @dataclass
@@ -42,7 +44,6 @@ class IngestReport:
     collected: int
     activated: bool
     unresolved: dict[str, list[str]] = field(default_factory=dict)
-    skipped_categories: tuple[str, ...] = ()
 
     @property
     def unresolved_count(self) -> int:
@@ -64,6 +65,7 @@ def _resolve(
     known_moves: set[str],
     abilities: NameMap,
     natures: NameMap,
+    items: NameMap,
 ) -> dict[str, list[str]]:
     """모든 id 가 마스터로 해석되는지 본다. 해석 안 되는 것만 모아 돌려준다."""
     unresolved: dict[str, set[str]] = {}
@@ -84,6 +86,11 @@ def _resolve(
         for option in entry.natures:
             if not natures.has(option.option_id):
                 note("natures", option.option_id)
+        # 도구는 2026-12-07 까지 검증에서 빠져 있었다 (한영 매핑이 없었다).
+        # 이제 다른 범주와 같다 — 새 도구 하나가 스냅샷 전환을 막는다.
+        for option in entry.items:
+            if not items.has(option.option_id):
+                note("items", option.option_id)
         for option in entry.teammates:
             if option.option_id not in known_pokemon:
                 note("teammates", option.option_id)
@@ -145,6 +152,7 @@ async def ingest(
         known_moves=known_moves,
         abilities=ability_name_map(),
         natures=nature_name_map(),
+        items=item_name_map(),
     )
 
     snapshot = await snapshots.create_snapshot(
@@ -174,7 +182,6 @@ async def ingest(
         collected=len(payloads),
         activated=False,
         unresolved=unresolved,
-        skipped_categories=tuple(sorted(UNMAPPED_CATEGORIES)),
     )
 
     if not unresolved:

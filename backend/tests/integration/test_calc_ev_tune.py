@@ -248,6 +248,37 @@ class TestAssumptions:
         assert not any("mainline-assumed" in a for a in without)
         assert any("mainline-assumed" in a for a in with_item)
 
+    def test_unmodeled_item_is_confessed_by_name(self, client):
+        """효과 수치가 없는 도구(UNMODELED)는 '가정값'이 아니라 '반영 안 됨'으로 말한다.
+
+        부정 테스트 — 같은 문장으로 뭉쳐 "본가 가정값"이라고 쓰면, 수치가 아예 없는 도구를
+        수치가 있는 것처럼 읽게 만든다. 그 혼동이 일어나지 않는지 양쪽을 본다.
+        """
+        body = client.post(ENDPOINT, json=payload(item="garchompite")).json()
+        assumptions = body["assumptions"]
+        assert any("한카리아스나이트" in a and "반영되지 않았다" in a for a in assumptions)
+        assert not any("mainline-assumed" in a for a in assumptions)
+
+    def test_modeled_and_unmodeled_items_get_separate_notes(self, client):
+        """한 요청에 두 종류가 섞이면 두 문장이 다 실린다."""
+        body = client.post(
+            ENDPOINT,
+            json=payload(
+                item="lifeorb",
+                constraints=[
+                    {
+                        "kind": "outspeed",
+                        "label": "메가스톤 상대",
+                        "target_speed": 100,
+                        "opponent_item": "garchompite",
+                    }
+                ],
+            ),
+        ).json()
+        assumptions = body["assumptions"]
+        assert any("mainline-assumed" in a for a in assumptions)
+        assert any("한카리아스나이트" in a and "반영되지 않았다" in a for a in assumptions)
+
     def test_infeasible_responses_carry_assumptions_too(self, client):
         body = client.post(
             ENDPOINT,

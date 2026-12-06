@@ -149,3 +149,37 @@ class TestCatalog:
     def test_catalog_covers_the_seeded_items(self, catalog, raw_data):
         for item_id in raw_data["items"]:
             assert catalog.get(item_id) is not None
+
+
+class TestUnmodeled:
+    """동등 분할 — 상성 클래스(4배·2배·등배·반감)마다 대표값 하나로, UNMODELED 도구가
+    세 판정(공격 배율·방어 배율·무효) 어디에서도 효과를 내지 않는지 본다.
+
+    배율이 NONE 과 같다는 것까지가 도메인의 약속이다. "반영되지 않았다"는 표시는
+    서비스 계층 몫이다 (services/ev_tune.py).
+    """
+
+    @pytest.fixture
+    def unmodeled(self):
+        catalog = ItemCatalog.from_mapping(
+            {"garchompite": {"name_en": "Garchompite", "kind": "UNMODELED", "source": "unmodeled"}}
+        )
+        return catalog.get("garchompite")
+
+    def test_kind_is_parsed(self, unmodeled):
+        assert unmodeled.kind is ItemEffectKind.UNMODELED
+
+    def test_is_not_the_same_claim_as_none(self):
+        """배율이 같아도 다른 값이다. 하나로 합치면 '무관하다'와 '모른다'가 구분되지 않는다."""
+        assert ItemEffectKind.UNMODELED is not ItemEffectKind.NONE
+
+    @pytest.mark.parametrize("effectiveness", [4.0, 2.0, 1.0, 0.5])
+    def test_offense_is_neutral(self, unmodeled, effectiveness):
+        assert offensive_multiplier(unmodeled, PokemonType.DRAGON, effectiveness) == 1.0
+
+    @pytest.mark.parametrize("effectiveness", [4.0, 2.0, 1.0])
+    def test_defense_is_neutral(self, unmodeled, effectiveness):
+        assert defensive_multiplier(unmodeled, PokemonType.ICE, effectiveness) == 1.0
+
+    def test_grants_no_immunity(self, unmodeled):
+        assert grants_immunity(unmodeled, PokemonType.GROUND) is False

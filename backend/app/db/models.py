@@ -148,10 +148,12 @@ class Ability(Base):
 
 
 class Item(Base):
-    """도구 마스터. `data/items.json` 에서 적재한다.
+    """도구 마스터. 효과 시드(`data/items.json`)와 이름 매핑(`data/name_map_items.json`)의
+    합집합을 적재한다 (`app.core.seed.item_records`).
 
-    한글명은 아직 없다 (Phase 2-3c). 그때까지 `name_ko` 는 null 이다 —
-    영문명을 대신 넣지 않는다 (ADR-005 fail-closed).
+    `name_ko` 가 nullable 인 것은 매핑이 없던 시절(2026-12-07 이전)의 흔적이다. 적재 스크립트가
+    한글명 없는 도구를 거부하므로 새로 null 이 생기지는 않는다. 영문명을 대신 넣지 않는다
+    (ADR-005 fail-closed).
     """
 
     __tablename__ = "items"
