@@ -256,7 +256,7 @@ terraform apply deploy.tfplan
 | 문서 | 내용 |
 |---|---|
 | [docs/adr/](docs/adr/) | 설계 결정 기록 27건 — 선택지 · 근거 · 포기한 것 · **되돌리는 조건** · 결과 |
-| [docs/decisions/JOURNAL.md](docs/decisions/JOURNAL.md) | 결정 · 문제 해결 일지 77건 — 증상 · 기대 동작 · 재현 절차 · 원인 · 해결 |
+| [docs/decisions/JOURNAL.md](docs/decisions/JOURNAL.md) | 결정 · 문제 해결 일지 78건 — 증상 · 기대 동작 · 재현 절차 · 원인 · 해결 |
 | [docs/TEST_STRATEGY.md](docs/TEST_STRATEGY.md) | 테스트 레벨 · 설계 기법 매핑 · 테스트 오라클 문제 |
 | [docs/RUNBOOK.md](docs/RUNBOOK.md) | 장애 1차 대응 (실행해 확인한 명령만, 나머지는 `미검증` 표시) |
 | [infra/terraform/README.md](infra/terraform/README.md) | AWS 구축 · 배포 · 복구 리허설 절차 |
@@ -293,8 +293,8 @@ terraform apply deploy.tfplan
 
 - **배틀 데이터**: Battle data provided by [Pokémon Champions Battle Data](https://championsbattledata.com)
   — 공개 API 사용. 영구 미러 · 경쟁 API · 대량 다운로드를 제공하지 않는다.
-- **기술 수치**: op.gg 포켓몬 챔피언스 — 출처 표기 조건 하에 비영리 개인 프로젝트로 사용 ([ADR-009](docs/adr/009-move-data-source.md)).
-- **보조 검증**: PokéAPI (한국어 명칭 교차검증).
+- **기술 수치 · 도구 목록**: op.gg 포켓몬 챔피언스 — 출처 표기 조건 하에 비영리 개인 프로젝트로 사용 ([ADR-009](docs/adr/009-move-data-source.md)). 도구는 범위와 한글명 대조에만 쓴다.
+- **한국어 명칭**: PokéAPI (포켓몬·특성·성격·도구의 한글명 본값, 종족값 등 교차검증).
 
 포켓몬 공식 제휴가 아니며 포켓몬 관련 상표권을 주장하지 않는다.
 데이터 이용 조건은 [CLAUDE.md 8-2](CLAUDE.md) 에 협상 불가 항목으로 정리돼 있다.
