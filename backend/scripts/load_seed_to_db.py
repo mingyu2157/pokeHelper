@@ -16,9 +16,8 @@ DB 를 손으로 고치면 다음 적재에서 덮어쓰인다. 그게 의도다
 ★ 한글명이 없으면 적재하지 않는다 ★
 
 `pokemon.name_ko` 는 NOT NULL 이다. 매핑이 비어 있으면 영문명을 넣어 때우지 않고
-실패시킨다 (ADR-005 fail-closed). 도구만 예외로 `name_ko` 가 nullable 인데,
-한영 매핑이 아직 없기 때문이다 (Phase 2-3c). 그때까지는 null 로 둔다 —
-영문명을 넣으면 "한글명이 있다"고 거짓말하는 행이 생긴다.
+실패시킨다 (ADR-005 fail-closed). 도구도 2026-12-07 부터 같다 — 한글명이 없는 도구가
+있으면 적재를 멈춘다. (`items.name_ko` 컬럼은 매핑이 없던 시절 그대로 nullable 이다.)
 """
 
 from __future__ import annotations
@@ -34,6 +33,7 @@ from sqlalchemy import delete, select
 from sqlalchemy.dialects.postgresql import insert
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.seed import item_records
 from app.db.models import Ability, Item, Move, Nature, Pokemon, PokemonLearnset
 from app.db.session import get_engine, get_session_factory
 
@@ -158,18 +158,28 @@ def build_nature_rows() -> list[dict[str, Any]]:
 
 
 def build_item_rows() -> list[dict[str, Any]]:
-    """도구는 한글명 없이 적재한다. 매핑이 생기면 name_ko 를 채운다 (Phase 2-3c)."""
-    items = load("items.json")["items"]
+    """효과 시드와 이름 매핑의 합집합을 적재한다 (`app.core.seed.item_records`).
+
+    계산 카탈로그와 **같은 함수**에서 목록을 받는다. 따로 합치면 "계산은 아는데 DB 에는
+    없는 도구"가 생기고, 화면은 그 도구 이름을 못 찾는다.
+    """
+    records = item_records()
+    names = load("name_map_items.json")["items"]
+
+    missing = sorted(key for key in records if key not in names)
+    if missing:
+        raise SystemExit(f"한글명이 없는 도구: {missing}")
+
     return [
         {
             "id": item_id,
             "name_en": record["name_en"],
-            "name_ko": None,
+            "name_ko": names[item_id]["ko"],
             "kind": record["kind"],
             "multiplier": record.get("multiplier"),
             "source": record["source"],
         }
-        for item_id, record in sorted(items.items())
+        for item_id, record in sorted(records.items())
     ]
 
 

@@ -8,6 +8,8 @@
 from app.core.seed import (
     ability_name_map,
     item_catalog,
+    item_name_map,
+    item_records,
     learnset,
     move_dex,
     nature_catalog,
@@ -65,6 +67,33 @@ class TestLoaders:
     def test_ability_name_map_loads(self):
         assert ability_name_map().ko("roughskin") == "까칠한피부"
 
+    def test_item_name_map_loads(self):
+        assert item_name_map().ko("lifeorb") == "생명의구슬"
+        assert item_name_map().id_of("한카리아스나이트Z") == "garchompitez"
+
+
+class TestItemRecordsMerge:
+    """효과 시드(22종)와 이름 매핑(전체)의 합집합 — 계산과 DB 적재가 같은 것을 본다."""
+
+    def test_effect_items_keep_their_effect(self):
+        """이름 매핑이 효과 시드를 덮어쓰지 않는다."""
+        assert item_catalog().get("lifeorb").kind is ItemEffectKind.DAMAGE_FLAT
+
+    def test_named_items_without_effect_are_unmodeled(self):
+        """효과 시드에 없는 도구는 NONE 이 아니라 UNMODELED 다."""
+        effect = item_catalog().get("garchompite")
+        assert effect is not None
+        assert effect.kind is ItemEffectKind.UNMODELED
+
+    def test_every_named_item_is_in_the_catalog(self):
+        """이름이 있는데 카탈로그에 없으면, 그 도구를 고른 계산 요청이
+        '알 수 없는 도구'로 거부된다."""
+        missing = [i for i in item_name_map().ids() if item_catalog().get(i) is None]
+        assert not missing, missing
+
+    def test_records_and_catalog_have_the_same_ids(self):
+        assert all(item_catalog().get(i) is not None for i in item_records())
+
 
 class TestCaching:
     """정적 데이터라 프로세스당 한 번만 읽는다."""
@@ -78,4 +107,5 @@ class TestCaching:
         assert learnset() is learnset()
         assert pokemon_name_map() is pokemon_name_map()
         assert nature_name_map() is nature_name_map()
+        assert item_name_map() is item_name_map()
         assert ability_name_map() is ability_name_map()

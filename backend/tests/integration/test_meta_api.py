@@ -27,11 +27,12 @@ from datetime import UTC, date, datetime
 import pytest
 from httpx import ASGITransport, AsyncClient
 from pydantic import ValidationError
+from sqlalchemy import update
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
 from app.core.config import get_settings
-from app.db.models import Regulation
+from app.db.models import Item, Regulation
 from app.db.session import get_session
 from app.ingestion import attribution as attribution_registry
 from app.ingestion.base import (
@@ -51,8 +52,9 @@ pytestmark = pytest.mark.db
 #: 없는 id 를 쓰면 적재 자체가 실패한다.
 SEEDED_POKEMON = ("garchomp", "primarina", "hippowdon", "dragonite")
 
-#: ★ 한글명이 없는 도구 ★ 도구 한영 매핑은 Phase 2-3c 로 미뤄져 있어서
-#: 89종 전부 미매핑이다. 미매핑 표시 테스트가 이 사실에 기댄다.
+#: ★ 한글명을 지울 도구 ★ 도구 매핑이 생긴 뒤(2026-12-07)로는 미매핑 도구가 수집 검증을
+#: 통과하지 못한다. 미매핑 표시를 보려면 "시드 JSON 은 갱신했는데 DB 적재를 빠뜨린" 상태를
+#: 만들어야 한다 — `TestUnmappedNamesAreMarked` 가 이 도구의 DB 한글명을 롤백될 세션 안에서 지운다.
 UNMAPPED_ITEM = "choicescarf"
 
 
@@ -288,32 +290,49 @@ class TestNotADump:
 class TestUnmappedNamesAreMarked:
     """★ 매핑 실패를 통과시키지 않는다 (CLAUDE.md 8-4) 의 표시 쪽 대응.
 
-    지금 도구는 한글명이 전부 비어 있다 (Phase 2-3c 미완). 영문 id 를
-    한글명 자리에 넣으면 사용자는 그게 **우리가 고른 표기**라고 읽는다.
+    영문 id 를 한글명 자리에 넣으면 사용자는 그게 **우리가 고른 표기**라고 읽는다.
     그래서 `name_ko` 는 null 로 두고, 미매핑 개수를 함께 돌려준다.
+
+    2026-12-07 전까지는 도구 전체가 미매핑이라 그 사실에 기대면 됐다. 이제는 수집 검증이
+    미매핑 스냅샷을 막으므로, 남은 경로 — **시드 JSON 은 갱신했는데 DB 적재를 빠뜨린 상태** —
+    를 직접 만든다. 이름은 DB 에서 읽기 때문에 이 경로에서는 여전히 빈 이름이 생긴다.
     """
 
-    async def test_unmapped_options_have_null_name(self, detail: dict) -> None:
-        for category, options in detail["options"].items():
-            unmapped = detail["unmapped"][category]
+    @pytest.fixture
+    async def stale_detail(self, session: AsyncSession, client: AsyncClient, usage: dict) -> dict:
+        """DB 의 도구 한글명 하나를 지운 상태. 세션은 테스트 끝에 롤백된다."""
+        await session.execute(update(Item).where(Item.id == UNMAPPED_ITEM).values(name_ko=None))
+        pokemon_id = usage["entries"][0]["pokemon_id"]
+        response = await client.get(f"/api/v1/meta/pokemon/{pokemon_id}")
+        assert response.status_code == 200, response.text
+        return response.json()
+
+    async def test_unmapped_options_have_null_name(self, stale_detail: dict) -> None:
+        for category, options in stale_detail["options"].items():
+            unmapped = stale_detail["unmapped"][category]
             actual = sum(1 for option in options if option["name_ko"] is None)
             assert actual == unmapped, f"{category}: 미매핑 개수가 실제와 다르다"
 
-    async def test_english_id_never_lands_in_the_korean_name(self, detail: dict) -> None:
+    async def test_english_id_never_lands_in_the_korean_name(self, stale_detail: dict) -> None:
         """영문 id 가 한글명 자리에 들어가지 않았다."""
-        for options in detail["options"].values():
+        for options in stale_detail["options"].values():
             for option in options:
                 assert option["name_ko"] != option["option_id"]
 
-    async def test_the_check_is_not_vacuous(self, detail: dict) -> None:
+    async def test_the_check_is_not_vacuous(self, stale_detail: dict) -> None:
         """전제 선행 단정 — 미매핑이 **실제로 있었다**.
 
         전부 매핑돼 있으면 위 두 단정이 공짜로 통과한다 (TEST_STRATEGY 3-9).
-        도구 매핑이 끝나면 이 단정이 깨지고, 그때 이 클래스를 손봐야 한다.
         """
-        assert detail["unmapped"]["items"] > 0, (
-            f"'{UNMAPPED_ITEM}' 이 매핑됐다. 도구 매핑이 끝났다면 이 테스트를 갱신한다"
+        assert stale_detail["unmapped"]["items"] > 0, (
+            f"'{UNMAPPED_ITEM}' 의 DB 한글명을 지웠는데 미매핑으로 잡히지 않았다"
         )
+
+    async def test_items_are_named_when_the_master_is_current(self, detail: dict) -> None:
+        """평소 상태 — 도구 매핑이 생긴 뒤로 도구도 한글명이 나온다."""
+        assert detail["unmapped"]["items"] == 0
+        names = {o["option_id"]: o["name_ko"] for o in detail["options"]["items"]}
+        assert names[UNMAPPED_ITEM] == "구애스카프"
 
 
 class TestOptionRates:

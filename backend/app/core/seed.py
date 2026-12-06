@@ -36,9 +36,36 @@ def type_chart() -> TypeChart:
     return TypeChart.from_mapping(_load("typechart.json")["chart"])
 
 
+#: 효과 시드에 없는 도구의 출처 표지. 수치가 없으니 "어디서 온 수치인가"가 아니라
+#: "수치가 없다"를 적는다.
+UNMODELED_SOURCE: Final[str] = "unmodeled"
+
+
+@lru_cache(maxsize=1)
+def item_records() -> dict[str, dict[str, Any]]:
+    """도구 id → 효과 레코드. **이름이 있는 모든 도구**를 담는다.
+
+    효과 시드(`items.json`)는 계산에 쓰는 도구만 담고, 이름 매핑(`name_map_items.json`)은
+    챔피언스의 지닐 수 있는 도구 전부를 담는다. 효과 시드에 없는 도구는 `UNMODELED` 로
+    채운다 — `NONE`("데미지와 무관")으로 채우면 메가스톤 같은 도구에 거짓말을 하게 된다.
+
+    DB 적재(`scripts/load_seed_to_db.py`)와 계산 카탈로그가 **같은 합집합**을 쓰도록
+    여기 한 곳에서 만든다.
+    """
+    effects: dict[str, dict[str, Any]] = _load("items.json")["items"]
+    names: dict[str, dict[str, Any]] = _load("name_map_items.json")["items"]
+    records = {item_id: dict(record) for item_id, record in effects.items()}
+    for item_id, name in names.items():
+        records.setdefault(
+            item_id,
+            {"name_en": name["en"], "kind": "UNMODELED", "source": UNMODELED_SOURCE},
+        )
+    return records
+
+
 @lru_cache(maxsize=1)
 def item_catalog() -> ItemCatalog:
-    return ItemCatalog.from_mapping(_load("items.json")["items"])
+    return ItemCatalog.from_mapping(item_records())
 
 
 @lru_cache(maxsize=1)
@@ -74,3 +101,8 @@ def nature_name_map() -> NameMap:
 @lru_cache(maxsize=1)
 def ability_name_map() -> NameMap:
     return NameMap.from_mapping(_load("name_map_abilities.json")["abilities"])
+
+
+@lru_cache(maxsize=1)
+def item_name_map() -> NameMap:
+    return NameMap.from_mapping(_load("name_map_items.json")["items"])

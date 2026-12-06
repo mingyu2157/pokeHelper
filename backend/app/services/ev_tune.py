@@ -8,7 +8,7 @@ from __future__ import annotations
 
 from typing import Final
 
-from app.core.seed import item_catalog, nature_catalog, type_chart
+from app.core.seed import item_catalog, item_name_map, nature_catalog, type_chart
 from app.domain import ev_solver
 from app.domain.damage import Weather
 from app.domain.ev_solver import (
@@ -23,6 +23,7 @@ from app.domain.ev_solver import (
     SurviveConstraint,
 )
 from app.domain.exceptions import UnknownPokemonType
+from app.domain.items import ItemEffectKind
 from app.domain.models import Attacker, BaseStats, Defender, MoveCategory, MoveSpec
 from app.domain.nature import StatKey
 from app.domain.typechart import PokemonType
@@ -84,17 +85,48 @@ _ITEM_ASSUMPTION: Final[str] = (
 )
 
 
+def _unmodeled_item_assumption(korean_names: list[str]) -> str:
+    return (
+        f"{', '.join(korean_names)} 의 효과는 계산에 반영되지 않았다 (배율 1.0 으로 계산). "
+        "이름만 확인된 도구이고 효과 수치는 아직 없다."
+    )
+
+
+def _used_item_ids(request: EvTuneRequest) -> list[str]:
+    """요청에 등장한 도구 id. 순서를 지키고 중복을 뺀다."""
+    candidates = [request.item, *(getattr(c, "opponent_item", None) for c in request.constraints)]
+    seen: list[str] = []
+    for item_id in candidates:
+        if item_id is not None and item_id not in seen:
+            seen.append(item_id)
+    return seen
+
+
 def _assumptions_for(request: EvTuneRequest) -> list[str]:
     """이 요청에 실제로 해당하는 전제만 싣는다.
 
     해당 없는 문장을 늘 붙이면 사용자가 읽지 않게 된다.
+
+    도구 전제는 두 갈래다. 효과가 있는 도구는 "수치가 가정값"이고, UNMODELED 도구는
+    "수치가 아예 없다". 같은 문장으로 뭉치면 후자가 전자처럼 읽힌다.
+    알 수 없는 도구 id 는 여기서 판단하지 않는다 — 솔버가 먼저 거부한다.
     """
     notes = list(_BASE_ASSUMPTIONS)
-    uses_item = request.item is not None or any(
-        getattr(c, "opponent_item", None) is not None for c in request.constraints
-    )
-    if uses_item:
+    catalog = item_catalog()
+    modeled = False
+    unmodeled: list[str] = []
+    for item_id in _used_item_ids(request):
+        effect = catalog.get(item_id)
+        if effect is None:
+            continue
+        if effect.kind is ItemEffectKind.UNMODELED:
+            unmodeled.append(item_name_map().ko(item_id))
+        else:
+            modeled = True
+    if modeled:
         notes.append(_ITEM_ASSUMPTION)
+    if unmodeled:
+        notes.append(_unmodeled_item_assumption(unmodeled))
     return notes
 
 
