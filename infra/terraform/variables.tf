@@ -350,3 +350,25 @@ variable "alarm_email" {
     error_message = "alarm_email 은 이메일 주소여야 한다. 오타가 나면 알림이 조용히 사라진다."
   }
 }
+
+############################################################
+# 쿠버네티스 노드 (ADR-025)
+############################################################
+
+variable "node_instance_type" {
+  description = "노드 인스턴스 타입. AMI 가 arm64 라 Graviton(g 계열)만 받는다."
+  type        = string
+  default     = "t4g.medium"
+
+  validation {
+    # x86 타입을 넣으면 arm64 AMI 로 부팅이 안 되는데, 그 에러는 apply 중간에야 난다.
+    condition     = can(regex("^[a-z][0-9]+g[a-z]*\\.", var.node_instance_type))
+    error_message = "arm64(Graviton) 타입만 쓴다. 예: t4g.medium"
+  }
+}
+
+variable "node_root_volume_gb" {
+  description = "노드 루트 볼륨(GiB). 컨테이너 이미지와 etcd 가 여기 쌓인다."
+  type        = number
+  default     = 30
+}
