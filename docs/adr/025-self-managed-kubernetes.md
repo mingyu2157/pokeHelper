@@ -123,10 +123,11 @@ Argo CD 를 쓴다. **Flux 와 따로 비교하지 않았다.**
 단계별로 정하고 각각 기록한다 (구조적이면 ADR, 가벼우면 JOURNAL).
 
 - CNI (Calico / Cilium 등)와 파드·서비스 CIDR — VPC `10.0.0.0/16` 과 겹치지 않아야 한다
+  → [ADR-028](028-cluster-runtime-details.md): Calico, 파드 `192.168.0.0/16`, 서비스 `10.96.0.0/12`
 - 매니페스트 위치 (이 저장소의 디렉터리 / 별도 저장소)와 이미지 태그를 Git 에 반영하는 주체
   → 위치·브랜치·작성 도구는 [ADR-026](026-gitops-repository-layout.md) 에서 정했다. 태그 반영 자동화는 아직
 - ALB → 클러스터 연결 방식, 시크릿을 파드에 전달하는 방식, ECR 인증 방식
-  → ALB → 클러스터 연결은 [ADR-027](027-cluster-entrance-gateway-api.md) 에서 정했다 (Gateway API + Envoy Gateway, NodePort). 나머지는 아직
+  → ALB → 클러스터 연결은 [ADR-027](027-cluster-entrance-gateway-api.md), 시크릿 전달·ECR 인증은 [ADR-028](028-cluster-runtime-details.md) 에서 정했다
 - 로그 수집 — Fargate 에서는 CloudWatch Logs 가 기본이었지만 EC2 에서는 따로 정해야 한다
 - etcd 백업 범위 — 매니페스트가 Git 에 있으면 클러스터는 다시 만들 수 있다. 무엇을 백업하고 무엇을 Git 으로 되살리는가
 - `t4g` CPU 크레딧 모드 — 기본(unlimited)은 기준선을 넘는 사용분을 과금하고, standard 는 과금 대신 느려진다
