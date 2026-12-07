@@ -2,7 +2,7 @@
 
 ★ 이 파일이 막는 것 ★
 
-ALB 설정의 나쁜 변경은 대부분 "사이트가 열린다"로 보인다. 다섯 가지가 특히 그렇다.
+ALB 설정의 나쁜 변경은 대부분 "사이트가 열린다"로 보인다. 여섯 가지가 특히 그렇다.
 
 - **80 포트를 forward 로 바꾸기** — 사이트가 **평문으로** 열린다. 브라우저는
   경고를 띄우지만 동작하고, 쿠키와 토큰이 그대로 네트워크를 지나간다.
@@ -16,6 +16,9 @@ ALB 설정의 나쁜 변경은 대부분 "사이트가 열린다"로 보인다. 
   **깨진 앱이 계속 트래픽을 받는다.**
 - **`/metrics` 를 라우팅에 넣기** — ADR-019 의 토큰이 **유일한 방어선**이 된다.
   지금은 라우팅 자체가 없어서 토큰이 두 번째 겹이다.
+- **쿠버네티스 미리보기 규칙의 조건을 헤더에서 경로로 바꾸기** — 실제 사용자
+  트래픽이 **전환 결정 없이** 쿠버네티스로 넘어간다. 거기서도 앱이 돌기 때문에
+  아무 증상이 없다 (ADR-027).
 
 범위와 한계는 `tests/terraform_support.py` 머리말 참조 — **`.tf` 소스를 읽고
 실제 AWS 계정은 보지 않는다.**
@@ -47,6 +50,11 @@ EXPECTED_TARGETS = {"backend", "frontend", "grafana"}
 
 FRONTEND_TG = '${aws_lb_target_group.app["frontend"].arn}'
 BACKEND_TG = '${aws_lb_target_group.app["backend"].arn}'
+K8S_TG = "${aws_lb_target_group.k8s.arn}"
+
+# 쿠버네티스 경로의 포트는 한 곳(`k8s_nodes.tf` 의 local)에서만 온다.
+NODE_PORT_REF = "${local.gateway_node_port}"
+PREVIEW_HEADER = "X-Pokehelper-Cluster"
 
 
 def listed(value: Any) -> list[Any]:
@@ -198,7 +206,10 @@ class TestRoutingMatchesTheTopology:
         라우팅이 필요 없다. 규칙을 더하는 순간 토큰 하나만 남는다.
         """
         for name, rule in rules.items():
-            for pattern in listed(rule["condition"]["path_pattern"]["values"]):
+            # 헤더만 보는 규칙(k8s_preview)은 경로를 열지 않는다. 그쪽의 `/metrics` 는
+            # Envoy 의 HTTPRoute 가 라우팅하지 않는다 (deploy 저장소 httproute.yaml).
+            path_pattern = rule["condition"].get("path_pattern", {})
+            for pattern in listed(path_pattern.get("values")):
                 assert not pattern.startswith("/metrics"), (
                     f"{name} 규칙이 /metrics 를 라우팅한다 — 토큰이 유일한 방어선이 된다."
                 )
@@ -285,8 +296,96 @@ class TestTheCheckIsNotVacuous:
     def test_both_listeners_were_parsed(self, listeners: dict[str, dict[str, Any]]) -> None:
         assert set(listeners) == {"https", "http"}, set(listeners)
 
-    def test_both_rules_were_parsed(self, rules: dict[str, dict[str, Any]]) -> None:
-        assert set(rules) == {"backend", "grafana"}, set(rules)
+    def test_all_rules_were_parsed(self, rules: dict[str, dict[str, Any]]) -> None:
+        assert set(rules) == {"backend", "grafana", "k8s_preview"}, set(rules)
 
     def test_the_target_group_map_is_not_empty(self, target_groups: dict[str, Any]) -> None:
         assert len(target_groups) == len(EXPECTED_TARGETS) == 3
+
+
+class TestTheKubernetesPathIsAsStrict:
+    """전수 조합 — 쿠버네티스 대상 그룹에도 `app` 셋과 **같은 엄격함**을 건다.
+
+    새 경로가 느슨하면 전환하는 순간 "깨진 앱이 트래픽을 받는" 상태가 된다.
+    `for_each` 가 아니라서 값이 리소스에 그대로 있다 — locals 를 거치지 않는다.
+    """
+
+    @pytest.fixture(scope="class")
+    def k8s(self, documents: list[dict[str, Any]]) -> dict[str, Any]:
+        found = resources(documents, TARGET_GROUP)
+        assert "k8s" in found, sorted(found)
+        return found["k8s"]
+
+    def test_target_type_is_instance_for_nodes(self, k8s: dict[str, Any]) -> None:
+        """Fargate 와 반대다 — 노드(EC2)를 등록하고 NodePort 로 보낸다."""
+        assert k8s["target_type"] == "instance"
+
+    def test_it_points_at_the_one_node_port(
+        self, documents: list[dict[str, Any]], k8s: dict[str, Any]
+    ) -> None:
+        """★ 포트가 한 곳에서 온다 — 대상 그룹·대상 등록·보안그룹 셋이 같은 local 을 본다.
+
+        숫자를 셋에 따로 적으면 하나만 고쳤을 때 헬스체크가 실패하는데, 그 원인이
+        보안그룹인지 대상 그룹인지 Envoy 인지 바로 보이지 않는다.
+        """
+        assert local_values(documents)["gateway_node_port"] == 30080
+        assert k8s["port"] == NODE_PORT_REF
+
+        attachment = resources(documents, "aws_lb_target_group_attachment")["k8s"]
+        assert attachment["port"] == NODE_PORT_REF
+        assert attachment["target_group_arn"] == K8S_TG
+
+        alb_egress = resources(documents, "aws_vpc_security_group_egress_rule")["alb_to_nodes"]
+        assert alb_egress["from_port"] == alb_egress["to_port"] == NODE_PORT_REF
+
+    def test_only_200_on_health_counts(self, k8s: dict[str, Any]) -> None:
+        """Envoy → HTTPRoute → backend `/health` 까지 한 번에 본다. 넓히면 의미가 없다."""
+        health_check = k8s["health_check"]
+        assert health_check["enabled"] is True
+        assert health_check["matcher"] == "200"
+        assert health_check["path"] == "/health"
+
+    def test_failure_is_noticed_within_a_minute(self, k8s: dict[str, Any]) -> None:
+        """경계값 분석 — `app` 그룹과 같은 상한 60초."""
+        health_check = k8s["health_check"]
+        assert health_check["interval"] * health_check["unhealthy_threshold"] <= 60
+
+    def test_the_drain_is_short(self, k8s: dict[str, Any]) -> None:
+        assert k8s["deregistration_delay"] <= 60
+
+
+class TestThePreviewNeedsTheHeader:
+    """부정 테스트 — 미리보기 규칙이 **헤더 없는 요청을 잡지 않는다.**
+
+    조건을 경로로 바꾸거나 헤더 조건을 빼면 실제 사용자가 전환 결정 없이
+    쿠버네티스로 넘어간다. 앱이 거기서도 돌기 때문에 아무도 모른다.
+    """
+
+    @pytest.fixture(scope="class")
+    def preview(self, rules: dict[str, dict[str, Any]]) -> dict[str, Any]:
+        return rules["k8s_preview"]
+
+    def test_the_only_condition_is_the_header(self, preview: dict[str, Any]) -> None:
+        conditions = listed(preview["condition"])
+
+        assert len(conditions) == 1, conditions
+        assert set(conditions[0]) == {"http_header"}, conditions[0]
+        header = conditions[0]["http_header"]
+        assert header["http_header_name"] == PREVIEW_HEADER
+        assert listed(header["values"]) == ["k8s"]
+
+    def test_it_forwards_to_the_k8s_group(self, preview: dict[str, Any]) -> None:
+        assert preview["action"]["type"] == "forward"
+        assert preview["action"]["target_group_arn"] == K8S_TG
+
+    def test_it_is_evaluated_before_the_path_rules(
+        self, rules: dict[str, dict[str, Any]], preview: dict[str, Any]
+    ) -> None:
+        """뒤에 두면 `/api/*` 요청이 헤더와 무관하게 ECS 로 간다 — 미리보기가
+        프론트만 보여 주고 API 는 옛 경로로 가는 반쪽 시험이 된다."""
+        others = [rule["priority"] for name, rule in rules.items() if name != "k8s_preview"]
+        assert preview["priority"] < min(others)
+
+    def test_the_default_still_goes_to_ecs(self, listeners: dict[str, dict[str, Any]]) -> None:
+        """전환 전 상태를 고정한다. 전환할 때 이 테스트를 **의도적으로** 바꾼다."""
+        assert listeners["https"]["default_action"]["target_group_arn"] == FRONTEND_TG

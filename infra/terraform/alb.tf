@@ -249,3 +249,73 @@ output "target_group_arns" {
   description = "ecs.tf 의 서비스가 `load_balancer` 블록에서 참조한다."
   value       = { for key, group in aws_lb_target_group.app : key => group.arn }
 }
+############################################################
+# 쿠버네티스 경로 — ALB → 노드 NodePort 30080 → Envoy Gateway (ADR-027)
+#
+# 지금은 **헤더를 붙인 요청만** 이쪽으로 간다 (아래 k8s_preview 규칙).
+# 실제 트래픽 전환은 리스너 기본 동작을 이 대상 그룹으로 바꾸는 별도 변경이다.
+############################################################
+
+resource "aws_lb_target_group" "k8s" {
+  name     = "${local.name}-k8s"
+  port     = local.gateway_node_port
+  protocol = "HTTP"
+  vpc_id   = aws_vpc.main.id
+
+  # ★ Fargate 의 `ip` 와 달리 `instance` 다 ★
+  # 노드(EC2) 자체를 등록하고, ALB 는 등록할 때 적은 포트(30080)로 보낸다.
+  # 어느 노드로 들어가도 kube-proxy 가 Envoy 파드로 넘긴다.
+  target_type = "instance"
+
+  # app 대상 그룹과 같은 이유 (기본 300초면 노드 교체 때 5분이 그냥 지나간다).
+  deregistration_delay = 30
+
+  health_check {
+    enabled = true
+    # Envoy → HTTPRoute → backend 의 /health. 입구부터 앱까지를 한 번에 본다.
+    # 포트는 기본값(traffic-port) — 위 30080 이다.
+    path                = "/health"
+    interval            = 15
+    timeout             = 5
+    healthy_threshold   = 2
+    unhealthy_threshold = 3
+    matcher             = "200"
+  }
+
+  tags = { Name = "${local.name}-k8s", Purpose = "Envoy Gateway NodePort" }
+}
+
+resource "aws_lb_target_group_attachment" "k8s" {
+  for_each = aws_instance.k8s
+
+  target_group_arn = aws_lb_target_group.k8s.arn
+  target_id        = each.value.id
+  port             = local.gateway_node_port
+}
+
+# ★ 전환 전 미리보기 ★
+# 이 헤더가 붙은 요청만 쿠버네티스로 간다. 실제 도메인·인증서·ALB 를 그대로
+# 거치므로 "ALB 뒤에서도 똑같이 도는가"를 사용자 트래픽을 옮기기 전에 확인한다.
+# 헤더를 아는 사람이 들어와도 같은 앱·같은 데이터다 — 감추는 장치가 아니라
+# 시험 경로다. 실제 전환 때 지운다.
+#
+# 우선순위 50: 기존 backend(100)·grafana(200) 규칙보다 먼저 본다. 뒤에 두면
+# `/api/*` 요청이 헤더와 무관하게 ECS 로 간다.
+resource "aws_lb_listener_rule" "k8s_preview" {
+  listener_arn = aws_lb_listener.https.arn
+  priority     = 50
+
+  action {
+    type             = "forward"
+    target_group_arn = aws_lb_target_group.k8s.arn
+  }
+
+  condition {
+    http_header {
+      http_header_name = "X-Pokehelper-Cluster"
+      values           = ["k8s"]
+    }
+  }
+
+  tags = { Name = "${local.name}-rule-k8s-preview" }
+}
