@@ -52,7 +52,10 @@ resource "aws_scheduler_schedule" "daily_ingest" {
   # 시간대를 적지 않은 스케줄은 **틀렸는지 알 방법이 없다.**
   schedule_expression_timezone = var.ingest_schedule_timezone
 
-  state = "ENABLED"
+  # ★ 2026-12-08 쿠버네티스 전환으로 끈다 ★
+  # 같은 수집을 쿠버네티스 CronJob(deploy 저장소 overlays/prod/ingest-cronjob.yaml)이 맡는다.
+  # 둘 다 켜지면 같은 날 수집이 두 번 돈다. 되돌릴 때는 이 값과 CronJob 의 suspend 를 같이 바꾼다.
+  state = "DISABLED"
 
   target {
     # ECS RunTask 타깃에서 `arn` 은 **클러스터**다. 태스크 정의는 아래

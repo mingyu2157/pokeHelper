@@ -180,9 +180,13 @@ git rev-parse --short=12 HEAD
 **ECR 에 실제로 올라가 있어야 한다** (5-B). 없으면 태스크가
 `CannotPullContainerError` 로 떨어진다.
 
-```bash
-terraform apply -target=aws_vpc.main -target=aws_subnet.public ...
+```powershell
+terraform apply "-target=aws_vpc.main" "-target=aws_subnet.public" ...
 ```
+
+> PowerShell 에서는 `-target=...` · `-out=...` 를 **따옴표로 감싼다.** `-`로 시작하는 인자에
+> 점(`.`)이 있으면 PowerShell 5.1 이 점 앞뒤를 두 인자로 쪼개 넘길 수 있다
+> (`-out=deploy.tfplan` → `-out=deploy` + `.tfplan`). 따옴표는 bash 에서도 그대로 동작한다.
 
 > `-target` 은 평소에 쓰면 안 되는 옵션이다. **최초 구축 때만** 쓰고, 그 뒤엔
 > 항상 전체 `apply` 로 돌린다. 계속 쓰면 state 와 실제가 조용히 어긋난다.

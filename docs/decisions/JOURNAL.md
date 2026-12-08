@@ -2552,3 +2552,87 @@
   읽지 않는다.
 - 소요: 약 2시간 (출처 조사 50분, 생성기·검증 40분, 적재 연결·테스트 30분 — 대화 기록 기준 추정)
 
+
+## 2026-12-07 — Calico 3.32 설치에서 Installation 이 `no matches for kind` 로 거부된 문제
+
+- 증상: 운영 컨트롤 플레인에서 `tigera-operator.yaml` 을 적용한 뒤 Installation 리소스를 적용하자
+  `no matches for kind "Installation" in version "operator.tigera.io/v1"` 로 거부됐다.
+- 기대 동작: 오퍼레이터 매니페스트를 적용하면 Installation CRD 가 함께 등록되고, Installation 이 받아져야 한다
+  (이전 버전 문서의 절차).
+- 재현 절차:
+  ```bash
+  kubectl create -f https://raw.githubusercontent.com/projectcalico/calico/v3.32.4/manifests/tigera-operator.yaml
+  kubectl get crd installations.operator.tigera.io
+  ```
+- 원인: 3.32 부터 CRD 가 `operator-crds.yaml` 로 분리됐다. 오퍼레이터 매니페스트에는 CRD 가 없다.
+- 해결: `operator-crds.yaml` 을 먼저 적용하고 `kubectl wait --for condition=established crd/installations.operator.tigera.io`
+  로 등록을 기다린 뒤 Installation(VXLAN, 파드 CIDR `192.168.0.0/16`)을 적용했다 (ADR-028).
+- 배운 것: 설치 문서의 버전과 설치하는 버전을 맞춰 읽는다. "CRD 가 없다"는 오류는 대개 순서 문제다.
+- 소요: 기록하지 않음
+
+## 2026-12-07 — 운영 kubeconfig 를 별도 파일로 두고 창마다 지정한다 (결정)
+
+- 결정: 운영 클러스터 kubeconfig 를 `~/.kube/config` 에 합치지 않고 `~/.kube/pokehelper-prod.yaml`
+  (컨텍스트 `pokehelper-prod`)로 따로 두고, 운영 작업 창에서만 `$env:KUBECONFIG` 로 지정한다.
+  접속은 SSM 포트포워딩(로컬 16443 → 6443)으로만 한다.
+- 이유: 로컬 kind 와 운영을 같은 파일에 두면 `kubectl config use-context` 한 번의 실수가 운영에 닿는다.
+  파일을 나누면 "그 창에서 KUBECONFIG 를 지정했는가"가 운영에 닿는 유일한 경로가 된다.
+- 결과 (2026-12-07 ~ 08): 새 창을 열고 지정을 빠뜨려 **명령이 kind 로 간 일이 두 번** 있었다
+  (`kubectl get cronjob` 이 `No resources found`, Argo CD refresh 가 kind 의 Application 에 적용).
+  두 번 모두 운영이 아니라 kind 쪽으로 빗나간 것이라 해가 없었다 — 분리가 의도대로 동작한 경우다.
+  이후 운영 명령 묶음은 `kubectl config current-context` 확인을 첫 줄에 둔다.
+
+## 2026-12-08 — 수집 CronJob 이 `CreateContainerConfigError` 로 뜨지 않은 문제
+
+- 증상: 운영 전환 직후 `kubectl create job ingest-manual-20261208 --from=cronjob/ingest` 로 수동 실행하자
+  Job 이 `Running 0/1` 에 머물고, 로그 요청에 `container "ingest" ... is waiting to start: CreateContainerConfigError`.
+- 기대 동작: CronJob 이 Deployment 와 같은 `backend-config` ConfigMap(해시 붙은 이름)을 참조해 바로 떠야 한다.
+- 재현 절차 (deploy 저장소, 수정 전 커밋 `3bdfd0d`):
+  ```powershell
+  git switch --detach 3bdfd0d
+  kubectl kustomize apps/pokehelper/overlays/prod | Select-String "name: backend-config"
+  ```
+  Deployment 는 `backend-config-88kb54mf85`, CronJob 만 해시 없는 `backend-config` 를 가리킨다.
+- 원인: base 의 `kustomization.yaml` 에 `namespace: pokehelper` 가 있어 생성된 ConfigMap 은 pokehelper
+  소속인데, prod overlay 에서 더한 CronJob 에는 네임스페이스가 없었다. Kustomize 는 해시 이름 치환을
+  **같은 네임스페이스 안에서만** 하므로 짝을 못 찾았다. 클러스터에는 Argo CD 가 목적지 네임스페이스를
+  채워 넣어 CronJob 이 생기기는 했다 — 그래서 `suspend: true` 상태에서는 아무 증상이 없었다.
+  최소 재현 세 가지(같은 층 / 다른 층 / 다른 층 + overlay 네임스페이스)로 원인을 좁혔다.
+- 해결: prod overlay 에 `namespace: pokehelper` 를 넣었다. 렌더링 차이는 CronJob·Job 의 네임스페이스와
+  CronJob 의 ConfigMap 이름 세 줄뿐이었다. 수정 후 수동 실행이 63초 만에 성공했다 (스냅샷 17 활성화).
+- 배운 것: kind 리허설에 없던 리소스는 운영에서 처음 돈다. 그리고 렌더링 확인을 "이미지 태그 개수"로만
+  했는데, 그 확인은 **참조가 맞는지**를 보지 않는다. 켜자마자 같은 정의로 한 번 돌려 본 것이 첫 06:00
+  무인 실행의 실패를 막았다 — 정기 작업은 켜는 날 수동으로 한 번 돌린다.
+- 소요: 약 20분 (원인 확인·최소 재현 10분, 수정·재실행 10분 — 대화 기록 기준 추정)
+
+## 2026-12-08 — 전환 확인에서 Envoy 로그가 0건으로 보인 문제
+
+- 증상: ALB 전환 직후 헤더 없는 요청 2건이 200 이었는데, Envoy access log 에서 그 User-Agent 를 세자 0건이었다.
+- 기대 동작: 헤더 없는 요청은 클러스터로 가므로 Envoy 로그에 2건이 있어야 한다.
+- 재현 절차:
+  ```powershell
+  kubectl logs -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=pokehelper -c envoy --since=5m | Select-String "g2-default"
+  kubectl logs -n envoy-gateway-system -l gateway.envoyproxy.io/owning-gateway-name=pokehelper -c envoy --since=5m --tail=-1 | Select-String "g2-default"
+  ```
+- 원인: `kubectl logs` 는 `-l`(셀렉터)을 쓰면 `--tail` 기본값이 **파드당 10줄**이 된다. 전환 뒤 ALB 헬스체크가
+  두 노드 × 15초 간격으로 Envoy 를 지나 그 10줄을 채웠다. 전환 전 미리보기 확인에서는 요청 직후에 봐서
+  우연히 잡혔다.
+- 해결: `--tail=-1` 로 다시 세어 헤더 없는 요청 2건, `ecs` 헤더 요청 0건을 확인했다.
+- 배운 것: "0건"을 결과로 읽기 전에 **도구가 전체를 보여 줬는지**를 먼저 본다. 셀렉터로 로그를 볼 때는 항상 `--tail=-1`.
+- 소요: 약 5분 (대화 기록 기준 추정)
+
+## 2026-12-08 — PowerShell 5.1 의 `Invoke-RestMethod` 에서 한글명이 깨진 문제
+
+- 증상: 운영 API 의 도구 `name_ko` 가 `íì¹´ë¦¬ì...` 처럼 깨져 보였다. 같은 콘솔에서 kubectl 로그의 한글은 정상이었다.
+- 기대 동작: 한글명이 그대로 보여야 한다.
+- 재현 절차:
+  ```powershell
+  (Invoke-RestMethod "https://paoriprofessor.click/api/v1/meta/pokemon/garchomp").options.items | Select-Object -First 3
+  $r = Invoke-WebRequest "https://paoriprofessor.click/api/v1/meta/pokemon/garchomp" -UseBasicParsing
+  ([Text.Encoding]::UTF8.GetString($r.RawContentStream.ToArray()) | ConvertFrom-Json).options.items | Select-Object -First 3
+  ```
+- 원인: 응답의 `Content-Type: application/json` 에 charset 이 없다. JSON 은 표준상 UTF-8 이라 서버는 맞지만,
+  PowerShell 5.1 은 charset 이 없으면 ISO-8859-1 로 디코딩한다. 브라우저와 프론트는 영향이 없다.
+- 해결: 응답 바이트를 UTF-8 로 직접 디코딩해 확인했다. 서버는 바꾸지 않았다.
+- 배운 것: 클라이언트 표시 문제와 데이터 문제를 가르려면 **같은 콘솔의 다른 한글 출력**과 비교한다.
+- 소요: 약 5분 (대화 기록 기준 추정)

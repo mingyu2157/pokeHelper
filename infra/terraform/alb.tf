@@ -135,10 +135,13 @@ resource "aws_lb_listener" "https" {
   # 선행 조건**이 된다. 이게 ACM + ALB 조합에서 가장 흔한 실수다.
   certificate_arn = aws_acm_certificate_validation.main.certificate_arn
 
-  # 규칙에 걸리지 않은 전부는 프론트로 간다 (ADR-020 의 `/*`).
+  # 규칙에 걸리지 않은 전부는 쿠버네티스로 간다 (ADR-025 전환, 2026-12-08).
+  # 그 안에서 /api·/health 와 나머지를 나누는 것은 HTTPRoute 가 한다 — ALB 는 더 이상 경로를 나누지 않는다.
+  # ECS 로 되돌리려면 이 값을 aws_lb_target_group.app["frontend"].arn 으로 돌리고
+  # backend 규칙의 헤더 조건과 ecs_preview_frontend 규칙을 지운다 (같은 커밋의 revert).
   default_action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.app["frontend"].arn
+    target_group_arn = aws_lb_target_group.k8s.arn
   }
 
   tags = { Name = "${local.name}-https" }
@@ -158,6 +161,12 @@ resource "aws_lb_listener" "https" {
 #   `METRICS_TOKEN` 은 그 위에 한 겹 더 두는 방어다 — 토큰이 유일한 방어선이
 #   아니게 된다. Prometheus 사이드카는 **같은 태스크 안에서 localhost** 로
 #   긁으므로 ALB 를 거치지 않는다.
+#
+# ★ 전환 후: ECS 는 헤더가 붙은 요청만 받는다 ★
+# 쿠버네티스 전환(2026-12-08) 뒤 ECS 를 며칠 살려두는 이유가 롤백이다. 롤백하기 전에
+# "ECS 가 아직 멀쩡한가"를 실제 도메인·인증서로 확인할 수 있어야 해서 경로를 남겼다.
+# 규칙을 지우지 않은 이유가 하나 더 있다 — ECS 서비스가 붙은 대상 그룹을 리스너에 붙여 둔다.
+# 조건은 AND 다: 경로가 맞고 **그리고** 헤더가 있어야 한다.
 resource "aws_lb_listener_rule" "backend" {
   listener_arn = aws_lb_listener.https.arn
   priority     = 100
@@ -170,6 +179,13 @@ resource "aws_lb_listener_rule" "backend" {
   condition {
     path_pattern {
       values = ["/api/*", "/health"]
+    }
+  }
+
+  condition {
+    http_header {
+      http_header_name = "X-Pokehelper-Cluster"
+      values           = ["ecs"]
     }
   }
 
@@ -293,29 +309,25 @@ resource "aws_lb_target_group_attachment" "k8s" {
   port             = local.gateway_node_port
 }
 
-# ★ 전환 전 미리보기 ★
-# 이 헤더가 붙은 요청만 쿠버네티스로 간다. 실제 도메인·인증서·ALB 를 그대로
-# 거치므로 "ALB 뒤에서도 똑같이 도는가"를 사용자 트래픽을 옮기기 전에 확인한다.
-# 헤더를 아는 사람이 들어와도 같은 앱·같은 데이터다 — 감추는 장치가 아니라
-# 시험 경로다. 실제 전환 때 지운다.
-#
-# 우선순위 50: 기존 backend(100)·grafana(200) 규칙보다 먼저 본다. 뒤에 두면
-# `/api/*` 요청이 헤더와 무관하게 ECS 로 간다.
-resource "aws_lb_listener_rule" "k8s_preview" {
+# ★ ECS 미리보기 — 프론트 ★
+# backend 규칙(100)이 헤더 붙은 /api·/health 를 가져가고, 나머지 헤더 요청을 여기서 ECS 프론트로 보낸다.
+# 우선순위 300: grafana(200) 뒤에 둔다. 헤더를 붙인 /grafana 도 Grafana 로 가야 한다.
+# ECS 를 내릴 때 backend 규칙의 헤더 조건과 함께 지운다.
+resource "aws_lb_listener_rule" "ecs_preview_frontend" {
   listener_arn = aws_lb_listener.https.arn
-  priority     = 50
+  priority     = 300
 
   action {
     type             = "forward"
-    target_group_arn = aws_lb_target_group.k8s.arn
+    target_group_arn = aws_lb_target_group.app["frontend"].arn
   }
 
   condition {
     http_header {
       http_header_name = "X-Pokehelper-Cluster"
-      values           = ["k8s"]
+      values           = ["ecs"]
     }
   }
 
-  tags = { Name = "${local.name}-rule-k8s-preview" }
+  tags = { Name = "${local.name}-rule-ecs-preview-frontend" }
 }
