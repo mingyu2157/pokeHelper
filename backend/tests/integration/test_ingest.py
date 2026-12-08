@@ -159,6 +159,13 @@ class TestValidationBlocksActivation:
         assert report.activated is False
         assert "ultrainstinct" in report.unresolved["abilities"]
 
+    async def test_unknown_item_blocks_activation(self, session, regulation):
+        """도구는 2026-12-07 까지 검증에서 빠져 있었다. 이제 다른 범주와 같다."""
+        bad = _entry(items=(OptionUsage("mysteryorb", 1, 40.0),))
+        report = await ingest(session, result=_result(bad), regulation_id=regulation.id)
+        assert report.activated is False
+        assert "mysteryorb" in report.unresolved["items"]
+
     async def test_data_is_still_stored_when_blocked(self, session, regulation):
         """적재는 하고 전환만 막는다 — 무엇이 왜 실패했는지 보려면 원본이 필요하다."""
         bad = _entry(moves=(OptionUsage("supermegabeam", 1, 50.0),))

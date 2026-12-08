@@ -1,0 +1,1794 @@
+{
+  "_meta": {
+    "sources": {
+      "names": "https://pokeapi.co/api/v2/item/",
+      "scope_and_cross_check": "https://op.gg/ko/pokemon-champions/items"
+    },
+    "generated_by": "backend/scripts/generate_name_map_items.py",
+    "key": "showdown 식 도구 id (PokéAPI 영문명에서 영숫자만 남긴 소문자). 사용률 API 의 도구 id 와 같다.",
+    "note": "도구 한영 매핑. PokéAPI 와 op.gg 의 한글명이 정확히 같거나(opgg_name), 사람이 고른 것(human_review)만 들어 있다. 퍼지 매칭 금지 — 정확 일치 조회만 한다 (ADR-005).",
+    "count": 178
+  },
+  "items": {
+    "abomasite": {
+      "ko": "눈설왕나이트",
+      "en": "Abomasite",
+      "pokeapi_slug": "abomasite",
+      "opgg_key": "abomasite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "absolite": {
+      "ko": "앱솔나이트",
+      "en": "Absolite",
+      "pokeapi_slug": "absolite",
+      "opgg_key": "absolite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "absolitez": {
+      "ko": "앱솔나이트Z",
+      "en": "Absolite Z",
+      "pokeapi_slug": "absolite-z",
+      "opgg_key": "absolite-z",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "adrenalineorb": {
+      "ko": "주눅구슬",
+      "en": "Adrenaline Orb",
+      "pokeapi_slug": "adrenaline-orb",
+      "opgg_key": "adrenaline-orb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "aerodactylite": {
+      "ko": "프테라나이트",
+      "en": "Aerodactylite",
+      "pokeapi_slug": "aerodactylite",
+      "opgg_key": "aerodactylite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "aggronite": {
+      "ko": "보스로라나이트",
+      "en": "Aggronite",
+      "pokeapi_slug": "aggronite",
+      "opgg_key": "aggronite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "airballoon": {
+      "ko": "풍선",
+      "en": "Air Balloon",
+      "pokeapi_slug": "air-balloon",
+      "opgg_key": "air-balloon",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "alakazite": {
+      "ko": "후디나이트",
+      "en": "Alakazite",
+      "pokeapi_slug": "alakazite",
+      "opgg_key": "alakazite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "altarianite": {
+      "ko": "파비코리나이트",
+      "en": "Altarianite",
+      "pokeapi_slug": "altarianite",
+      "opgg_key": "altarianite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "ampharosite": {
+      "ko": "전룡나이트",
+      "en": "Ampharosite",
+      "pokeapi_slug": "ampharosite",
+      "opgg_key": "ampharosite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "aspearberry": {
+      "ko": "배리열매",
+      "en": "Aspear Berry",
+      "pokeapi_slug": "aspear-berry",
+      "opgg_key": "aspear-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "assaultvest": {
+      "ko": "돌격조끼",
+      "en": "Assault Vest",
+      "pokeapi_slug": "assault-vest",
+      "opgg_key": "assault-vest",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "audinite": {
+      "ko": "다부니나이트",
+      "en": "Audinite",
+      "pokeapi_slug": "audinite",
+      "opgg_key": "audinite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "babiriberry": {
+      "ko": "바리비열매",
+      "en": "Babiri Berry",
+      "pokeapi_slug": "babiri-berry",
+      "opgg_key": "babiri-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "banettite": {
+      "ko": "다크펫나이트",
+      "en": "Banettite",
+      "pokeapi_slug": "banettite",
+      "opgg_key": "banettite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "barbaracite": {
+      "ko": "거북손데스나이트",
+      "en": "Barbaracite",
+      "pokeapi_slug": "barbaracite",
+      "opgg_key": "barbaraclite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "baxcalibrite": {
+      "ko": "드닐레이브나이트",
+      "en": "Baxcalibrite",
+      "pokeapi_slug": "baxcalibrite",
+      "opgg_key": "baxcalibrite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "beedrillite": {
+      "ko": "독침붕나이트",
+      "en": "Beedrillite",
+      "pokeapi_slug": "beedrillite",
+      "opgg_key": "beedrillite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "bigroot": {
+      "ko": "큰뿌리",
+      "en": "Big Root",
+      "pokeapi_slug": "big-root",
+      "opgg_key": "big-root",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "bindingband": {
+      "ko": "조임밴드",
+      "en": "Binding Band",
+      "pokeapi_slug": "binding-band",
+      "opgg_key": "binding-band",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "blackbelt": {
+      "ko": "검은띠",
+      "en": "Black Belt",
+      "pokeapi_slug": "black-belt",
+      "opgg_key": "black-belt",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "blackglasses": {
+      "ko": "검은안경",
+      "en": "Black Glasses",
+      "pokeapi_slug": "black-glasses",
+      "opgg_key": "black-glasses",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "blastoisinite": {
+      "ko": "거북왕나이트",
+      "en": "Blastoisinite",
+      "pokeapi_slug": "blastoisinite",
+      "opgg_key": "blastoisinite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "blazikenite": {
+      "ko": "번치코나이트",
+      "en": "Blazikenite",
+      "pokeapi_slug": "blazikenite",
+      "opgg_key": "blazikenite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "brightpowder": {
+      "ko": "반짝가루",
+      "en": "Bright Powder",
+      "pokeapi_slug": "bright-powder",
+      "opgg_key": "bright-powder",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "cameruptite": {
+      "ko": "폭타나이트",
+      "en": "Cameruptite",
+      "pokeapi_slug": "cameruptite",
+      "opgg_key": "cameruptite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chandelurite": {
+      "ko": "샹델라나이트",
+      "en": "Chandelurite",
+      "pokeapi_slug": "chandelurite",
+      "opgg_key": "chandelurite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "charcoal": {
+      "ko": "목탄",
+      "en": "Charcoal",
+      "pokeapi_slug": "charcoal",
+      "opgg_key": "charcoal",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "charizarditex": {
+      "ko": "리자몽나이트X",
+      "en": "Charizardite X",
+      "pokeapi_slug": "charizardite-x",
+      "opgg_key": "charizardite-x",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "charizarditey": {
+      "ko": "리자몽나이트Y",
+      "en": "Charizardite Y",
+      "pokeapi_slug": "charizardite-y",
+      "opgg_key": "charizardite-y",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chartiberry": {
+      "ko": "루미열매",
+      "en": "Charti Berry",
+      "pokeapi_slug": "charti-berry",
+      "opgg_key": "charti-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "cheriberry": {
+      "ko": "버치열매",
+      "en": "Cheri Berry",
+      "pokeapi_slug": "cheri-berry",
+      "opgg_key": "cheri-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chesnaughtite": {
+      "ko": "브리가론나이트",
+      "en": "Chesnaughtite",
+      "pokeapi_slug": "chesnaughtite",
+      "opgg_key": "chesnaughtite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chestoberry": {
+      "ko": "유루열매",
+      "en": "Chesto Berry",
+      "pokeapi_slug": "chesto-berry",
+      "opgg_key": "chesto-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chilanberry": {
+      "ko": "카리열매",
+      "en": "Chilan Berry",
+      "pokeapi_slug": "chilan-berry",
+      "opgg_key": "chilan-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chimechite": {
+      "ko": "치렁나이트",
+      "en": "Chimechite",
+      "pokeapi_slug": "chimechite",
+      "opgg_key": "chimechite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "choiceband": {
+      "ko": "구애머리띠",
+      "en": "Choice Band",
+      "pokeapi_slug": "choice-band",
+      "opgg_key": "choice-band",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "choicescarf": {
+      "ko": "구애스카프",
+      "en": "Choice Scarf",
+      "pokeapi_slug": "choice-scarf",
+      "opgg_key": "choice-scarf",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "choicespecs": {
+      "ko": "구애안경",
+      "en": "Choice Specs",
+      "pokeapi_slug": "choice-specs",
+      "opgg_key": "choice-specs",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "chopleberry": {
+      "ko": "로플열매",
+      "en": "Chople Berry",
+      "pokeapi_slug": "chople-berry",
+      "opgg_key": "chople-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "clefablite": {
+      "ko": "픽시나이트",
+      "en": "Clefablite",
+      "pokeapi_slug": "clefablite",
+      "opgg_key": "clefablite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "cobaberry": {
+      "ko": "바코열매",
+      "en": "Coba Berry",
+      "pokeapi_slug": "coba-berry",
+      "opgg_key": "coba-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "colburberry": {
+      "ko": "마코열매",
+      "en": "Colbur Berry",
+      "pokeapi_slug": "colbur-berry",
+      "opgg_key": "colbur-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "crabominite": {
+      "ko": "모단단게나이트",
+      "en": "Crabominite",
+      "pokeapi_slug": "crabominite",
+      "opgg_key": "crabominite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "damprock": {
+      "ko": "축축한바위",
+      "en": "Damp Rock",
+      "pokeapi_slug": "damp-rock",
+      "opgg_key": "damp-rock",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "delphoxite": {
+      "ko": "마폭시나이트",
+      "en": "Delphoxite",
+      "pokeapi_slug": "delphoxite",
+      "opgg_key": "delphoxite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "dragalgite": {
+      "ko": "드래캄나이트",
+      "en": "Dragalgite",
+      "pokeapi_slug": "dragalgite",
+      "opgg_key": "dragalgite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "dragonfang": {
+      "ko": "용의이빨",
+      "en": "Dragon Fang",
+      "pokeapi_slug": "dragon-fang",
+      "opgg_key": "dragon-fang",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "dragoninite": {
+      "ko": "망나뇽나이트",
+      "en": "Dragoninite",
+      "pokeapi_slug": "dragoninite",
+      "opgg_key": "dragoninite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "drampanite": {
+      "ko": "할비롱나이트",
+      "en": "Drampanite",
+      "pokeapi_slug": "drampanite",
+      "opgg_key": "drampanite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "eelektrossite": {
+      "ko": "저리더프나이트",
+      "en": "Eelektrossite",
+      "pokeapi_slug": "eelektrossite",
+      "opgg_key": "eelektrossite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "ejectbutton": {
+      "ko": "탈출버튼",
+      "en": "Eject Button",
+      "pokeapi_slug": "eject-button",
+      "opgg_key": "eject-button",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "electricseed": {
+      "ko": "일렉트릭시드",
+      "en": "Electric Seed",
+      "pokeapi_slug": "electric-seed",
+      "opgg_key": "electric-seed",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "emboarite": {
+      "ko": "염무왕나이트",
+      "en": "Emboarite",
+      "pokeapi_slug": "emboarite",
+      "opgg_key": "emboarite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "excadrite": {
+      "ko": "몰드류나이트",
+      "en": "Excadrite",
+      "pokeapi_slug": "excadrite",
+      "opgg_key": "excadrite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "expertbelt": {
+      "ko": "달인의띠",
+      "en": "Expert Belt",
+      "pokeapi_slug": "expert-belt",
+      "opgg_key": "expert-belt",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "fairyfeather": {
+      "ko": "요정의깃털",
+      "en": "Fairy Feather",
+      "pokeapi_slug": "fairy-feather",
+      "opgg_key": "fairy-feather",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "falinksite": {
+      "ko": "대여르나이트",
+      "en": "Falinksite",
+      "pokeapi_slug": "falinksite",
+      "opgg_key": "falinksite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "feraligite": {
+      "ko": "장크로다일나이트",
+      "en": "Feraligite",
+      "pokeapi_slug": "feraligite",
+      "opgg_key": "feraligite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "flameorb": {
+      "ko": "화염구슬",
+      "en": "Flame Orb",
+      "pokeapi_slug": "flame-orb",
+      "opgg_key": "flame-orb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "floettite": {
+      "ko": "플라엣테나이트",
+      "en": "Floettite",
+      "pokeapi_slug": "floettite",
+      "opgg_key": "floettite",
+      "category": "mega-stones",
+      "verified": [
+        "human_review"
+      ]
+    },
+    "focusband": {
+      "ko": "기합의머리띠",
+      "en": "Focus Band",
+      "pokeapi_slug": "focus-band",
+      "opgg_key": "focus-band",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "focussash": {
+      "ko": "기합의띠",
+      "en": "Focus Sash",
+      "pokeapi_slug": "focus-sash",
+      "opgg_key": "focus-sash",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "froslassite": {
+      "ko": "눈여아나이트",
+      "en": "Froslassite",
+      "pokeapi_slug": "froslassite",
+      "opgg_key": "froslassite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "galladite": {
+      "ko": "엘레이드나이트",
+      "en": "Galladite",
+      "pokeapi_slug": "galladite",
+      "opgg_key": "galladite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "garchompite": {
+      "ko": "한카리아스나이트",
+      "en": "Garchompite",
+      "pokeapi_slug": "garchompite",
+      "opgg_key": "garchompite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "garchompitez": {
+      "ko": "한카리아스나이트Z",
+      "en": "Garchompite Z",
+      "pokeapi_slug": "garchompite-z",
+      "opgg_key": "garchompite-z",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "gardevoirite": {
+      "ko": "가디안나이트",
+      "en": "Gardevoirite",
+      "pokeapi_slug": "gardevoirite",
+      "opgg_key": "gardevoirite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "gengarite": {
+      "ko": "팬텀나이트",
+      "en": "Gengarite",
+      "pokeapi_slug": "gengarite",
+      "opgg_key": "gengarite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "glalitite": {
+      "ko": "얼음귀신나이트",
+      "en": "Glalitite",
+      "pokeapi_slug": "glalitite",
+      "opgg_key": "glalitite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "glimmoranite": {
+      "ko": "킬라플로르나이트",
+      "en": "Glimmoranite",
+      "pokeapi_slug": "glimmoranite",
+      "opgg_key": "glimmoranite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "golisopite": {
+      "ko": "갑주무사나이트",
+      "en": "Golisopite",
+      "pokeapi_slug": "golisopite",
+      "opgg_key": "golisopite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "golurkite": {
+      "ko": "골루그나이트",
+      "en": "Golurkite",
+      "pokeapi_slug": "golurkite",
+      "opgg_key": "golurkite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "grassyseed": {
+      "ko": "그래스시드",
+      "en": "Grassy Seed",
+      "pokeapi_slug": "grassy-seed",
+      "opgg_key": "grassy-seed",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "greninjite": {
+      "ko": "개굴닌자나이트",
+      "en": "Greninjite",
+      "pokeapi_slug": "greninjite",
+      "opgg_key": "greninjite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "gyaradosite": {
+      "ko": "갸라도스나이트",
+      "en": "Gyaradosite",
+      "pokeapi_slug": "gyaradosite",
+      "opgg_key": "gyaradosite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "habanberry": {
+      "ko": "하반열매",
+      "en": "Haban Berry",
+      "pokeapi_slug": "haban-berry",
+      "opgg_key": "haban-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "hardstone": {
+      "ko": "딱딱한돌",
+      "en": "Hard Stone",
+      "pokeapi_slug": "hard-stone",
+      "opgg_key": "hard-stone",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "hawluchanite": {
+      "ko": "루차불나이트",
+      "en": "Hawluchanite",
+      "pokeapi_slug": "hawluchanite",
+      "opgg_key": "hawluchanite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "heatranite": {
+      "ko": "히드런나이트",
+      "en": "Heatranite",
+      "pokeapi_slug": "heatranite",
+      "opgg_key": "heatranite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "heatrock": {
+      "ko": "뜨거운바위",
+      "en": "Heat Rock",
+      "pokeapi_slug": "heat-rock",
+      "opgg_key": "heat-rock",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "heracronite": {
+      "ko": "헤라크로스나이트",
+      "en": "Heracronite",
+      "pokeapi_slug": "heracronite",
+      "opgg_key": "heracronite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "houndoominite": {
+      "ko": "헬가나이트",
+      "en": "Houndoominite",
+      "pokeapi_slug": "houndoominite",
+      "opgg_key": "houndoominite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "icyrock": {
+      "ko": "차가운바위",
+      "en": "Icy Rock",
+      "pokeapi_slug": "icy-rock",
+      "opgg_key": "icy-rock",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "ironball": {
+      "ko": "검은철구",
+      "en": "Iron Ball",
+      "pokeapi_slug": "iron-ball",
+      "opgg_key": "iron-ball",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "kangaskhanite": {
+      "ko": "캥카나이트",
+      "en": "Kangaskhanite",
+      "pokeapi_slug": "kangaskhanite",
+      "opgg_key": "kangaskhanite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "kasibberry": {
+      "ko": "수불열매",
+      "en": "Kasib Berry",
+      "pokeapi_slug": "kasib-berry",
+      "opgg_key": "kasib-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "kebiaberry": {
+      "ko": "으름열매",
+      "en": "Kebia Berry",
+      "pokeapi_slug": "kebia-berry",
+      "opgg_key": "kebia-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "kingsrock": {
+      "ko": "왕의징표석",
+      "en": "King’s Rock",
+      "pokeapi_slug": "kings-rock",
+      "opgg_key": "kings-rock",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "latiasite": {
+      "ko": "라티아스나이트",
+      "en": "Latiasite",
+      "pokeapi_slug": "latiasite",
+      "opgg_key": "latiasite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "latiosite": {
+      "ko": "라티오스나이트",
+      "en": "Latiosite",
+      "pokeapi_slug": "latiosite",
+      "opgg_key": "latiosite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "leek": {
+      "ko": "대파",
+      "en": "Leek",
+      "pokeapi_slug": "stick",
+      "opgg_key": "leek",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "leftovers": {
+      "ko": "먹다남은음식",
+      "en": "Leftovers",
+      "pokeapi_slug": "leftovers",
+      "opgg_key": "leftovers",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "leppaberry": {
+      "ko": "과사열매",
+      "en": "Leppa Berry",
+      "pokeapi_slug": "leppa-berry",
+      "opgg_key": "leppa-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lifeorb": {
+      "ko": "생명의구슬",
+      "en": "Life Orb",
+      "pokeapi_slug": "life-orb",
+      "opgg_key": "life-orb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lightball": {
+      "ko": "전기구슬",
+      "en": "Light Ball",
+      "pokeapi_slug": "light-ball",
+      "opgg_key": "light-ball",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lightclay": {
+      "ko": "빛의점토",
+      "en": "Light Clay",
+      "pokeapi_slug": "light-clay",
+      "opgg_key": "light-clay",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lopunnite": {
+      "ko": "이어롭나이트",
+      "en": "Lopunnite",
+      "pokeapi_slug": "lopunnite",
+      "opgg_key": "lopunnite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lucarionite": {
+      "ko": "루카리오나이트",
+      "en": "Lucarionite",
+      "pokeapi_slug": "lucarionite",
+      "opgg_key": "lucarionite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lucarionitez": {
+      "ko": "루카리오나이트Z",
+      "en": "Lucarionite Z",
+      "pokeapi_slug": "lucarionite-z",
+      "opgg_key": "lucarionite-z",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "lumberry": {
+      "ko": "리샘열매",
+      "en": "Lum Berry",
+      "pokeapi_slug": "lum-berry",
+      "opgg_key": "lum-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "magnet": {
+      "ko": "자석",
+      "en": "Magnet",
+      "pokeapi_slug": "magnet",
+      "opgg_key": "magnet",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "malamarite": {
+      "ko": "칼라마네로나이트",
+      "en": "Malamarite",
+      "pokeapi_slug": "malamarite",
+      "opgg_key": "malamarite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "manectite": {
+      "ko": "썬더볼트나이트",
+      "en": "Manectite",
+      "pokeapi_slug": "manectite",
+      "opgg_key": "manectite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "mawilite": {
+      "ko": "입치트나이트",
+      "en": "Mawilite",
+      "pokeapi_slug": "mawilite",
+      "opgg_key": "mawilite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "medichamite": {
+      "ko": "요가램나이트",
+      "en": "Medichamite",
+      "pokeapi_slug": "medichamite",
+      "opgg_key": "medichamite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "meganiumite": {
+      "ko": "메가니움나이트",
+      "en": "Meganiumite",
+      "pokeapi_slug": "meganiumite",
+      "opgg_key": "meganiumite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "mentalherb": {
+      "ko": "멘탈허브",
+      "en": "Mental Herb",
+      "pokeapi_slug": "mental-herb",
+      "opgg_key": "mental-herb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "meowsticite": {
+      "ko": "냐오닉스나이트",
+      "en": "Meowsticite",
+      "pokeapi_slug": "meowsticite",
+      "opgg_key": "meowsticite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "metagrossite": {
+      "ko": "메타그로스나이트",
+      "en": "Metagrossite",
+      "pokeapi_slug": "metagrossite",
+      "opgg_key": "metagrossite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "metalcoat": {
+      "ko": "금속코트",
+      "en": "Metal Coat",
+      "pokeapi_slug": "metal-coat",
+      "opgg_key": "metal-coat",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "metronome": {
+      "ko": "메트로놈",
+      "en": "Metronome",
+      "pokeapi_slug": "metronome",
+      "opgg_key": "metronome",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "miracleseed": {
+      "ko": "기적의씨",
+      "en": "Miracle Seed",
+      "pokeapi_slug": "miracle-seed",
+      "opgg_key": "miracle-seed",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "mirrorherb": {
+      "ko": "흉내허브",
+      "en": "Mirror Herb",
+      "pokeapi_slug": "mirror-herb",
+      "opgg_key": "mirror-herb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "mistyseed": {
+      "ko": "미스트시드",
+      "en": "Misty Seed",
+      "pokeapi_slug": "misty-seed",
+      "opgg_key": "misty-seed",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "muscleband": {
+      "ko": "힘의머리띠",
+      "en": "Muscle Band",
+      "pokeapi_slug": "muscle-band",
+      "opgg_key": "muscle-band",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "mysticwater": {
+      "ko": "신비의물방울",
+      "en": "Mystic Water",
+      "pokeapi_slug": "mystic-water",
+      "opgg_key": "mystic-water",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "nevermeltice": {
+      "ko": "녹지않는얼음",
+      "en": "Never-Melt Ice",
+      "pokeapi_slug": "never-melt-ice",
+      "opgg_key": "never-melt-ice",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "normalgem": {
+      "ko": "노말주얼",
+      "en": "Normal Gem",
+      "pokeapi_slug": "normal-gem",
+      "opgg_key": "normal-gem",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "occaberry": {
+      "ko": "오카열매",
+      "en": "Occa Berry",
+      "pokeapi_slug": "occa-berry",
+      "opgg_key": "occa-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "oranberry": {
+      "ko": "오랭열매",
+      "en": "Oran Berry",
+      "pokeapi_slug": "oran-berry",
+      "opgg_key": "oran-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "passhoberry": {
+      "ko": "꼬시개열매",
+      "en": "Passho Berry",
+      "pokeapi_slug": "passho-berry",
+      "opgg_key": "passho-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "payapaberry": {
+      "ko": "야파열매",
+      "en": "Payapa Berry",
+      "pokeapi_slug": "payapa-berry",
+      "opgg_key": "payapa-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "pechaberry": {
+      "ko": "복슝열매",
+      "en": "Pecha Berry",
+      "pokeapi_slug": "pecha-berry",
+      "opgg_key": "pecha-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "persimberry": {
+      "ko": "시몬열매",
+      "en": "Persim Berry",
+      "pokeapi_slug": "persim-berry",
+      "opgg_key": "persim-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "pidgeotite": {
+      "ko": "피죤투나이트",
+      "en": "Pidgeotite",
+      "pokeapi_slug": "pidgeotite",
+      "opgg_key": "pidgeotite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "pinsirite": {
+      "ko": "쁘사이저나이트",
+      "en": "Pinsirite",
+      "pokeapi_slug": "pinsirite",
+      "opgg_key": "pinsirite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "poisonbarb": {
+      "ko": "독바늘",
+      "en": "Poison Barb",
+      "pokeapi_slug": "poison-barb",
+      "opgg_key": "poison-barb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "psychicseed": {
+      "ko": "사이코시드",
+      "en": "Psychic Seed",
+      "pokeapi_slug": "psychic-seed",
+      "opgg_key": "psychic-seed",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "pyroarite": {
+      "ko": "화염레오나이트",
+      "en": "Pyroarite",
+      "pokeapi_slug": "pyroarite",
+      "opgg_key": "pyroarite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "quickclaw": {
+      "ko": "선제공격손톱",
+      "en": "Quick Claw",
+      "pokeapi_slug": "quick-claw",
+      "opgg_key": "quick-claw",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "raichunitex": {
+      "ko": "라이츄나이트X",
+      "en": "Raichunite X",
+      "pokeapi_slug": "raichunite-x",
+      "opgg_key": "raichunite-x",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "raichunitey": {
+      "ko": "라이츄나이트Y",
+      "en": "Raichunite Y",
+      "pokeapi_slug": "raichunite-y",
+      "opgg_key": "raichunite-y",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "rawstberry": {
+      "ko": "복분열매",
+      "en": "Rawst Berry",
+      "pokeapi_slug": "rawst-berry",
+      "opgg_key": "rawst-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "redcard": {
+      "ko": "레드카드",
+      "en": "Red Card",
+      "pokeapi_slug": "red-card",
+      "opgg_key": "red-card",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "rindoberry": {
+      "ko": "린드열매",
+      "en": "Rindo Berry",
+      "pokeapi_slug": "rindo-berry",
+      "opgg_key": "rindo-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "rockyhelmet": {
+      "ko": "울퉁불퉁멧",
+      "en": "Rocky Helmet",
+      "pokeapi_slug": "rocky-helmet",
+      "opgg_key": "rocky-helmet",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "roseliberry": {
+      "ko": "로셀열매",
+      "en": "Roseli Berry",
+      "pokeapi_slug": "roseli-berry",
+      "opgg_key": "roseli-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "sablenite": {
+      "ko": "깜까미나이트",
+      "en": "Sablenite",
+      "pokeapi_slug": "sablenite",
+      "opgg_key": "sablenite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "salamencite": {
+      "ko": "보만다나이트",
+      "en": "Salamencite",
+      "pokeapi_slug": "salamencite",
+      "opgg_key": "salamencite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "sceptilite": {
+      "ko": "나무킹나이트",
+      "en": "Sceptilite",
+      "pokeapi_slug": "sceptilite",
+      "opgg_key": "sceptilite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "scizorite": {
+      "ko": "핫삼나이트",
+      "en": "Scizorite",
+      "pokeapi_slug": "scizorite",
+      "opgg_key": "scizorite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "scolipite": {
+      "ko": "펜드라나이트",
+      "en": "Scolipite",
+      "pokeapi_slug": "scolipite",
+      "opgg_key": "scolipedite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "scopelens": {
+      "ko": "초점렌즈",
+      "en": "Scope Lens",
+      "pokeapi_slug": "scope-lens",
+      "opgg_key": "scope-lens",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "scovillainite": {
+      "ko": "스코빌런나이트",
+      "en": "Scovillainite",
+      "pokeapi_slug": "scovillainite",
+      "opgg_key": "scovillainite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "scraftinite": {
+      "ko": "곤율거니나이트",
+      "en": "Scraftinite",
+      "pokeapi_slug": "scraftinite",
+      "opgg_key": "scraftite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "sharpbeak": {
+      "ko": "예리한부리",
+      "en": "Sharp Beak",
+      "pokeapi_slug": "sharp-beak",
+      "opgg_key": "sharp-beak",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "sharpedonite": {
+      "ko": "샤크니아나이트",
+      "en": "Sharpedonite",
+      "pokeapi_slug": "sharpedonite",
+      "opgg_key": "sharpedonite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "shedshell": {
+      "ko": "아름다운허물",
+      "en": "Shed Shell",
+      "pokeapi_slug": "shed-shell",
+      "opgg_key": "shed-shell",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "shellbell": {
+      "ko": "조개껍질방울",
+      "en": "Shell Bell",
+      "pokeapi_slug": "shell-bell",
+      "opgg_key": "shell-bell",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "shucaberry": {
+      "ko": "슈캐열매",
+      "en": "Shuca Berry",
+      "pokeapi_slug": "shuca-berry",
+      "opgg_key": "shuca-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "silkscarf": {
+      "ko": "실크스카프",
+      "en": "Silk Scarf",
+      "pokeapi_slug": "silk-scarf",
+      "opgg_key": "silk-scarf",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "silverpowder": {
+      "ko": "은빛가루",
+      "en": "Silver Powder",
+      "pokeapi_slug": "silver-powder",
+      "opgg_key": "silver-powder",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "sitrusberry": {
+      "ko": "자뭉열매",
+      "en": "Sitrus Berry",
+      "pokeapi_slug": "sitrus-berry",
+      "opgg_key": "sitrus-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "skarmorite": {
+      "ko": "무장조나이트",
+      "en": "Skarmorite",
+      "pokeapi_slug": "skarmorite",
+      "opgg_key": "skarmorite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "slowbronite": {
+      "ko": "야도란나이트",
+      "en": "Slowbronite",
+      "pokeapi_slug": "slowbronite",
+      "opgg_key": "slowbronite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "smoothrock": {
+      "ko": "보송보송바위",
+      "en": "Smooth Rock",
+      "pokeapi_slug": "smooth-rock",
+      "opgg_key": "smooth-rock",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "softsand": {
+      "ko": "부드러운모래",
+      "en": "Soft Sand",
+      "pokeapi_slug": "soft-sand",
+      "opgg_key": "soft-sand",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "spelltag": {
+      "ko": "저주의부적",
+      "en": "Spell Tag",
+      "pokeapi_slug": "spell-tag",
+      "opgg_key": "spell-tag",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "staraptite": {
+      "ko": "찌르호크나이트",
+      "en": "Staraptite",
+      "pokeapi_slug": "staraptite",
+      "opgg_key": "staraptorite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "starminite": {
+      "ko": "아쿠스타나이트",
+      "en": "Starminite",
+      "pokeapi_slug": "starminite",
+      "opgg_key": "starminite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "steelixite": {
+      "ko": "강철톤나이트",
+      "en": "Steelixite",
+      "pokeapi_slug": "steelixite",
+      "opgg_key": "steelixite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "swampertite": {
+      "ko": "대짱이나이트",
+      "en": "Swampertite",
+      "pokeapi_slug": "swampertite",
+      "opgg_key": "swampertite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "tangaberry": {
+      "ko": "리체열매",
+      "en": "Tanga Berry",
+      "pokeapi_slug": "tanga-berry",
+      "opgg_key": "tanga-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "tatsugirinite": {
+      "ko": "싸리용나이트",
+      "en": "Tatsugirinite",
+      "pokeapi_slug": "tatsugirinite",
+      "opgg_key": "tatsugirinite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "terrainextender": {
+      "ko": "그라운드코트",
+      "en": "Terrain Extender",
+      "pokeapi_slug": "terrain-extender",
+      "opgg_key": "terrain-extender",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "toxicorb": {
+      "ko": "맹독구슬",
+      "en": "Toxic Orb",
+      "pokeapi_slug": "toxic-orb",
+      "opgg_key": "toxic-orb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "twistedspoon": {
+      "ko": "휘어진스푼",
+      "en": "Twisted Spoon",
+      "pokeapi_slug": "twisted-spoon",
+      "opgg_key": "twisted-spoon",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "tyranitarite": {
+      "ko": "마기라스나이트",
+      "en": "Tyranitarite",
+      "pokeapi_slug": "tyranitarite",
+      "opgg_key": "tyranitarite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "venusaurite": {
+      "ko": "이상해꽃나이트",
+      "en": "Venusaurite",
+      "pokeapi_slug": "venusaurite",
+      "opgg_key": "venusaurite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "victreebelite": {
+      "ko": "우츠보트나이트",
+      "en": "Victreebelite",
+      "pokeapi_slug": "victreebelite",
+      "opgg_key": "victreebelite",
+      "category": "mega-stones",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "wacanberry": {
+      "ko": "초나열매",
+      "en": "Wacan Berry",
+      "pokeapi_slug": "wacan-berry",
+      "opgg_key": "wacan-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "weaknesspolicy": {
+      "ko": "약점보험",
+      "en": "Weakness Policy",
+      "pokeapi_slug": "weakness-policy",
+      "opgg_key": "weakness-policy",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "whiteherb": {
+      "ko": "하양허브",
+      "en": "White Herb",
+      "pokeapi_slug": "white-herb",
+      "opgg_key": "white-herb",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "widelens": {
+      "ko": "광각렌즈",
+      "en": "Wide Lens",
+      "pokeapi_slug": "wide-lens",
+      "opgg_key": "wide-lens",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "wiseglasses": {
+      "ko": "박식안경",
+      "en": "Wise Glasses",
+      "pokeapi_slug": "wise-glasses",
+      "opgg_key": "wise-glasses",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "yacheberry": {
+      "ko": "플카열매",
+      "en": "Yache Berry",
+      "pokeapi_slug": "yache-berry",
+      "opgg_key": "yache-berry",
+      "category": "berries",
+      "verified": [
+        "opgg_name"
+      ]
+    },
+    "zoomlens": {
+      "ko": "포커스렌즈",
+      "en": "Zoom Lens",
+      "pokeapi_slug": "zoom-lens",
+      "opgg_key": "zoom-lens",
+      "category": "hold-items",
+      "verified": [
+        "opgg_name"
+      ]
+    }
+  }
+}

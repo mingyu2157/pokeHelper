@@ -37,13 +37,24 @@ POLICY_DOCUMENT = "aws_iam_policy_document"
 ROLE = "aws_iam_role"
 ROLE_POLICY = "aws_iam_role_policy"
 
-# 권한 정책 문서 셋 (신뢰 정책은 따로 본다).
-PERMISSION_DOCUMENTS = ("ecs_execution", "ecs_task", "scheduler")
-TRUST_DOCUMENTS = ("ecs_tasks_trust", "scheduler_trust")
+# 권한 정책 문서 넷 (신뢰 정책은 따로 본다). `k8s_node` 는 쿠버네티스 노드의
+# 인스턴스 역할이다 (ADR-028 — ECR pull 과 SSM 접속만).
+PERMISSION_DOCUMENTS = ("ecs_execution", "ecs_task", "scheduler", "k8s_node")
+TRUST_DOCUMENTS = ("ecs_tasks_trust", "scheduler_trust", "ec2_trust")
+
+# ★ 계정 고정(`aws:SourceAccount`)을 **요구하는** 신뢰 정책.
+#
+#   `ec2_trust` 는 빠진다. 인스턴스 프로필 역할은 EC2 서비스가 이 조건 키를
+#   채워 주지 않아, 걸면 노드가 자격증명을 받지 못한다는 보고가 있다 (AWS
+#   re:Post·Prowler 이슈. 공식 문서로는 확인하지 못했다, 2026-12-07). 혼동된
+#   대리인 경로도 성립하지 않는다 — 역할을 인스턴스에 붙이려면 **우리 계정
+#   안에서** `iam:PassRole` 이 있어야 한다. 빠진 사실은 아래 테스트가 반대
+#   방향으로 고정한다.
+PINNED_TRUST_DOCUMENTS = ("ecs_tasks_trust", "scheduler_trust")
 
 # ★ `Resource: "*"` 가 **허용되는** 곳의 전체 목록.
 #
-#   세 곳뿐이고, 셋 다 "좁힐 수 있는데 안 좁힌 것"이 아니라 **좁힐 수 없는 것**
+#   네 곳뿐이고, 넷 다 "좁힐 수 있는데 안 좁힌 것"이 아니라 **좁힐 수 없는 것**
 #   이다. 아래 TestWildcardResources 가 이 목록과 실제를 정확히 맞춰본다 —
 #   새로 `*` 를 쓰면 목록에 적으면서 이유를 쓰게 된다.
 ALLOWED_WILDCARDS = {
@@ -51,6 +62,10 @@ ALLOWED_WILDCARDS = {
     ("ecs_execution", "ECRAuthToken"),
     # ssmmessages 액션은 자원 수준 권한을 지원하지 않는다.
     ("ecs_task", "ECSExecSession"),
+    # 노드의 kubelet(ecr-credential-provider)이 쓴다. 위 ECRAuthToken 과 같은 이유.
+    ("k8s_node", "ECRAuthToken"),
+    # 노드의 SSM 세션 채널. 위 ECSExecSession 과 같은 이유.
+    ("k8s_node", "SSMSessionChannel"),
 }
 
 
@@ -141,8 +156,9 @@ class TestWildcardResources:
         ]
         assert offenders == [], offenders
 
+    @pytest.mark.parametrize("document", ["ecs_execution", "k8s_node"])
     def test_the_auth_token_wildcard_carries_only_that_one_action(
-        self, policies: dict[str, dict[str, Any]]
+        self, policies: dict[str, dict[str, Any]], document: str
     ) -> None:
         """★ `*` 인 statement 에 다른 액션이 섞이면 그것들도 같이 넓어진다.
 
@@ -150,13 +166,22 @@ class TestWildcardResources:
         있다. 한 statement 에 묶으면 **적을 수 있었던 것까지** 계정 전체로
         열린다. 그래서 분리했고, 분리된 상태를 고정한다.
         """
-        statement = self._by_sid(policies["ecs_execution"], "ECRAuthToken")
+        statement = self._by_sid(policies[document], "ECRAuthToken")
         assert listed(statement, "actions") == ["ecr:GetAuthorizationToken"]
 
-    def test_the_exec_wildcard_carries_only_ssmmessages(
-        self, policies: dict[str, dict[str, Any]]
+    @pytest.mark.parametrize(
+        ("document", "sid"),
+        [("ecs_task", "ECSExecSession"), ("k8s_node", "SSMSessionChannel")],
+    )
+    def test_the_session_wildcard_carries_only_ssmmessages(
+        self, policies: dict[str, dict[str, Any]], document: str, sid: str
     ) -> None:
-        statement = self._by_sid(policies["ecs_task"], "ECSExecSession")
+        """`ssm:` 액션이 섞이면 자원을 적을 수 있는 것까지 `*` 로 열린다.
+
+        노드 쪽 `ssm:UpdateInstanceInformation` 은 인스턴스 ARN 으로 좁힐 수
+        있어서 별도 statement 로 떼어 두었다. 그 분리를 고정한다.
+        """
+        statement = self._by_sid(policies[document], sid)
         actions = listed(statement, "actions")
 
         assert actions, "액션이 비어 있다"
@@ -249,6 +274,7 @@ class TestTrustPolicies:
         [
             ("ecs_tasks_trust", "ecs-tasks.amazonaws.com"),
             ("scheduler_trust", "scheduler.amazonaws.com"),
+            ("ec2_trust", "ec2.amazonaws.com"),
         ],
     )
     def test_only_the_intended_service_can_assume(
@@ -263,7 +289,7 @@ class TestTrustPolicies:
         assert listed(principals[0], "identifiers") == [principal]
         assert listed(statement[0], "actions") == ["sts:AssumeRole"]
 
-    @pytest.mark.parametrize("document", TRUST_DOCUMENTS)
+    @pytest.mark.parametrize("document", PINNED_TRUST_DOCUMENTS)
     def test_the_account_is_pinned(
         self, policies: dict[str, dict[str, Any]], document: str
     ) -> None:
@@ -277,7 +303,26 @@ class TestTrustPolicies:
 
         assert "aws:SourceAccount" in variables, variables
 
-    @pytest.mark.parametrize("role", ["ecs_execution", "ecs_task", "scheduler"])
+    def test_the_ec2_trust_carries_no_condition(self, policies: dict[str, dict[str, Any]]) -> None:
+        """★ 의도적인 부재를 고정한다 — 위 테스트에서 `ec2_trust` 가 빠진 이유.
+
+        다른 두 신뢰 정책을 보고 "빠뜨렸네" 하며 계정 조건을 채워 넣으면 plan 도
+        apply 도 통과하고, **노드가 SSM 에 안 잡히는 것**으로만 드러난다. 그 수정을
+        여기서 먼저 멈춰 세우고 `PINNED_TRUST_DOCUMENTS` 의 주석을 읽게 한다.
+        """
+        conditions = blocks(statements(policies["ec2_trust"])[0], "condition")
+
+        assert conditions == [], conditions
+
+    def test_the_trust_split_is_exhaustive(self) -> None:
+        """고정 대상과 예외를 합치면 신뢰 정책 전부다 — 새 신뢰 정책이 둘 다를
+        피해 가지 못한다."""
+        exempt = {"ec2_trust"}
+
+        assert set(PINNED_TRUST_DOCUMENTS) | exempt == set(TRUST_DOCUMENTS)
+        assert not set(PINNED_TRUST_DOCUMENTS) & exempt
+
+    @pytest.mark.parametrize("role", ["ecs_execution", "ecs_task", "scheduler", "k8s_node"])
     def test_every_role_uses_one_of_our_trust_documents(
         self, roles: dict[str, Any], role: str
     ) -> None:
@@ -376,16 +421,20 @@ class TestTheCheckIsNotVacuous:
     (JOURNAL 2026-11-19 에 같은 함정을 한 번 밟았다).
     """
 
-    def test_all_five_policy_documents_were_parsed(
+    def test_all_seven_policy_documents_were_parsed(
         self, policies: dict[str, dict[str, Any]]
     ) -> None:
         assert set(policies) >= set(PERMISSION_DOCUMENTS) | set(TRUST_DOCUMENTS)
 
-    def test_three_roles_and_three_inline_policies_exist(
+    def test_four_roles_and_four_inline_policies_exist(
         self, documents: list[dict[str, Any]], roles: dict[str, Any]
     ) -> None:
-        assert set(roles) == {"ecs_execution", "ecs_task", "scheduler"}
-        assert set(resources(documents, ROLE_POLICY)) == {"ecs_execution", "ecs_task", "scheduler"}
+        """역할이 늘면 여기서 먼저 깨진다 — 새 역할이 위 검사들(PERMISSION_DOCUMENTS)
+        에 등록되지 않은 채 통과하는 것을 막는다."""
+        expected = {"ecs_execution", "ecs_task", "scheduler", "k8s_node"}
+
+        assert set(roles) == expected
+        assert set(resources(documents, ROLE_POLICY)) == expected
 
     def test_every_statement_actually_has_actions_and_resources(
         self, policies: dict[str, dict[str, Any]]

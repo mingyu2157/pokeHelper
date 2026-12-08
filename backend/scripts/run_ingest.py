@@ -78,8 +78,6 @@ async def run(args: argparse.Namespace) -> int:
         await session.commit()
 
     print(f"\n{report.summary()}")
-    if report.skipped_categories:
-        print(f"  검증 제외 항목: {', '.join(report.skipped_categories)} (한영 매핑 대기)")
 
     if report.activated:
         return EXIT_OK
