@@ -63,9 +63,9 @@
 | 상태관리 | TanStack Query | 서버 상태 캐싱이 대부분 |
 | LLM | Anthropic Claude API (백엔드에서만 호출) | API 키 노출 방지 |
 | 컨테이너 | Docker + Docker Compose | 로컬/운영 환경 동일화 |
-| 배포 | AWS ECS Fargate + RDS + ElastiCache + ALB | 포트폴리오 목적, EKS 대비 운영 부담 낮음 |
+| 배포 | AWS EC2 2대(t4g.medium) + kubeadm 쿠버네티스 + RDS + ElastiCache + ALB | 클러스터를 직접 구성·운영하는 경험이 목적 (ADR-025). 2026-12-08 ECS Fargate 에서 전환, ECS 는 철거 전까지 롤백 대기 |
 | IaC | Terraform | 인프라 코드화 (포트폴리오 가치) |
-| CI/CD | GitHub Actions | ECR push → ECS 배포 |
+| CI/CD | GitHub Actions (CI) + Argo CD (CD) | CI 는 테스트만. 배포는 별도 deploy 저장소의 매니페스트를 Argo CD 가 동기화 (ADR-025, ADR-026) |
 
 **금지 사항**
 - 프론트엔드에서 Anthropic API를 직접 호출하지 않는다.
@@ -625,6 +625,7 @@ A안
 - [ ] **Phase 4** — LLM 설명 레이어
 - [ ] **Phase 5** — 기능1(파티 빌더)
 - [ ] **Phase 6** — AWS 배포
+      (2026-11-24 ECS Fargate 운영 시작 → 2026-12-08 직접 구성한 쿠버네티스로 트래픽 전환. 남은 것: ECS 철거, 운영 경보 수신.)
 
 상세 내용은 `docs/DEVELOPMENT_GUIDE.md` 참조.
 

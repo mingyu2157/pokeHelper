@@ -1,6 +1,6 @@
 # ADR-028: 운영 클러스터 세부 — CNI 는 Calico, 시크릿은 스크립트, ECR 은 kubelet 자격증명 공급자, 정기 작업은 CronJob
 
-- 상태: 채택 (2026-12-07)
+- 상태: 채택 (2026-12-07), 결정 5 추가 (2026-12-08)
 - 관련: Phase 6, 쿠버네티스 이전 — 노드 구성(C) · 앱 배포(D) · 정기 작업(F)
 - 관련 결정: [ADR-025](025-self-managed-kubernetes.md) ("이 ADR 이 정하지 않은 것" 중 CNI·파드 CIDR,
   시크릿 전달, ECR 인증을 이 ADR 이 정한다), [ADR-022](022-secret-storage.md) (Secrets Manager 시크릿 1개),
@@ -65,6 +65,26 @@ ECS Fargate 에서는 AWS 가 대신 하던 네 가지를 직접 정해야 한�
 **결정: 06:00 수집은 CronJob.** 전환할 때 EventBridge 스케줄은 끈다 — 두 곳에서 돌면 수집이 두 번 돈다.
 PITR 리허설은 원래 사람이 실행하는 검증이라(ADR-014) **CronJob 이 아니라 수동 Job** 으로 옮긴다.
 
+### 5. 배포 전 스키마 적용·시드 적재 (2026-12-08 추가)
+
+ECS 에서는 README 절차대로 사람이 `aws ecs run-task` 로 migrate 태스크(`alembic upgrade head`, 이어서
+`--overrides` 로 `python -m scripts.load_seed_to_db`)를 **새 이미지 배포 전에** 돌렸다. 첫 운영 릴리스
+(도구 한글명, 이미지 `5ebcfdae4a14`)에서 이 순서가 중요했다 — 새 수집 코드는 도구 한글명을 검증하므로
+시드보다 먼저 투입되면 스냅샷을 활성화하지 않는다 (fail-closed).
+
+| 안 | 장점 | 단점 |
+|---|---|---|
+| **Argo CD PreSync 훅 Job** — prod overlay 에 Job 을 두고 `argocd.argoproj.io/hook: PreSync` | 순서가 Git 에 고정된다. Job 이 실패하면 sync 가 멈추고 옛 버전이 그대로 돈다. 이미지 태그를 Kustomize 가 앱과 같은 값으로 넣는다 | 변경이 있는 모든 sync 마다 돈다 (CronJob 설정만 바꿔도). 두 명령 모두 멱등이라 결과는 같지만 sync 가 길어진다 |
+| 수동 Job | 단순하다. 언제 돌지 사람이 정한다 | ECS 때처럼 사람이 순서를 기억해야 한다. 빠뜨리면 위의 fail-closed 가 그대로 터진다 |
+
+**결정: PreSync 훅 Job (`db-migrate`).** 세부:
+- `command`: `alembic upgrade head && python -m scripts.load_seed_to_db` — ECS migrate 태스크의 두 명령을 순서대로 묶었다.
+- `envFrom` 은 **`migrate-secrets` 하나뿐**이다. alembic 은 `MIGRATION_DATABASE_URL`, 시드는 `DATABASE_URL` 을 읽는다.
+  `backend-config` 는 일부러 참조하지 않는다 — 이름에 내용 해시가 붙는 ConfigMap 이라 PreSync 시점에는
+  새 이름이 아직 없을 수 있다. 운영 설정 검사(`assert_production_ready`)는 `app/main.py` 에서만 돌아
+  이 Job 에는 필요 없다.
+- `hook-delete-policy: BeforeHookCreation`, `backoffLimit: 0`, `activeDeadlineSeconds: 600`.
+
 ### 이 ADR 이 정하지 않은 것
 
 - PITR 리허설 Job 의 AWS 권한 — RDS 복원 권한을 노드 인스턴스 역할에 주면 **모든 파드**가 그 권한을
@@ -78,6 +98,7 @@ PITR 리허설은 원래 사람이 실행하는 검증이라(ADR-014) **CronJob 
 - **시크릿** — "추천대로". 검토 결과 Claude 제안에 동의.
 - **ECR 인증** — "추천대로 토큰 갱신을 일일히 하지 않으려고".
 - **정기 작업** — "쿠버네티스 cronjob". 이유를 따로 덧붙이지 않았다. Claude 추천안과 같은 선택이다.
+- **배포 전 스키마·시드 (결정 5)** — "A로 가자". 이유를 따로 덧붙이지 않았다. 검토 결과 Claude 추천안(PreSync 훅)에 동의.
 
 ## 포기한 것
 
@@ -85,16 +106,41 @@ PITR 리허설은 원래 사람이 실행하는 검증이라(ADR-014) **CronJob 
 - **시크릿의 단일 원본.** 스크립트를 돌린 순간부터 클러스터에 복사본이 생기고, Secrets Manager 에서
   값을 바꿔도 스크립트를 다시 돌리기 전까지 파드는 옛 값을 쓴다.
 - **클러스터 밖의 시계.** 클러스터가 멈추면 06:00 수집도 멈춘다. 그걸 알려 줄 경보도 아직 없다.
+- **스키마 변경 시점의 선택권 (결정 5).** 변경이 있는 sync 마다 마이그레이션이 먼저 돈다. "이미지만 먼저 올리고 스키마는 나중에"를 하려면 훅을 잠시 빼야 한다.
 
 ## 되돌리는 조건
 
 - **시크릿 값을 바꾸고 스크립트 재실행을 잊는 일이 한 번이라도 생기면** External Secrets 로 옮긴다.
 - **Calico 가 노드 메모리를 눈에 띄게 잡아먹거나 VXLAN 경로에서 막히면** 캡슐화 방식부터 바꿔 보고, 그래도 안 되면 CNI 를 다시 고른다 (클러스터 재구성 비용이 든다).
 - **클러스터 장애로 06:00 수집이 빠지는 일이 생기면** 바깥 시계(EventBridge)를 다시 본다.
+- **되돌릴 수 없는 마이그레이션(컬럼 삭제 등)이 생기면** 결정 5 를 다시 본다. 훅은 앱 롤아웃 전에 돌기 때문에, 롤아웃이 실패해 옛 버전이 남으면 옛 코드가 바뀐 스키마를 읽게 된다. 지금까지의 마이그레이션은 추가뿐이었다.
 
 ## 결과
 
-<!-- 전환 후 채운다:
-     - Calico 설치에서 막힌 곳, 실제 메모리 사용량
-     - 자격증명 공급자 설정에서 막힌 곳
-     - 첫 06:00 CronJob 실행 결과 -->
+2026-12-07 ~ 12-08, 운영 전환(ADR-025) 과정에서 확인한 것.
+
+- **Calico** — v3.32.4, VXLAN. 설치에서 한 번 막혔다: 3.32 의 `tigera-operator.yaml` 에는 CRD 가 없고
+  `operator-crds.yaml` 로 분리돼 있어서, Installation 리소스가 `no matches for kind` 로 거부됐다.
+  CRD 를 먼저 적용하고 `kubectl wait --for condition=established` 로 기다린 뒤 해결
+  (JOURNAL 2026-12-07). 노드 메모리 사용량은 **아직 측정하지 않았다.**
+- **ECR 자격증명 공급자** — `ecr-credential-provider` v1.36.2 를 두 노드에 깔고 kubelet 플래그로 연결했다.
+  두 노드 모두 ECR 이미지를 받아 파드를 띄웠다. 막힌 곳은 없었다.
+- **시크릿 스크립트** — 값이 인자·파일·화면에 남지 않게 메모리에서 YAML 을 만들어 `kubectl apply -f -` 로
+  넘겼다. 동작은 했고, PowerShell 5.1 이 BOM 없는 UTF-8 스크립트를 CP949 로 읽어 **한글 안내 문구만**
+  깨졌다 (BOM 을 붙여 다시 저장하는 것으로 해결 예정).
+- **결정 5 (PreSync 훅)** — 첫 실행(2026-12-08, 이미지 `5ebcfdae4a14`)이 15초 만에 끝났다. 마이그레이션은
+  적용할 리비전이 없었고, 시드는 도구 178건을 포함해 적재됐다. 그 뒤 새 파드가 떴다. 순서를 사람이
+  기억할 필요가 없었다.
+- **CronJob — 첫 정기 실행 전에 결함이 나왔다.** 켜자마자 같은 정의로 수동 실행
+  (`kubectl create job --from=cronjob/ingest`)해 보니 `CreateContainerConfigError` 로 컨테이너가 뜨지
+  않았다. prod overlay 에서 더한 CronJob 에 네임스페이스가 없어서, Kustomize 가 base 의
+  `backend-config`(pokehelper 네임스페이스)와 짝을 못 찾고 해시 없는 이름을 그대로 남겼다.
+  overlay 에 `namespace: pokehelper` 를 넣어 고친 뒤 다시 실행해 63초 만에 성공했다(스냅샷 17 활성화,
+  포켓몬 50종). kind 리허설에는 CronJob 이 없었고, 렌더링 확인은 이미지 태그 개수만 셌다 —
+  **수동 실행을 하지 않았다면 첫 06:00 무인 실행이 이 오류로 멈췄을 것이다** (JOURNAL 2026-12-08).
+
+<!-- 아직 채울 것:
+     - 첫 06:00 정기 CronJob 실행 결과
+     - Calico · 노드 메모리 실측
+     - PITR 리허설 수동 Job 이전 (4층 비교 단계가 아직 ECS migrate 태스크의 run-task --overrides 로 돈다.
+       infra/terraform/README.md 5-G) -->
