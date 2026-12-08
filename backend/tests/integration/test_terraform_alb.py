@@ -16,9 +16,10 @@ ALB 설정의 나쁜 변경은 대부분 "사이트가 열린다"로 보인다. 
   **깨진 앱이 계속 트래픽을 받는다.**
 - **`/metrics` 를 라우팅에 넣기** — ADR-019 의 토큰이 **유일한 방어선**이 된다.
   지금은 라우팅 자체가 없어서 토큰이 두 번째 겹이다.
-- **쿠버네티스 미리보기 규칙의 조건을 헤더에서 경로로 바꾸기** — 실제 사용자
-  트래픽이 **전환 결정 없이** 쿠버네티스로 넘어간다. 거기서도 앱이 돌기 때문에
-  아무 증상이 없다 (ADR-027).
+- **ECS 미리보기 규칙에서 헤더 조건을 빼기** — 2026-12-08 전환 뒤 ECS 는 롤백
+  대기용으로 헤더가 붙은 요청만 받는다. 조건이 빠지면 실제 사용자 트래픽이
+  **롤백 결정 없이** 옛 버전으로 되돌아간다. 거기서도 앱이 돌기 때문에 아무
+  증상이 없다 (ADR-025, ADR-027).
 
 범위와 한계는 `tests/terraform_support.py` 머리말 참조 — **`.tf` 소스를 읽고
 실제 AWS 계정은 보지 않는다.**
@@ -55,6 +56,10 @@ K8S_TG = "${aws_lb_target_group.k8s.arn}"
 # 쿠버네티스 경로의 포트는 한 곳(`k8s_nodes.tf` 의 local)에서만 온다.
 NODE_PORT_REF = "${local.gateway_node_port}"
 PREVIEW_HEADER = "X-Pokehelper-Cluster"
+ECS_PREVIEW_VALUE = "ecs"
+
+# 전환 뒤 ECS 로 가는 규칙. 둘 다 헤더가 있어야만 걸린다.
+ECS_RULES = ("backend", "ecs_preview_frontend")
 
 
 def listed(value: Any) -> list[Any]:
@@ -62,6 +67,22 @@ def listed(value: Any) -> list[Any]:
     if value is None:
         return []
     return value if isinstance(value, list) else [value]
+
+
+def conditions_of(rule: dict[str, Any]) -> dict[str, Any]:
+    """규칙의 `condition` 블록들을 종류별 사전으로 편다.
+
+    블록이 하나면 hcl2 가 사전 하나를, 둘 이상이면 리스트를 준다. backend 규칙이
+    경로 + 헤더 두 블록이 되면서 `rule["condition"]["path_pattern"]` 같은 직접
+    접근이 깨졌다 — 모양에 기대지 않고 여기서 한 번에 편다. 같은 종류가 두 번
+    나오면 AWS 의미(같은 종류는 OR 가 아니라 별개 블록)가 애매해지므로 거부한다.
+    """
+    merged: dict[str, Any] = {}
+    for block in listed(rule.get("condition")):
+        for kind, body in block.items():
+            assert kind not in merged, f"같은 종류의 조건이 두 번 있다: {kind}"
+            merged[kind] = body
+    return merged
 
 
 @pytest.fixture(scope="module")
@@ -166,26 +187,35 @@ class TestCertificateOrderingIsEnforced:
 
 
 class TestRoutingMatchesTheTopology:
-    """ADR-020 의 경로 기반 라우팅을 고정한다 — `/api/*` → 백엔드, `/*` → 프론트."""
+    """전환 뒤의 라우팅을 고정한다 — 헤더 없는 요청은 Grafana 경로만 빼고 전부 쿠버네티스로.
 
-    def test_unmatched_traffic_goes_to_the_frontend(
+    ADR-020 의 `/api/*` → 백엔드 분기는 2026-12-08 부터 ALB 가 아니라 쿠버네티스
+    HTTPRoute 가 한다 (deploy 저장소 `apps/pokehelper/base/httproute.yaml`).
+    """
+
+    def test_unmatched_traffic_goes_to_kubernetes(
         self, listeners: dict[str, dict[str, Any]]
     ) -> None:
+        """★ 전환 테스트 — 2026-12-08 에 의도적으로 바꿨다 (이전: ECS 프론트).
+
+        롤백은 이 기대값을 FRONTEND_TG 로 되돌리는 것과 같은 커밋이어야 한다.
+        """
         action = listeners["https"]["default_action"]
         assert action["type"] == "forward"
-        assert action["target_group_arn"] == FRONTEND_TG
+        assert action["target_group_arn"] == K8S_TG
 
-    def test_api_and_health_go_to_the_backend(self, rules: dict[str, dict[str, Any]]) -> None:
-        """★ `/health` 가 여기 있어야 README 4장의 수락 기준을 외부에서 확인할 수 있다.
+    def test_only_grafana_is_reachable_without_the_header(
+        self, rules: dict[str, dict[str, Any]]
+    ) -> None:
+        """부정 테스트 — 헤더 없는 사용자 요청을 ECS 로 빼돌리는 규칙이 없다.
 
-        FastAPI 의 헬스 라우터는 접두사가 없어서 경로가 `/health` 다. `/api/*`
-        뿐이면 프론트로 가서 404 가 된다.
+        Grafana 는 아직 ECS 에만 있어서 경로 규칙으로 남는다. 그 외에 헤더 조건 없는
+        규칙이 생기면 그 경로만 조용히 옛 버전으로 간다.
         """
-        rule = rules["backend"]
-        patterns = set(listed(rule["condition"]["path_pattern"]["values"]))
-        assert "/api/*" in patterns
-        assert "/health" in patterns
-        assert rule["action"]["target_group_arn"] == BACKEND_TG
+        headerless = {
+            name for name, rule in rules.items() if "http_header" not in conditions_of(rule)
+        }
+        assert headerless == {"grafana"}, headerless
 
     def test_grafana_matches_with_and_without_the_trailing_slash(
         self, rules: dict[str, dict[str, Any]]
@@ -194,7 +224,7 @@ class TestRoutingMatchesTheTopology:
 
         하나만 적으면 "슬래시를 붙이면 되는데 안 붙이면 404" 가 된다.
         """
-        patterns = set(listed(rules["grafana"]["condition"]["path_pattern"]["values"]))
+        patterns = set(listed(conditions_of(rules["grafana"])["path_pattern"]["values"]))
         assert {"/grafana", "/grafana/*"} <= patterns
 
     def test_metrics_is_not_routed_from_the_internet(
@@ -206,9 +236,10 @@ class TestRoutingMatchesTheTopology:
         라우팅이 필요 없다. 규칙을 더하는 순간 토큰 하나만 남는다.
         """
         for name, rule in rules.items():
-            # 헤더만 보는 규칙(k8s_preview)은 경로를 열지 않는다. 그쪽의 `/metrics` 는
-            # Envoy 의 HTTPRoute 가 라우팅하지 않는다 (deploy 저장소 httproute.yaml).
-            path_pattern = rule["condition"].get("path_pattern", {})
+            # 헤더만 보는 규칙(ecs_preview_frontend)은 경로를 열지 않고 프론트로만 보낸다.
+            # 기본 목적지(쿠버네티스)의 `/metrics` 는 Envoy 의 HTTPRoute 가 백엔드로
+            # 라우팅하지 않는다 (deploy 저장소 httproute.yaml).
+            path_pattern = conditions_of(rule).get("path_pattern", {})
             for pattern in listed(path_pattern.get("values")):
                 assert not pattern.startswith("/metrics"), (
                     f"{name} 규칙이 /metrics 를 라우팅한다 — 토큰이 유일한 방어선이 된다."
@@ -297,7 +328,7 @@ class TestTheCheckIsNotVacuous:
         assert set(listeners) == {"https", "http"}, set(listeners)
 
     def test_all_rules_were_parsed(self, rules: dict[str, dict[str, Any]]) -> None:
-        assert set(rules) == {"backend", "grafana", "k8s_preview"}, set(rules)
+        assert set(rules) == {"backend", "grafana", "ecs_preview_frontend"}, set(rules)
 
     def test_the_target_group_map_is_not_empty(self, target_groups: dict[str, Any]) -> None:
         assert len(target_groups) == len(EXPECTED_TARGETS) == 3
@@ -354,38 +385,61 @@ class TestTheKubernetesPathIsAsStrict:
         assert k8s["deregistration_delay"] <= 60
 
 
-class TestThePreviewNeedsTheHeader:
-    """부정 테스트 — 미리보기 규칙이 **헤더 없는 요청을 잡지 않는다.**
+class TestTheEcsPreviewNeedsTheHeader:
+    """부정 테스트 — 전환 뒤 ECS 규칙이 **헤더 없는 요청을 잡지 않는다.**
 
-    조건을 경로로 바꾸거나 헤더 조건을 빼면 실제 사용자가 전환 결정 없이
-    쿠버네티스로 넘어간다. 앱이 거기서도 돌기 때문에 아무도 모른다.
+    ECS 는 롤백 대기용으로 며칠 살아 있고(ADR-025) 옛 버전 이미지를 돌린다.
+    헤더 조건이 빠지면 실제 사용자가 롤백 결정 없이 옛 버전으로 간다. 앱이
+    거기서도 돌기 때문에 아무도 모른다. (전환 전에는 같은 자리에 쿠버네티스
+    미리보기 규칙이 있었다 — 방향만 뒤집혔다.)
     """
 
-    @pytest.fixture(scope="class")
-    def preview(self, rules: dict[str, dict[str, Any]]) -> dict[str, Any]:
-        return rules["k8s_preview"]
-
-    def test_the_only_condition_is_the_header(self, preview: dict[str, Any]) -> None:
-        conditions = listed(preview["condition"])
-
-        assert len(conditions) == 1, conditions
-        assert set(conditions[0]) == {"http_header"}, conditions[0]
-        header = conditions[0]["http_header"]
-        assert header["http_header_name"] == PREVIEW_HEADER
-        assert listed(header["values"]) == ["k8s"]
-
-    def test_it_forwards_to_the_k8s_group(self, preview: dict[str, Any]) -> None:
-        assert preview["action"]["type"] == "forward"
-        assert preview["action"]["target_group_arn"] == K8S_TG
-
-    def test_it_is_evaluated_before_the_path_rules(
-        self, rules: dict[str, dict[str, Any]], preview: dict[str, Any]
+    @pytest.mark.parametrize("name", ECS_RULES)
+    def test_every_ecs_rule_requires_the_header(
+        self, rules: dict[str, dict[str, Any]], name: str
     ) -> None:
-        """뒤에 두면 `/api/*` 요청이 헤더와 무관하게 ECS 로 간다 — 미리보기가
-        프론트만 보여 주고 API 는 옛 경로로 가는 반쪽 시험이 된다."""
-        others = [rule["priority"] for name, rule in rules.items() if name != "k8s_preview"]
-        assert preview["priority"] < min(others)
+        header = conditions_of(rules[name]).get("http_header")
+        assert header is not None, f"{name} 규칙에 헤더 조건이 없다 — 사용자 트래픽이 ECS 로 간다."
+        assert header["http_header_name"] == PREVIEW_HEADER
+        assert listed(header["values"]) == [ECS_PREVIEW_VALUE]
 
-    def test_the_default_still_goes_to_ecs(self, listeners: dict[str, dict[str, Any]]) -> None:
-        """전환 전 상태를 고정한다. 전환할 때 이 테스트를 **의도적으로** 바꾼다."""
-        assert listeners["https"]["default_action"]["target_group_arn"] == FRONTEND_TG
+    def test_the_backend_rule_still_carries_api_and_health(
+        self, rules: dict[str, dict[str, Any]]
+    ) -> None:
+        """★ `/health` 가 있어야 롤백 전에 ECS 백엔드가 살아 있는지 외부에서 볼 수 있다.
+
+        FastAPI 의 헬스 라우터는 접두사가 없어서 경로가 `/health` 다. 조건은 AND 라서
+        경로와 헤더가 **둘 다** 맞아야 걸린다.
+        """
+        rule = rules["backend"]
+        conditions = conditions_of(rule)
+        assert set(conditions) == {"path_pattern", "http_header"}, set(conditions)
+        patterns = set(listed(conditions["path_pattern"]["values"]))
+        assert {"/api/*", "/health"} <= patterns
+        assert rule["action"]["target_group_arn"] == BACKEND_TG
+
+    def test_the_frontend_preview_matches_on_the_header_alone(
+        self, rules: dict[str, dict[str, Any]]
+    ) -> None:
+        rule = rules["ecs_preview_frontend"]
+        assert set(conditions_of(rule)) == {"http_header"}
+        assert rule["action"]["type"] == "forward"
+        assert rule["action"]["target_group_arn"] == FRONTEND_TG
+
+    def test_the_frontend_preview_is_evaluated_after_the_path_rules(
+        self, rules: dict[str, dict[str, Any]]
+    ) -> None:
+        """헤더만 보는 규칙이 앞에 오면 헤더 붙은 `/api/*` 까지 프론트로 간다 —
+        미리보기가 화면만 보여 주고 API 는 404 인 반쪽 확인이 된다."""
+        others = [
+            rule["priority"] for name, rule in rules.items() if name != "ecs_preview_frontend"
+        ]
+        assert rules["ecs_preview_frontend"]["priority"] > max(others)
+
+    def test_both_ecs_target_groups_stay_on_the_listener(
+        self, rules: dict[str, dict[str, Any]]
+    ) -> None:
+        """규칙을 지우지 않고 헤더 조건으로 바꾼 이유 중 하나 — ECS 서비스가 붙은
+        대상 그룹이 리스너에서 떨어지지 않게 한다."""
+        forwarded = {rules[name]["action"]["target_group_arn"] for name in ECS_RULES}
+        assert forwarded == {BACKEND_TG, FRONTEND_TG}, forwarded
