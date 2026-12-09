@@ -1,0 +1,21 @@
+# 운영 클러스터용 작업 지시서. 로컬(bootstrap/local)과 path 만 다르다.
+# 이 파일만은 처음 한 번 사람이 kubectl apply 한다.
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pokehelper
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:mingyu2157/pokeHelper-deploy.git
+    targetRevision: main
+    path: apps/pokehelper/overlays/prod
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pokehelper
+  syncPolicy:
+    automated:
+      # 스크립트로 만든 backend-secrets·migrate-secrets 는 Argo CD 가 추적하지 않으므로 지우지 않는다.
+      prune: true
+      selfHeal: true

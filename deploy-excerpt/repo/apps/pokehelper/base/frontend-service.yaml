@@ -1,0 +1,12 @@
+# 클러스터 안의 고정 주소 "frontend:3000". 입구(1-3b)가 이 이름으로 넘긴다.
+apiVersion: v1
+kind: Service
+metadata:
+  name: frontend
+spec:
+  selector:
+    app: frontend
+  ports:
+    - name: http
+      port: 3000
+      targetPort: http

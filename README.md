@@ -109,9 +109,10 @@ pokehelper/
 ├── frontend/src/            # Next.js (app · components · lib/api · types)
 ├── infra/
 │   ├── terraform/           # AWS 전체 구성 + 배포·복구 절차 README
-│   ├── scripts/             # 이미지 빌드·푸시 (push-images.ps1)
+│   ├── scripts/             # 이미지 빌드·푸시 (push-images.ps1) · 쿠버네티스 노드 준비 (node-prep.sh)
 │   ├── airflow/             # 로컬 스케줄러
 │   └── observability/       # Prometheus · Grafana · 경보 규칙
+├── deploy-excerpt/          # 운영 매니페스트 저장소(비공개)의 공개 사본 — 식별자 3줄만 가림
 ├── docs/                    # ADR · JOURNAL · 테스트 전략 · 런북
 ├── docker-compose.yml       # 로컬 개발
 └── docker-compose.prod.yml  # 운영 이미지 로컬 검증
@@ -148,6 +149,10 @@ api ──▶ services ──▶ domain          (domain 은 아무것도 import
 
   배포: 비공개 deploy 저장소 (Kustomize) ──▶ Argo CD (클러스터 안) ──▶ PreSync Job(마이그레이션·시드) ─▶ 롤아웃
 ```
+
+매니페스트는 별도 비공개 저장소에 있다 ([ADR-026](docs/adr/026-gitops-repository-layout.md)). 그 사본을
+[deploy-excerpt/](deploy-excerpt/) 에 둔다 — 원본과 다른 곳은 계정 ID 가 든 ECR 주소 두 줄과 Redis 엔드포인트
+한 줄뿐이고, 비밀값은 원본에도 없다.
 
 | 항목 | 구성 |
 |---|---|
@@ -251,11 +256,15 @@ docker compose exec backend uv run mypy app/domain/
 aws sso login --profile pokehelper
 .\infra\scripts\push-images.ps1               # ARM64 이미지를 git SHA 태그로 ECR 에 푸시 (main, 깨끗한 작업 트리)
 # deploy 저장소 overlays/prod/kustomization.yaml 의 newTag 를 같은 SHA 로 바꿔 PR → 머지
+#   (그 파일의 사본: deploy-excerpt/repo/apps/pokehelper/overlays/prod/kustomization.yaml)
 #   → Argo CD 가 PreSync Job(alembic upgrade head + 시드 적재)을 먼저 돌리고, 성공하면 롤아웃한다
 ```
 
 AWS 자원(VPC · EC2 노드 · ALB · RDS · ElastiCache · IAM)은 Terraform 이 만든다. 노드 안의 설정
 (kubeadm · Calico · 자격증명 공급자)은 Terraform 에 넣지 않았다 ([ADR-025](docs/adr/025-self-managed-kubernetes.md) 결정 4).
+두 노드에 공통으로 적용한 준비 단계(커널 모듈 · containerd · kubeadm 설치 · ECR 자격증명 공급자)는
+[infra/scripts/node-prep.sh](infra/scripts/node-prep.sh) 로 만들어 같은 판본을 두 노드에 실행했다.
+`kubeadm init`·`join`·Calico 설치는 역할마다 달라 손으로 했다.
 
 ```powershell
 cd infra\terraform

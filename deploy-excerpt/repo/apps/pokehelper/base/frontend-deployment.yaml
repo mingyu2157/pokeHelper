@@ -1,0 +1,68 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: frontend
+  labels:
+    app: frontend
+spec:
+  # 백엔드와 같은 이유로 2개다: 노드마다 하나씩, 노드 하나를 비워도 화면이 살아 있게.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: frontend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: frontend
+    spec:
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: frontend
+      containers:
+        - name: frontend
+          image: frontend
+          ports:
+            - name: http
+              containerPort: 3000
+          # SERVER_API_URL 같은 평문 설정. 프론트에는 시크릿이 없다.
+          envFrom:
+            - configMapRef:
+                name: frontend-config
+          # readiness: 첫 화면이 실제로 렌더되는지 본다 (ECS 의 ALB 헬스체크 "/" 와 같은 기준).
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          # liveness 는 일부러 "포트가 열려 있는가"만 본다.
+          # "/" 로 걸면 백엔드가 죽었을 때 화면 렌더가 실패 → 프론트까지 재시작되는
+          # 연쇄 장애가 된다. 재시작으로 고칠 수 있는 건 "프로세스가 멈춤"뿐이다.
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
+            failureThreshold: 3
+          # ★ 시작값이다. 측정하고 고친다.
+          resources:
+            requests:
+              cpu: 100m
+              memory: 192Mi
+            limits:
+              memory: 384Mi
+          # runAsNonRoot 는 넣지 않았다: 이미지가 USER node(이름)로 돼 있어서
+          # kubelet 이 숫자 UID 로 확인하지 못하고 기동을 거부한다. 이미지 자체는 root 가 아니다.
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

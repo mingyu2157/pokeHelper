@@ -1,0 +1,43 @@
+# 클러스터 전체에 하나. "이 클래스의 Gateway 는 Envoy Gateway 가 만든다"는 계약이다.
+# Envoy Gateway 자체는 Helm 으로 설치한다 (ADR-026: 남이 만든 소프트웨어는 Helm).
+#   helm install eg oci://docker.io/envoyproxy/gateway-helm --version v1.10.0 -n envoy-gateway-system --create-namespace
+---
+# Gateway 를 만들 때 Envoy 프록시를 "어떻게" 띄울지에 대한 설정.
+apiVersion: gateway.envoyproxy.io/v1alpha1
+kind: EnvoyProxy
+metadata:
+  name: nodeport
+  namespace: envoy-gateway-system
+spec:
+  provider:
+    type: Kubernetes
+    kubernetes:
+      # 프록시를 2개 띄운다 — 하나면 그 노드를 비우는 순간 입구가 닫힌다.
+      envoyDeployment:
+        replicas: 2
+      # 기본값은 LoadBalancer 다. kind 에는 그걸 처리할 주체가 없어 EXTERNAL-IP 가
+      # 영원히 <pending> 이다. 운영에서는 ALB 가 이 NodePort 를 대상으로 삼는다 (ADR-027).
+      envoyService:
+        type: NodePort
+        # ALB 대상 그룹이 이 번호를 본다 (앱 저장소 infra/terraform/k8s_nodes.tf 의 gateway_node_port).
+        # 자동 할당이면 Gateway 를 다시 만들 때 번호가 바뀌어 ALB 가 빈 곳을 본다.
+        # 생성된 Service 의 ports 를 port(80) 기준으로 병합해 nodePort 만 덧붙인다.
+        patch:
+          type: StrategicMerge
+          value:
+            spec:
+              ports:
+                - port: 80
+                  nodePort: 30080
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: GatewayClass
+metadata:
+  name: eg
+spec:
+  controllerName: gateway.envoyproxy.io/gatewayclass-controller
+  parametersRef:
+    group: gateway.envoyproxy.io
+    kind: EnvoyProxy
+    name: nodeport
+    namespace: envoy-gateway-system
