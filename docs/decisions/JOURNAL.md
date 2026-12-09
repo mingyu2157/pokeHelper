@@ -2636,3 +2636,42 @@
 - 해결: 응답 바이트를 UTF-8 로 직접 디코딩해 확인했다. 서버는 바꾸지 않았다.
 - 배운 것: 클라이언트 표시 문제와 데이터 문제를 가르려면 **같은 콘솔의 다른 한글 출력**과 비교한다.
 - 소요: 약 5분 (대화 기록 기준 추정)
+
+## 2026-12-09 — 전환 훈련 확인에서 복원본 접속 수가 빈 결과로 나온 문제
+
+- 증상: DR 리허설 ⑥(복원본으로 전환)·⑦(원본으로 복귀) 뒤 CloudWatch `DatabaseConnections` 를 조회하자
+  표가 아예 출력되지 않았다. ⑦의 기대값은 0 이었는데 0 도 아니고 빈 결과였다.
+- 기대 동작: 복원본 접속 수가 ⑥ 구간에 1 이상, ⑦ 뒤에 0 으로 찍혀야 한다.
+- 재현 절차 (복원본이 살아 있을 때, 복귀 직후):
+  ```powershell
+  $r1 = Get-Date
+  Start-Sleep -Seconds 150
+  aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name DatabaseConnections `
+    --dimensions Name=DBInstanceIdentifier,Value=pokehelper-prod-db-restore `
+    --start-time $r1.ToUniversalTime().AddMinutes(1).ToString("o") `
+    --end-time ((Get-Date).ToUniversalTime().ToString("o")) `
+    --period 60 --statistics Maximum --output table
+  ```
+- 원인: Claude 가 조회 창을 좁게 잘랐다. ⑤ 비교 Job 의 접속이 섞이지 않도록 11-26 의 "최근 10분" 대신
+  "전환 완료 시각부터"로 바꿨는데, RDS 지표가 CloudWatch 에 **몇 분 늦게 보인다**는 점을 놓쳤다.
+  창이 1~2분이라 아직 올라오지 않은 구간만 봤다. `--output table` 은 빈 목록이면 아무것도 출력하지 않는다.
+- 해결: 복원 시작부터 지금까지 90분을 분 단위 텍스트로 뽑아 기준 시각(c1·r0·r1)과 대조했다.
+  복원본은 ⑦ 롤아웃이 걸친 분(10:05Z)에 3, 그 뒤 계속 0 이었다. 복원본 주소를 가진 것은 ⑥에서 바꾼
+  클러스터 파드뿐이므로 ⑥·⑦ 모두 성공으로 판정했다.
+- 남은 의문: ⑥ 구간(10:02~10:04Z)이 0 이었다. 앱은 접속을 풀에 들고 있으므로 요청 이후에는 1 이상이어야 한다.
+  ⑥ 요청이 늦게 들어가 그 접속이 10:05 표본에만 걸렸다는 설명이 맞지만 **요청 시각을 찍지 않아 확인하지 못했다.**
+  ⑤ Job 의 8초 접속은 아예 잡히지 않았다 — 이 지표는 1분 동안의 합이 아니라 **분마다 찍는 표본**이다.
+- 배운 것: 빈 결과는 0 이 아니다. 지연이 있는 지표는 창을 자르지 말고 넓게 뽑아 기준 시각과 대조한다.
+  짧은 접속은 이 지표로 증명할 수 없다. 부하를 줄 때는 요청 시각을 같이 찍는다.
+- 소요: 약 10분 (대화 기록 기준 추정)
+
+## 2026-12-09 — "Argo CD selfHeal 이 rollout restart 를 되돌린다"는 Claude 설명이 틀렸다
+
+- 2026-12-08 에 Claude 는 `kubectl rollout restart` 를 하면 Argo CD 의 selfHeal 이 Git 과 다르다며 되돌린다고
+  설명했다. 12-09 리허설 계획을 세우면서 Claude 가 스스로 의심을 제기했고, ⑥에서 확인하기로 했다.
+- 결과: DR 리허설 ⑥·⑦에서 `rollout restart deploy/backend` 를 두 번 했고, 두 번 모두 롤아웃이 끝까지 진행됐다.
+  Application 은 `Synced Healthy` 로 남았다.
+- 이유 (추정, Argo CD 코드는 확인하지 않았다): restart 는 파드 템플릿에 Git 에 없는 주석
+  (`kubectl.kubernetes.io/restartedAt`) 하나를 붙인다. Argo CD 는 매니페스트에 없는 필드를 차이로 보지 않는다.
+- 남기는 이유: 틀린 설명을 믿었다면 운영 절차에서 "restart 대신 Git 커밋"처럼 불필요한 단계를 만들었을 것이다.
+  AI 설명도 실측으로 닫는다.
