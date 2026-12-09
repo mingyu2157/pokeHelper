@@ -139,8 +139,11 @@ ECS 에서는 README 절차대로 사람이 `aws ecs run-task` 로 migrate 태�
   포켓몬 50종). kind 리허설에는 CronJob 이 없었고, 렌더링 확인은 이미지 태그 개수만 셌다 —
   **수동 실행을 하지 않았다면 첫 06:00 무인 실행이 이 오류로 멈췄을 것이다** (JOURNAL 2026-12-08).
 
+- **첫 06:00 정기 실행 (2026-12-09)** — 사람 손 없이 성공했다. 스냅샷 18 활성화(포켓몬 50종),
+  정리 0건. 같은 시간대에 ECS ingest 로그 그룹(`/ecs/pokehelper-prod/ingest`)에는 새 로그가 없었다 —
+  EventBridge 스케줄이 꺼져 있어 수집이 한 번만 돌았다.
+
 <!-- 아직 채울 것:
-     - 첫 06:00 정기 CronJob 실행 결과
      - Calico · 노드 메모리 실측
      - PITR 리허설 수동 Job 이전 (4층 비교 단계가 아직 ECS migrate 태스크의 run-task --overrides 로 돈다.
        infra/terraform/README.md 5-G) -->
