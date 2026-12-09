@@ -135,8 +135,14 @@ class TestTheScheduleRunsWhenWeThink:
         맞춰볼 수 없게 된다."""
         assert clean(schedule["flexible_time_window"])["mode"] == "OFF"
 
-    def test_schedule_is_enabled(self, schedule: dict[str, Any]) -> None:
-        assert schedule["state"] == "ENABLED"
+    def test_schedule_is_disabled_after_the_cutover(self, schedule: dict[str, Any]) -> None:
+        """★ 2026-12-08 쿠버네티스 전환으로 의도적으로 바꿨다 (이전: ENABLED).
+
+        같은 수집을 쿠버네티스 CronJob 이 맡는다. 둘 다 켜지면 같은 날 수집이 두 번
+        돌고, 둘 다 성공하므로 아무 증상이 없다. 롤백할 때 이 값과 CronJob 의
+        suspend 를 같이 되돌린다.
+        """
+        assert schedule["state"] == "DISABLED"
 
 
 class TestTheDependencySurvivedTheMoveFromAirflow:

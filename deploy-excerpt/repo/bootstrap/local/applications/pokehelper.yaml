@@ -1,0 +1,23 @@
+# Argo CD 에게 "이 저장소의 이 경로를 이 클러스터에 맞춰라"를 알려 주는 작업 지시서.
+# 이 파일만은 처음 한 번 사람이 kubectl apply 한다 (그래서 bootstrap/ 에 있다).
+apiVersion: argoproj.io/v1alpha1
+kind: Application
+metadata:
+  name: pokehelper
+  namespace: argocd
+spec:
+  project: default
+  source:
+    repoURL: git@github.com:mingyu2157/pokeHelper-deploy.git
+    targetRevision: main
+    path: apps/pokehelper/overlays/local
+  destination:
+    server: https://kubernetes.default.svc
+    namespace: pokehelper
+  syncPolicy:
+    automated:
+      # Git 에서 지운 리소스는 클러스터에서도 지운다.
+      # 단 Argo CD 가 만든(추적 중인) 것만이다 — 손으로 만든 backend-secrets 는 건드리지 않는다.
+      prune: true
+      # 누가 kubectl 로 직접 바꾸면 Git 상태로 되돌린다.
+      selfHeal: true

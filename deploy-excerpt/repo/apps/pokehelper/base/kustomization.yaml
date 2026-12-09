@@ -1,0 +1,30 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# 아래 리소스를 전부 이 네임스페이스에 넣는다.
+namespace: pokehelper
+
+resources:
+  - namespace.yaml
+  - backend-deployment.yaml
+  - backend-service.yaml
+  - frontend-deployment.yaml
+  - frontend-service.yaml
+  - gateway.yaml
+  - httproute.yaml
+
+# 모든 환경에 공통인 평문 설정. 환경마다 다른 값은 overlay 가 덧붙인다.
+#
+# configMapGenerator 는 이름 끝에 내용 해시를 붙인다 (backend-config-7h2k... 처럼).
+# 값이 바뀌면 이름이 바뀌고 → 그 이름을 참조하는 Deployment 가 바뀌고 → Pod 가 새로 뜬다.
+# 손으로 만든 ConfigMap 은 값을 바꿔도 Pod 가 재시작되지 않아 옛 값으로 계속 돈다.
+configMapGenerator:
+  - name: backend-config
+    literals:
+      # 운영 검사(assert_production_ready)가 redis 를 요구한다. 로컬도 같은 경로로 돈다.
+      - RATE_LIMIT_BACKEND=redis
+  - name: frontend-config
+    literals:
+      # 서버 컴포넌트(SSR)가 부르는 주소. 브라우저가 아니라 프론트 Pod 안에서 나가는
+      # 요청이라, 클러스터 내부 이름(Service)으로 바로 간다. 환경과 무관하게 같다.
+      - SERVER_API_URL=http://backend:8000

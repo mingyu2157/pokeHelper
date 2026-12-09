@@ -4,7 +4,7 @@
 모든 수치는 결정론적 계산 엔진이 만들고, LLM 은 그 수치를 **해석·설명**하는 역할만 한다.
 모든 출력에는 근거(수치·출처)가 붙는다.
 
-- 서비스: https://paoriprofessor.click (AWS ECS Fargate 운영 중)
+- 서비스: https://paoriprofessor.click (AWS EC2 위에 직접 구성한 쿠버네티스에서 운영 중)
 - 상태: 계산 엔진 · 데이터 수집 · 메타 현황 화면 · AWS 배포까지 구현. 선출 추천 · LLM 설명 · 파티 빌더는 미구현 ([로드맵](#-로드맵))
 
 ```
@@ -44,14 +44,14 @@ LLM 에게 "이 공격이 몇 % 들어가?"를 물으면 그럴듯하지만 검�
 | 백엔드 | Python 3.12 · FastAPI · Pydantic v2 · uv |
 | DB · 캐시 | PostgreSQL 16 · SQLAlchemy 2 (async) · Alembic · Redis 7 |
 | 프론트엔드 | Next.js 16 (App Router) · TypeScript · Tailwind CSS · shadcn/ui |
-| 데이터 수집 | 로컬: Airflow (DockerOperator) / 운영: EventBridge Scheduler → ECS 태스크 |
-| 인프라 | AWS — ECS Fargate · ALB · RDS · ElastiCache · ECR · Route 53 · ACM · Secrets Manager |
-| IaC · CI | Terraform · GitHub Actions · Docker (linux/arm64) |
-| 관측 | 로컬: Prometheus · Grafana / 운영: CloudWatch Logs · AWS Budgets |
+| 데이터 수집 | 로컬: Airflow (DockerOperator) / 운영: 쿠버네티스 CronJob |
+| 인프라 | AWS — EC2 2대(kubeadm 쿠버네티스 · Calico · Envoy Gateway) · ALB · RDS · ElastiCache · ECR · Route 53 · ACM · Secrets Manager |
+| IaC · CI/CD | Terraform · GitHub Actions (CI) · Argo CD + Kustomize (CD) · Docker (linux/arm64) |
+| 관측 | 로컬: Prometheus · Grafana / 운영: AWS Budgets. 클러스터 로그·지표 수집은 **미구성** (ECS 시절의 CloudWatch Logs · Grafana 는 ECS 쪽에만 남아 있다) |
 | 품질 | pytest · ruff · mypy --strict (domain 한정) |
 | LLM | Anthropic Claude API (백엔드에서만 호출, Phase 4 예정) |
 
-선정 근거: [ADR-001](docs/adr/001-tech-stack.md) · [ADR-004](docs/adr/004-postgres-jsonb.md) · [ADR-006](docs/adr/006-data-pipeline-stack.md) · [ADR-020](docs/adr/020-production-topology.md)
+선정 근거: [ADR-001](docs/adr/001-tech-stack.md) · [ADR-004](docs/adr/004-postgres-jsonb.md) · [ADR-006](docs/adr/006-data-pipeline-stack.md) · [ADR-020](docs/adr/020-production-topology.md) · [ADR-025](docs/adr/025-self-managed-kubernetes.md)
 
 ---
 
@@ -109,9 +109,10 @@ pokehelper/
 ├── frontend/src/            # Next.js (app · components · lib/api · types)
 ├── infra/
 │   ├── terraform/           # AWS 전체 구성 + 배포·복구 절차 README
-│   ├── scripts/             # 이미지 빌드·푸시 (push-images.ps1)
+│   ├── scripts/             # 이미지 빌드·푸시 (push-images.ps1) · 쿠버네티스 노드 준비 (node-prep.sh)
 │   ├── airflow/             # 로컬 스케줄러
 │   └── observability/       # Prometheus · Grafana · 경보 규칙
+├── deploy-excerpt/          # 운영 매니페스트 저장소(비공개)의 공개 사본 — 식별자 3줄만 가림
 ├── docs/                    # ADR · JOURNAL · 테스트 전략 · 런북
 ├── docker-compose.yml       # 로컬 개발
 └── docker-compose.prod.yml  # 운영 이미지 로컬 검증
@@ -134,25 +135,37 @@ api ──▶ services ──▶ domain          (domain 은 아무것도 import
 
 ### 운영 구성 (AWS, ap-northeast-2)
 
+2026-12-08 ECS Fargate 에서 EC2 2대에 직접 구성한 쿠버네티스로 전환했다 ([ADR-025](docs/adr/025-self-managed-kubernetes.md)).
+서비스 요구가 아니라 클러스터를 직접 세팅·운영해 보려는 학습 목적의 전환이고, ADR 에 그렇게 적었다.
+
 ```
-사용자 ──HTTPS──▶ Route 53 ──▶ ALB (ACM 인증서)
-                                 ├─ /api/* · /health ──▶ ECS 서비스 backend  (FastAPI)
-                                 └─ 그 외              ──▶ ECS 서비스 frontend (Next.js)
-                                                              │
-     EventBridge Scheduler (매일 06:00 KST) ──▶ ECS 태스크 ingest ──▶ 외부 공개 API
+사용자 ──HTTPS──▶ Route 53 ──▶ ALB (ACM 인증서, TLS 종료)
+                                 └─▶ 노드 NodePort 30080 ─▶ Envoy Gateway ─▶ HTTPRoute
+                                                                 ├─ /api/* · /health ─▶ backend  (FastAPI, 2개)
+                                                                 └─ 그 외             ─▶ frontend (Next.js, 2개)
+     CronJob ingest (매일 06:00 KST, 클러스터 안) ──▶ 외부 공개 API
                                                               │
                          프라이빗 서브넷: RDS PostgreSQL 16 · ElastiCache Redis 7
+
+  배포: 비공개 deploy 저장소 (Kustomize) ──▶ Argo CD (클러스터 안) ──▶ PreSync Job(마이그레이션·시드) ─▶ 롤아웃
 ```
+
+매니페스트는 별도 비공개 저장소에 있다 ([ADR-026](docs/adr/026-gitops-repository-layout.md)). 그 사본을
+[deploy-excerpt/](deploy-excerpt/) 에 둔다 — 원본과 다른 곳은 계정 ID 가 든 ECR 주소 두 줄과 Redis 엔드포인트
+한 줄뿐이고, 비밀값은 원본에도 없다.
 
 | 항목 | 구성 |
 |---|---|
-| 네트워크 | VPC · 퍼블릭 서브넷 2(태스크) · 프라이빗 서브넷 2(RDS · Redis) · **NAT 없음** |
-| 접근 통제 | 태스크 보안그룹은 ALB 보안그룹에서 오는 트래픽만 허용. 규칙은 테스트로 강제 |
-| 컴퓨트 | Fargate ARM64 — backend 0.5 vCPU / 2 GB, frontend 0.25 vCPU / 512 MB, 각 1개 |
+| 클러스터 | kubeadm 1.36 · containerd 2.2 · Calico (VXLAN) — EC2 `t4g.medium` 2대 (컨트롤 플레인 1 + 워커 1, 컨트롤 플레인에도 앱 배치) |
+| 입구 | Gateway API + Envoy Gateway, 경로 분기는 HTTPRoute ([ADR-027](docs/adr/027-cluster-entrance-gateway-api.md)) |
+| 네트워크 | VPC · 퍼블릭 서브넷 2(노드) · 프라이빗 서브넷 2(RDS · Redis) · **NAT 없음** |
+| 접근 통제 | 노드는 ALB 보안그룹에서 NodePort 로 오는 트래픽만 받는다. SSH·6443 은 열지 않고 SSM 으로만 접속. 규칙은 테스트로 강제 |
+| 노드 권한 | 인스턴스 역할은 ECR 읽기 + SSM 뿐. IMDSv2 hop 1 로 파드가 노드 역할을 쓰지 못하게 막는다 |
 | 데이터 | RDS `db.t4g.micro` (Single-AZ, 자동 백업 · PITR) · ElastiCache `cache.t4g.micro` |
-| 시크릿 | Secrets Manager — Terraform 은 빈 시크릿만 만들고 값은 따로 넣는다 |
-| 배포 안전장치 | ECS circuit breaker 자동 롤백 · 이미지 태그 = git SHA (ECR IMMUTABLE) |
-| 비용 | 예상 월 약 $98 ([ADR-020](docs/adr/020-production-topology.md)) · AWS Budgets 월 $150 경보 |
+| 시크릿 | Secrets Manager 가 원본. 스크립트가 값을 화면·파일에 남기지 않고 쿠버네티스 Secret 으로 옮긴다 ([ADR-028](docs/adr/028-cluster-runtime-details.md)) |
+| 배포 안전장치 | PreSync Job 이 실패하면 롤아웃하지 않는다 · 이미지 태그 = git SHA (ECR IMMUTABLE) |
+| 롤백 대기 | ECS 서비스는 철거 전까지 `X-Pokehelper-Cluster: ecs` 헤더 요청만 받는다 |
+| 비용 | 예상 월 약 $136 ([ADR-025](docs/adr/025-self-managed-kubernetes.md)) · AWS Budgets 월 $150 경보 |
 
 브라우저는 백엔드를 **같은 오리진 상대 경로**로 부르고 ALB 가 경로로 나눈다.
 그래서 한 번 빌드한 이미지를 환경과 무관하게 그대로 배포한다 ([ADR-024](docs/adr/024-browser-api-same-origin.md)).
@@ -190,7 +203,7 @@ curl -s https://paoriprofessor.click/api/v1/meta/usage
 | `CORS_ORIGINS` · `TRUST_PROXY_HEADERS` · `METRICS_TOKEN` | 운영 보호장치 |
 | `NEXT_PUBLIC_API_URL` | 로컬 개발 전용. 운영 빌드는 비워서 같은 오리진을 쓴다 |
 
-운영에서는 `.env` 가 아니라 Secrets Manager 와 ECS 태스크 정의로 주입한다.
+운영에서는 `.env` 가 아니라 Secrets Manager(쿠버네티스 Secret 으로 옮김)와 Kustomize ConfigMap 으로 주입한다.
 `.env` · `terraform.tfvars` 는 커밋하지 않는다.
 
 ---
@@ -215,7 +228,8 @@ docker compose exec backend uv run mypy app/domain/
 
 - DB 통합 테스트는 SQLite 가 아니라 **실제 PostgreSQL 16 컨테이너**로 돈다.
 - 인프라 테스트는 파싱이 빗나가면 조용히 통과할 수 있어서, 돌연변이를 넣어 탐지되는지 따로 확인했다 (65건 중 64건 탐지, 뚫린 1건은 검사 추가).
-- 운영 DB 는 시점 복구(PITR) 리허설로 복원 34분 · 서비스 전환 4분 53초를 실측했다 ([infra/terraform/README.md](infra/terraform/README.md) 5-G).
+- 운영 DB 는 시점 복구(PITR) 리허설을 두 번 완주했다 — ECS 기준(2026-11-26) 복원 34분 · 전환 4분 53초,
+  쿠버네티스 기준(2026-12-09) 복원 35분 30초 · 전환 73초 (전환은 측정 끝점이 다르다 — [infra/terraform/README.md](infra/terraform/README.md) 5-G).
 
 **아직 없는 것**: 골든 데미지 케이스(게임 실측 필요 — [ADR-003](docs/adr/003-damage-chain.md) 은 `잠정 채택`), E2E,
 커버리지 CI 게이트, 운영 경보 수신처. 전체 목록은 [TEST_STRATEGY §6](docs/TEST_STRATEGY.md#6-현재-한계).
@@ -231,23 +245,36 @@ docker compose exec backend uv run mypy app/domain/
 | [ci.yml](.github/workflows/ci.yml) `prod-image` | PR · push | 운영 이미지 빌드 → 필수 파일 · 비루트 · 개발 의존성 없음 확인 → 기동 + 로그 검사 |
 | [arm-image.yml](.github/workflows/arm-image.yml) | Dockerfile · 의존성 변경 PR | linux/arm64 이미지 빌드 · 기동 확인 |
 
-**배포(CD)는 수동이다.** CI 에는 AWS 자격증명을 두지 않았고, 아래 절차로 사람이 배포한다.
+**CI 는 배포하지 않는다.** CI 에는 AWS 자격증명을 두지 않았다. 배포는 deploy 저장소의 이미지 태그를 PR 로
+바꾸면 클러스터 안의 Argo CD 가 가져간다 (아래). 이미지 빌드·푸시는 아직 사람이 한다.
 
 ---
 
-## ☁️ 배포 (Terraform)
+## ☁️ 배포 (Argo CD)
 
 ```powershell
 aws sso login --profile pokehelper
-.\infra\scripts\push-images.ps1               # ARM64 이미지를 git SHA 태그로 ECR 에 푸시
-# terraform.tfvars 의 image_tag 를 같은 SHA 로 바꾼 뒤
+.\infra\scripts\push-images.ps1               # ARM64 이미지를 git SHA 태그로 ECR 에 푸시 (main, 깨끗한 작업 트리)
+# deploy 저장소 overlays/prod/kustomization.yaml 의 newTag 를 같은 SHA 로 바꿔 PR → 머지
+#   (그 파일의 사본: deploy-excerpt/repo/apps/pokehelper/overlays/prod/kustomization.yaml)
+#   → Argo CD 가 PreSync Job(alembic upgrade head + 시드 적재)을 먼저 돌리고, 성공하면 롤아웃한다
+```
+
+AWS 자원(VPC · EC2 노드 · ALB · RDS · ElastiCache · IAM)은 Terraform 이 만든다. 노드 안의 설정
+(kubeadm · Calico · 자격증명 공급자)은 Terraform 에 넣지 않았다 ([ADR-025](docs/adr/025-self-managed-kubernetes.md) 결정 4).
+두 노드에 공통으로 적용한 준비 단계(커널 모듈 · containerd · kubeadm 설치 · ECR 자격증명 공급자)는
+[infra/scripts/node-prep.sh](infra/scripts/node-prep.sh) 로 만들어 같은 판본을 두 노드에 실행했다.
+`kubeadm init`·`join`·Calico 설치는 역할마다 달라 손으로 했다.
+
+```powershell
 cd infra\terraform
-terraform plan "-out=deploy.tfplan"
-terraform apply deploy.tfplan
+terraform plan "-out=infra.tfplan"
+terraform apply infra.tfplan
 ```
 
 처음 구축(상태 버킷 · 단계별 apply · 시크릿 입력 · DB 계정 · 스키마), DB 시점 복구,
-내리는 절차는 [infra/terraform/README.md](infra/terraform/README.md) 에 실행해 확인한 명령으로 정리돼 있다.
+내리는 절차는 [infra/terraform/README.md](infra/terraform/README.md) 에 실행해 확인한 명령으로 정리돼 있다
+(ECS 시절 절차 포함 — 철거할 때 함께 정리한다).
 
 ---
 
@@ -281,11 +308,11 @@ terraform apply deploy.tfplan
 |---|---|---|---|
 | ✅ | 0 | 저장소 · Docker Compose · CI 뼈대 | 완료 |
 | ✅ | 1 | 도메인 계산 엔진 + 테스트 | 완료 (골든 데미지 케이스는 게임 실측 트랙으로 남음) |
-| 🔄 | 2 | 데이터 수집 + DB | 수집 · 스냅샷 · 메타 화면 완료. **도구 한글명 매핑이 남음** (화면에 `한글명 미등록` 으로 표시) |
+| 🔄 | 2 | 데이터 수집 + DB | 수집 · 스냅샷 · 메타 화면 · 도구 한글명 매핑 완료 |
 | ⬜ | 3 | 선출 추천 API + 화면 | |
 | ⬜ | 4 | LLM 설명 레이어 | |
 | ⬜ | 5 | 파티 빌더 | |
-| ✅ | 6 | AWS 배포 (ECS Fargate · Terraform) | 운영 중. 진행 중: EC2 2대 kubeadm 클러스터 + Argo CD 로 이전 ([ADR-025](docs/adr/025-self-managed-kubernetes.md)). 남은 것: 운영 경보 수신 |
+| ✅ | 6 | AWS 배포 (Terraform · 쿠버네티스 · Argo CD) | 2026-11-24 ECS Fargate 로 운영 시작 → 2026-12-08 EC2 2대 kubeadm 클러스터 + Argo CD 로 전환 ([ADR-025](docs/adr/025-self-managed-kubernetes.md)). 남은 것: ECS 철거, 운영 경보 수신 |
 
 ---
 
