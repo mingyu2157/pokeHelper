@@ -1,0 +1,28 @@
+# 안내판. 운영 ALB 리스너 규칙(infra/terraform/alb.tf)이 하던 일을 그대로 옮긴다.
+#
+# ★ 규칙 순서는 의미가 없다. Gateway API 는 "더 구체적인 경로"가 이긴다 —
+#   /api 가 / 보다 길어서 먼저 잡힌다. ALB 의 priority 숫자 같은 것이 없다.
+# ★ PathPrefix 는 경로 "마디" 단위다. /api 는 /api 와 /api/... 에 걸리고 /apix 에는 안 걸린다.
+# ★ /metrics 는 일부러 적지 않는다 — 프론트로 가서 404 가 된다 (alb.tf 와 같은 방어).
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: pokehelper
+spec:
+  parentRefs:
+    - name: pokehelper
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /api
+        - path:
+            type: Exact
+            value: /health
+      backendRefs:
+        - name: backend
+          port: 8000
+    # matches 가 없으면 "/" 아래 전부다.
+    - backendRefs:
+        - name: frontend
+          port: 3000

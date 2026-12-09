@@ -1,0 +1,26 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+resources:
+  - ../../base
+
+# base 의 논리 이미지 이름 "backend" 를 kind 에 넣은 이미지로 바꿔 끼운다.
+# 운영 overlay 에서는 여기가 ECR 주소와 릴리스 태그가 된다.
+images:
+  - name: backend
+    newName: pokehelper-backend
+    newTag: local
+  - name: frontend
+    newName: pokehelper-frontend
+    newTag: local
+
+configMapGenerator:
+  - name: backend-config
+    behavior: merge
+    literals:
+      # 로컬은 운영 검사를 켜지 않는다 — CORS 에 localhost 가 들어가면 기동을 거부하기 때문이다.
+      # 운영 검사는 운영 overlay 에서 APP_ENV=production 으로 돈다.
+      - APP_ENV=development
+      # compose 의 redis 가 ElastiCache 역할을 한다. kind 노드를 compose 네트워크에
+      # 연결해 두었으므로 컨테이너 이름으로 닿는다. 운영은 rediss:// (TLS) 다.
+      - REDIS_URL=redis://redis:6379/0

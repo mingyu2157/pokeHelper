@@ -1,0 +1,13 @@
+# 클러스터 안의 고정 주소 "backend:8000". 뒤의 Pod 가 바뀌어도 이 이름은 같다.
+# 같은 네임스페이스의 Pod 는 http://backend:8000 으로 부른다 (CoreDNS 가 이름을 IP 로 바꾼다).
+apiVersion: v1
+kind: Service
+metadata:
+  name: backend
+spec:
+  selector:
+    app: backend
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http

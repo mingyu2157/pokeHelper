@@ -1,0 +1,76 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: backend
+  labels:
+    app: backend
+spec:
+  # ECS 는 1개였다. 2개로 두는 이유: 노드 2대에 하나씩 퍼뜨리는 배치와,
+  # 노드 하나를 비워도(drain) 서비스가 살아 있는 업그레이드를 연습하기 위해서다.
+  replicas: 2
+  selector:
+    matchLabels:
+      app: backend
+  strategy:
+    type: RollingUpdate
+    rollingUpdate:
+      # 새 Pod 가 준비(readiness 통과)된 뒤에만 옛 Pod 를 내린다 — 배포 중 0개가 되는 순간이 없다.
+      maxUnavailable: 0
+      maxSurge: 1
+  template:
+    metadata:
+      labels:
+        app: backend
+    spec:
+      # 두 Pod 를 서로 다른 노드에 놓으려고 "노력"한다.
+      # ScheduleAnyway: 노드가 하나뿐인 순간(업그레이드 중)에도 배치는 막지 않는다.
+      topologySpreadConstraints:
+        - maxSkew: 1
+          topologyKey: kubernetes.io/hostname
+          whenUnsatisfiable: ScheduleAnyway
+          labelSelector:
+            matchLabels:
+              app: backend
+      containers:
+        - name: backend
+          # 논리 이름이다. 실제 저장소 주소와 태그는 overlay 의 images 가 바꿔 끼운다.
+          image: backend
+          ports:
+            - name: http
+              containerPort: 8000
+          # ECS 의 environment / secrets 에 해당한다.
+          # 시크릿(backend-secrets)은 Git 에 없다 — 로컬은 손으로 만들고, 운영 방식은 4단계에서 정한다.
+          envFrom:
+            - configMapRef:
+                name: backend-config
+            - secretRef:
+                name: backend-secrets
+          # readiness: 실패하면 Service 가 이 Pod 로 트래픽을 보내지 않는다 (ALB 헬스체크 역할).
+          readinessProbe:
+            httpGet:
+              path: /health
+              port: http
+            periodSeconds: 10
+            failureThreshold: 3
+          # liveness: 계속 실패하면 kubelet 이 컨테이너를 재시작한다.
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 20
+            periodSeconds: 15
+            failureThreshold: 3
+          # ★ 시작값이다. 측정하고 고친다.
+          # ECS 의 2048MiB 는 prometheus·grafana 사이드카 몫이 포함된 값이라 그대로 옮기지 않았다.
+          # CPU limit 을 두지 않는다 — 걸면 순간 부하에서 스로틀링으로 응답이 느려진다.
+          # 메모리 limit 은 둔다 — 넘으면 이 컨테이너만 죽고 노드 전체는 지킨다.
+          resources:
+            requests:
+              cpu: 250m
+              memory: 384Mi
+            limits:
+              memory: 768Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]

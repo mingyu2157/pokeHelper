@@ -1,0 +1,36 @@
+apiVersion: kustomize.config.k8s.io/v1beta1
+kind: Kustomization
+
+# ★ overlay 에서 더한 리소스(CronJob·Job)도 base 와 같은 네임스페이스로 묶는다 ★
+# 없으면 Kustomize 가 이 리소스들을 default 네임스페이스로 보고, base 의 backend-config
+# (pokehelper 네임스페이스)와 짝을 못 찾아 해시 붙은 이름으로 바꾸지 않는다.
+# CronJob 이 없는 ConfigMap 을 찾다 CreateContainerConfigError 로 멈췄다 (2026-12-08).
+namespace: pokehelper
+resources:
+  - ../../base
+  - ingest-cronjob.yaml
+  - migrate-job.yaml
+
+# 운영 이미지 — ECR 주소와 릴리스 태그 (git 커밋 SHA 12자).
+# 첫 배포는 ECS 가 지금 돌리는 태그와 같다. 두 환경을 같은 버전으로 나란히 비교한다.
+images:
+  - name: backend
+    newName: ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/pokehelper/backend
+    newTag: "5ebcfdae4a14"
+  - name: frontend
+    newName: ACCOUNT_ID.dkr.ecr.ap-northeast-2.amazonaws.com/pokehelper/frontend
+    newTag: "5ebcfdae4a14"
+
+configMapGenerator:
+  - name: backend-config
+    behavior: merge
+    literals:
+      # ECS 태스크 정의의 common_environment 와 같은 값이다 (앱 저장소 infra/terraform/ecs.tf).
+      # APP_ENV=production 이면 assert_production_ready 가 아래 값을 검사하고, 어긋나면 기동을 거부한다.
+      - APP_ENV=production
+      - CORS_ORIGINS=https://paoriprofessor.click
+      # ALB -> Envoy -> 앱. 앱은 X-Forwarded-For 의 맨 앞 항목을 쓴다.
+      # Envoy 가 뒤에 한 칸 덧붙여도 맨 앞은 그대로라 ECS 때와 같은 값을 본다.
+      - TRUST_PROXY_HEADERS=true
+      # rediss — s 가 둘이다. ElastiCache 전송 암호화가 켜져 있어 redis:// 는 거부된다.
+      - REDIS_URL=rediss://REDIS_PRIMARY_ENDPOINT:6379/0

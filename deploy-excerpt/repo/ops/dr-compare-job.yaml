@@ -1,0 +1,45 @@
+# DR 리허설 ⑤ — PITR 복원본과 운영 DB 를 네 층으로 비교한다.
+# 앱 저장소 infra/terraform/README.md 5-G, ADR-028 결정 6 (AWS API 단계는 노트북, DB 비교만 클러스터).
+#
+# ★ Argo CD 가 동기화하지 않는 경로(ops/)다. 리허설 때 사람이 만들고 지운다.
+# ★ 대문자 토큰 두 개는 실행할 때 PowerShell .Replace() 가 채운다. 손으로 값을 넣지 않는다.
+#   - 이미지: 돌고 있는 backend Deployment 에서 읽는다 → 앱과 같은 버전, 이 파일에 ECR 주소가 없다.
+#   - 호스트: aws rds describe-db-instances 가 돌려준 복원본 엔드포인트.
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: dr-compare
+  namespace: pokehelper
+spec:
+  # 비교는 재시도해도 같은 결과다. 실패하면 로그를 보고 사람이 판단한다.
+  backoffLimit: 0
+  activeDeadlineSeconds: 600
+  template:
+    spec:
+      restartPolicy: Never
+      containers:
+        - name: compare
+          image: BACKEND_IMAGE
+          # 비밀번호는 인자로 넘기지 않는다. db_state 가 DATABASE_URL 에서 호스트만 바꿔 두 DB 에 붙는다.
+          command:
+            - python
+            - -m
+            - scripts.db_state
+            - compare
+            - --target-host
+            - TARGET_HOST
+          # 비교는 읽기만 한다. champs_app 계정(backend-secrets)이면 충분하다.
+          # ECS 때는 migrate 태스크를 빌려 DDL 계정까지 들고 돌았다 — 여기서는 주지 않는다.
+          envFrom:
+            - secretRef:
+                name: backend-secrets
+          resources:
+            requests:
+              cpu: 100m
+              memory: 256Mi
+            limits:
+              memory: 512Mi
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
