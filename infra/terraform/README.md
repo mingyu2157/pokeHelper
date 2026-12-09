@@ -899,26 +899,42 @@ curl.exe -s https://paoriprofessor.click/api/v1/meta/usage
 리허설을 따로 만든다"였다. [ADR-020](../../docs/adr/020-production-topology.md)
 결정 3 의 RPO·RTO 가 **목표였고 측정값이 아니었다** — 이 절차가 그걸 잰다.
 
-★ **아래는 2026-11-26 에 전부 실행한 절차다.** 실측값은 맨 끝에 있다.
+★ **아래는 2026-12-09 에 쿠버네티스 기준으로 전부 실행한 절차다.** 실측값은 맨 끝에 있다.
+처음 완주는 2026-11-26 ECS 기준이었다 (그 절차: `git show 87723c0:infra/terraform/README.md`
+의 5-G — ECS 철거 커밋에서 이 안내도 지운다).
+
+**누가 무엇을 하는가** ([ADR-028](../../docs/adr/028-cluster-runtime-details.md) 결정 6):
+
+| 단계 | 어디서 | 왜 |
+|---|---|---|
+| ②③④⑧ RPO·복원·대기·삭제 | 노트북 AWS CLI | AWS API 만 쓴다. 클러스터에 RDS 권한을 두지 않는다 |
+| ⑤ 4층 비교 | **클러스터 Job** (`dr-compare`) | 복원본은 프라이빗 서브넷에 있고 노드 보안그룹만 5432 에 닿는다. 권한이 아니라 **네트워크** 때문에 안에서 돈다 |
+| ⑥⑦ 전환·복귀 | 노트북 (Secrets Manager + 시크릿 스크립트 + kubectl) | |
+
+**전제**:
+- 운영 kubectl 이 열려 있다 (SSM 포트포워딩 창 + `$env:KUBECONFIG`). ④ 가 30분 넘게 걸리는 동안
+  통로가 끊길 수 있으니 ⑤ 전에 `kubectl get nodes` 로 다시 확인한다.
+- deploy 저장소의 `ops/dr-compare-job.yaml` 이 최신이다 (Argo CD 가 동기화하지 않는 경로).
+- 총 1시간 남짓. **05:30~06:30 KST 는 피한다** (① 참조). 비용은 복원본 `db.t4g.micro` 1시간, 몇십 센트.
 
 ### ① 전제 — 운영 DB 가 멈춰 있어야 한다
 
 복원본은 과거 시점에 얼어 있고 운영은 계속 흐른다. 비교 중에 쓰기가 생기면
-**"복구가 틀렸다"와 "그동안 쓰기가 있었다"를 구분할 수 없다.**
+**"복구가 틀렸다"와 "그동안 쓰기가 있었다"를 구분할 수 없다.** 운영의 쓰기는 06:00 KST 수집뿐이다.
 
 ```powershell
-$env:AWS_PAGER = ""      # 표가 --More-- 에 잘리는 것을 막는다
-aws logs tail /ecs/pokehelper-prod/ingest --since 3h --profile pokehelper
+$env:AWS_PROFILE = "pokehelper"
+$env:AWS_PAGER = ""                 # 표가 --More-- 에 잘리는 것을 막는다
+kubectl config current-context      # ★ pokehelper-prod — kind 로 빗나가지 않았는가 (JOURNAL 12-07)
+kubectl get jobs -n pokehelper      # ingest-… 중 Running 이 없어야 한다
 ```
-
-비어 있어야 한다. 수집은 매일 06:00 KST(`21:00Z`)이므로 **그 직후는 피한다.**
 
 ### ② RPO 측정 — 복원 가능 시각과 지금의 간격
 
 ```powershell
 aws rds describe-db-instance-automated-backups --db-instance-identifier pokehelper-prod-db `
   --query "DBInstanceAutomatedBackups[].{status:Status,earliest:RestoreWindow.EarliestTime,latest:RestoreWindow.LatestTime}" `
-  --output table --profile pokehelper
+  --output table
 [DateTime]::UtcNow.ToString("o")
 ```
 
@@ -926,8 +942,10 @@ aws rds describe-db-instance-automated-backups --db-instance-identifier pokehelp
 위 자동 백업 API 를 1차 출처로 쓴다. 이유는 모른다 (JOURNAL 11-26).
 
 ★ **`latest` 와 지금의 차이가 그 순간의 유실 구간이다.** 5분 격자로 갱신되므로
-**표본 하나는 RPO 가 아니라 측정 순간의 위치**다. 최악값을 알려면 여러 번 재야
-한다.
+**표본 하나는 RPO 가 아니라 측정 순간의 위치**다. 최악값을 알려면 여러 번 재야 한다.
+
+★ ③ 을 `--use-latest-restorable-time` 으로 하면 **더 정확한 표본이 저절로 남는다** — ④ 의
+이벤트 `Restored from … to <시각>` 이 명령 당시의 `latest` 이므로, `$t0` 와의 차이가 곧 RPO 표본이다.
 
 ★ **보존 기간은 되돌릴 수 있는 기간이 아니다.** 설정이 7일이어도 인스턴스가
 2.5일만 살았으면 구간은 2.5일이다.
@@ -935,36 +953,41 @@ aws rds describe-db-instance-automated-backups --db-instance-identifier pokehelp
 ### ③ 복원 — ★ 네 개를 반드시 명시한다
 
 ```powershell
-$t0 = Get-Date
+# 보안그룹은 원본에서 읽는다 — 이 문서에 ID 를 적어 두면 바뀌었을 때 조용히 틀린다
+$sg = aws rds describe-db-instances --db-instance-identifier pokehelper-prod-db `
+  --query "DBInstances[0].VpcSecurityGroups[].VpcSecurityGroupId" --output text
+$sg                                  # ★ sg- 하나여야 한다. 둘 이상이면 멈춘다
 
+$t0 = Get-Date
 aws rds restore-db-instance-to-point-in-time `
   --source-db-instance-identifier pokehelper-prod-db `
   --target-db-instance-identifier pokehelper-prod-db-restore `
   --use-latest-restorable-time `
   --db-subnet-group-name pokehelper-prod-db `
-  --vpc-security-group-ids sg-06acb38656c00dbb7 `
+  --vpc-security-group-ids $sg `
   --db-parameter-group-name pokehelper-prod-pg16 `
   --no-publicly-accessible `
   --db-instance-class db.t4g.micro `
   --storage-type gp3 `
   --no-multi-az `
   --no-deletion-protection `
-  --query "DBInstance.{id:DBInstanceIdentifier,status:DBInstanceStatus}" `
-  --profile pokehelper
+  --query "DBInstance.{id:DBInstanceIdentifier,status:DBInstanceStatus}"
 ```
-
-(보안그룹 ID 가 바뀌었으면 `terraform state show aws_security_group.rds` 로 확인한다)
 
 | 플래그 | 빠뜨리면 |
 |---|---|
 | `--db-subnet-group-name` | **기본 서브넷 그룹** — 다른 네트워크에 뜬다 |
-| `--vpc-security-group-ids` | **기본 SG** — 태스크가 붙지 못하고, **오류가 SG 를 가리키지 않는다** |
+| `--vpc-security-group-ids` | **기본 SG** — ⑤ Job 이 붙지 못하고, **오류가 SG 를 가리키지 않는다** |
 | `--db-parameter-group-name` | **기본 파라미터 그룹** — 우리 설정이 없다 |
 | `--no-publicly-accessible` | ★ AWS 문서가 **아무 말을 하지 않는다.** 운영 DB 복제본이 인터넷에 열릴 수 있다 |
 | `--no-deletion-protection` | 기본 off 지만, 지울 때 막히지 않도록 의도를 못 박는다 |
 
 앞 셋은 문서가 "unless you choose different ones"라고 쓴 것이고, 넷째는 문서에
 **언급 자체가 없다.** 상속한다는 보장도 안 한다는 보장도 없으므로 추측하지 않는다.
+
+★ **원본과 같은 보안그룹이라서 클러스터가 닿는다.** 그 SG 는 노드 SG 의 5432 를 허용하고
+(`rds_from_nodes`), 파드는 VPC 로 나갈 때 Calico 가 노드 IP 로 바꿔 내보낸다. 운영 파드가 RDS 에
+붙는 경로와 같다.
 
 ★ **태그를 주지 않는다.** 새 태그를 주면 상속 태그가 전부 사라진다. 식별자의
 `-restore` 가 임시임을 말해준다.
@@ -974,7 +997,7 @@ aws rds restore-db-instance-to-point-in-time `
 ```powershell
 do {
   $s = aws rds describe-db-instances --db-instance-identifier pokehelper-prod-db-restore `
-       --query "DBInstances[0].DBInstanceStatus" --output text --profile pokehelper
+       --query "DBInstances[0].DBInstanceStatus" --output text
   "$([int]((Get-Date) - $t0).TotalSeconds)초 : $s"
   if ($s -ne "available") { Start-Sleep -Seconds 30 }
 } while ($s -ne "available")
@@ -984,57 +1007,60 @@ do {
 한도이고, 복원은 그보다 오래 걸린다. 한도를 넘으면 `Max attempts exceeded` 로
 떨어지고 **측정이 거기서 끊긴다** (11-26 에 실제로 당했다).
 
-★ **소요 시간은 벽시계가 아니라 RDS 이벤트를 1차 출처로 쓴다.**
+★ **소요 시간은 벽시계가 아니라 RDS 이벤트를 1차 출처로 쓴다.** 메시지가 길어
+`--output table` 은 잘린다 — 텍스트로 뽑는다.
 
 ```powershell
+$t0.ToUniversalTime().ToString("o")
 aws rds describe-events --source-identifier pokehelper-prod-db-restore --source-type db-instance `
-  --duration 180 --query "Events[].{t:Date,msg:Message}" --output table --profile pokehelper
+  --duration 240 --query "Events[].[Date,Message]" --output text
 ```
 
-여기에 `Restored from …` / `DB instance restarted` / `Backing up DB instance` /
-`Finished DB Instance backup` 이 초 단위로 남는다. ★ **`available` 이 늦게 뜨는
-이유가 여기서 보인다** — RDS 가 복원 직후 자동 백업을 한 번 돌리고, 그게 22분
-걸렸다. 실제 복원은 11분에 끝나 있었다.
+`Restored from … to <복원 시점>` / `DB instance restarted` / `Backing up DB instance` /
+`Finished DB Instance backup` 이 초 단위로 남는다. ★ **`available` 이 늦게 뜨는 이유가
+여기서 보인다** — RDS 가 복원 직후 자동 백업을 한 번 돌리고, 두 번 다 22분쯤 걸렸다.
+실제 복원은 11분 안에 끝나 있었다. 상태는 `creating` → `configuring-enhanced-monitoring` →
+`backing-up` → `modifying` → `available` 순이었다.
 
-### ⑤ 4층 비교 — `scripts/db_state.py`
+### ⑤ 4층 비교 — 클러스터 Job `dr-compare` (`scripts/db_state.py`)
 
 ```powershell
+kubectl get nodes                    # ★ ④ 동안 SSM 통로가 끊겼는지 먼저 본다
+
 $rh = aws rds describe-db-instances --db-instance-identifier pokehelper-prod-db-restore `
-  --query "DBInstances[0].Endpoint.Address" --output text --profile pokehelper
-$rh
+  --query "DBInstances[0].Endpoint.Address" --output text
+$rh                                  # pokehelper-prod-db-restore. 으로 시작해야 한다
+$img = kubectl get deploy backend -n pokehelper -o jsonpath="{.spec.template.spec.containers[0].image}"
 
-$net = terraform output -json task_network_configuration | ConvertFrom-Json
-$netcfg = "awsvpcConfiguration={subnets=[$($net.subnets -join ',')],securityGroups=[$($net.security_groups -join ',')],assignPublicIp=ENABLED}"
+$OutputEncoding = New-Object System.Text.UTF8Encoding $false
+$yaml = (Get-Content C:\project\pokeHelper-deploy\ops\dr-compare-job.yaml -Raw -Encoding UTF8).Replace("BACKEND_IMAGE", $img).Replace("TARGET_HOST", $rh)
+($yaml -split "`n" | Select-String "pokehelper-prod-db-restore").Count   # 1
+($yaml -split "`n" | Select-String "BACKEND_IMAGE|TARGET_HOST").Count    # 0 — 토큰이 남지 않았다
+$img.Split(':')[-1]                                                      # 운영 태그 (ECR 주소는 내지 않는다)
 
-$ov = "$env:TEMP\pokehelper-dr-compare.json"
-$tpl = '{"containerOverrides":[{"name":"migrate","command":["python","-m","scripts.db_state","compare","--target-host","TARGETHOST"]}]}'
-[IO.File]::WriteAllText($ov, $tpl.Replace("TARGETHOST", $rh), (New-Object System.Text.UTF8Encoding $false))
-Get-Content $ov       # ★ 실제 호스트가 박혔는지 눈으로 본다
-
-$t = aws ecs run-task --cluster pokehelper-prod --task-definition pokehelper-prod-migrate `
-  --launch-type FARGATE --network-configuration $netcfg --overrides "file://$ov" `
-  --query "tasks[0].taskArn" --output text --profile pokehelper
-
-aws ecs wait tasks-stopped --cluster pokehelper-prod --tasks $t --profile pokehelper
-aws ecs describe-tasks --cluster pokehelper-prod --tasks $t `
-  --query "tasks[0].{status:lastStatus,exit:containers[0].exitCode}" --output table --profile pokehelper
-aws logs tail /ecs/pokehelper-prod/migrate --since 10m --profile pokehelper
-Remove-Item $ov
+kubectl delete job dr-compare -n pokehelper --ignore-not-found
+$yaml | kubectl apply -f -
+kubectl get job dr-compare -n pokehelper -w     # Complete / Failed 가 나오면 Ctrl+C
+kubectl logs job/dr-compare -n pokehelper
 ```
 
-★ `TARGETHOST` 는 **바로 아래 줄의 `.Replace()` 가 치환하는 토큰**이다. 사람이
+★ `BACKEND_IMAGE`·`TARGET_HOST` 는 **바로 위 `.Replace()` 가 치환하는 토큰**이다. 사람이
 값을 끼워 넣는 칸을 만들지 않는다 (11-23 에 U+2026 이 버킷 이름에 들어가
-`InvalidBucketName` 이 났다).
+`InvalidBucketName` 이 났다). 이미지는 **돌고 있는 Deployment 에서 읽으므로** 앱과 같은 버전으로
+돌고, 매니페스트에 ECR 주소가 없다. 두 `Count` 는 ECR 주소를 화면에 내지 않고 치환을 확인한다.
 
 ★ **비밀번호를 명령줄에 적지 않는다.** PITR 복원본은 같은 DB 의 같은 계정이고
 엔드포인트만 다르므로, `db_state.py` 가 `DATABASE_URL` 에서 **호스트만** 바꿔
 두 곳에 붙는다. 명령줄에 적으면 컨테이너 안 `ps` 에 보인다.
 
-| exit | 뜻 |
-|---|---|
-| **0** | 네 층 모두 통과 |
-| **1** | 차이 있음. 로그에 `★ 차이 N건` 과 층별 목록이 전부 찍힌다 |
-| 그 외 | 접속·권한 실패. 로그를 봐야 한다 |
+★ **Job 은 `backend-secrets`(앱 계정 `champs_app`)만 받는다.** ECS 때는 migrate 태스크를 빌려
+DDL 계정까지 들고 돌았다. 비교는 읽기만 하므로 필요 없고, AWS 권한도 없다.
+
+| Job 상태 | exit | 뜻 |
+|---|---|---|
+| `Complete` | **0** | 네 층 모두 통과 |
+| `Failed` | **1** | 차이 있음. 로그에 `★ 차이 N건` 과 층별 목록이 전부 찍힌다 |
+| `Failed` | 그 외 | 접속·권한 실패. 로그를 봐야 한다 |
 
 로그에서 같이 확인할 것:
 
@@ -1049,76 +1075,115 @@ Remove-Item $ov
 
 ### ⑥ 전환 훈련 (선택 — RTO 를 끝까지 재려면 필요)
 
-```powershell
-$c0 = Get-Date
-$arn = terraform output -raw app_secret_arn
+ECS 는 태스크가 뜰 때 Secrets Manager 를 직접 읽었다. 클러스터의 파드는 **클러스터 안의 복사본**
+(Secret)을 읽는다 (ADR-028 결정 2). 그래서 단계가 하나 늘어난다.
 
-$cur = aws secretsmanager get-secret-value --secret-id $arn --query SecretString --output text --profile pokehelper | ConvertFrom-Json
+1. 원본(Secrets Manager)의 `DATABASE_URL` 호스트를 바꾼다
+2. ★ `create-secrets.ps1` 로 **복사본을 다시 만든다** — 빠뜨리면 아무 일도 안 일어난다
+3. `rollout restart` — 파드는 Secret 을 시작할 때 한 번만 읽는다
+
+★ **⑥~⑦ 사이에 deploy 저장소 PR 을 머지하지 않는다.** 스크립트가 `migrate-secrets` 의
+`DATABASE_URL` 도 복원본으로 바꾸므로, 그 사이 sync 가 돌면 PreSync 훅의 시드 적재가 복원본에 들어간다.
+
+```powershell
+kubectl config current-context
+function Get-DbHost([string]$u) { (($u -split '@')[-1] -split '[:/]')[0] }
+$sid = "pokehelper-prod/app"
+
+$c0 = Get-Date
+$cur = aws secretsmanager get-secret-value --secret-id $sid --query SecretString --output text | ConvertFrom-Json
+$n0 = ($cur.PSObject.Properties | Measure-Object).Count
 $cur.DATABASE_URL = $cur.DATABASE_URL.Replace("pokehelper-prod-db.", "pokehelper-prod-db-restore.")
-$cur.DATABASE_URL -replace ':[^:@]+@', ':***@'      # ★ 비밀번호를 가린 채 호스트만 확인
+"키 개수        : $n0"
+"앱 → 복원본    : $((Get-DbHost $cur.DATABASE_URL).StartsWith('pokehelper-prod-db-restore.'))"
+"DDL → 원본     : $((Get-DbHost $cur.MIGRATION_DATABASE_URL).StartsWith('pokehelper-prod-db.'))"
 ```
 
 ★ **값을 사람이 읽는 단계를 만들지 않는다.** 11-24 에 평문 4개가 화면에 찍혀
-교체해야 했다. 위 한 줄은 호스트만 보여준다.
+교체해야 했다. 위 줄들은 `True/False` 만 낸다. `Get-DbHost` 는 마지막 `@` 뒤에서 호스트만
+자르므로 비밀번호에 특수문자가 있어도 깨지지 않는다. 둘 다 `True` 일 때만 올린다.
 
 ```powershell
 $sf = "$env:TEMP\pokehelper-secret.json"
 [IO.File]::WriteAllText($sf, ($cur | ConvertTo-Json -Compress), (New-Object System.Text.UTF8Encoding $false))
-aws secretsmanager put-secret-value --secret-id $arn --secret-string "file://$sf" `
-  --query "VersionId" --output text --profile pokehelper
+aws secretsmanager put-secret-value --secret-id $sid --secret-string "file://$sf" --query "VersionStages" --output text
 Remove-Item $sf
+Remove-Variable cur
 
 # ★ 되읽어 검증한다 — put-secret-value 는 내용을 검증하지 않는다 (5-C 참조)
-$back = aws secretsmanager get-secret-value --secret-id $arn --query SecretString --output text --profile pokehelper | ConvertFrom-Json
-"키 개수      : $(($back.PSObject.Properties | Measure-Object).Count)   ← 6"
-"DATABASE_URL : $(([Uri]$back.DATABASE_URL.Replace('+asyncpg','')).Host)"
+$back = aws secretsmanager get-secret-value --secret-id $sid --query SecretString --output text | ConvertFrom-Json
+"키 개수        : $(($back.PSObject.Properties | Measure-Object).Count)  (전: $n0)"
+"앱 → 복원본    : $((Get-DbHost $back.DATABASE_URL).StartsWith('pokehelper-prod-db-restore.'))"
+"DDL → 원본     : $((Get-DbHost $back.MIGRATION_DATABASE_URL).StartsWith('pokehelper-prod-db.'))"
+Remove-Variable back
 
-aws ecs update-service --cluster pokehelper-prod --service pokehelper-prod-backend `
-  --force-new-deployment --query "service.deployments[0].status" --output text --profile pokehelper
-aws ecs wait services-stable --cluster pokehelper-prod --services pokehelper-prod-backend --profile pokehelper
-"전환 소요: $([int]((Get-Date) - $c0).TotalSeconds)초"
+& C:\project\pokeHelper-deploy\scripts\create-secrets.ps1
+kubectl rollout restart deploy/backend -n pokehelper
+kubectl rollout status deploy/backend -n pokehelper --timeout=300s
+$c1 = Get-Date
+"전환 소요: $([int]($c1 - $c0).TotalSeconds)초"
 ```
 
-★ **`--force-new-deployment` 가 없으면 아무 일도 안 일어난다.** ECS 는 시크릿을
-태스크 기동 시 한 번만 읽는다 (5-C 의 마지막 절).
-
-**확인 — ★ `200 OK` 는 어느 DB 인지 말해주지 않는다.** 1·2·3층이 일치하는
-복원본이면 응답도 똑같다. **접속**을 봐야 한다.
+**확인 1 — 파드가 실제로 복원본을 보는가** (호스트의 첫 부분만 출력한다):
 
 ```powershell
-1..5 | ForEach-Object { curl.exe -s -o NUL -w "usage=%{http_code} " https://paoriprofessor.click/api/v1/meta/usage }
-""
-Start-Sleep -Seconds 150     # ★ 지표가 생길 시간을 준다. 이걸 빼면 전부 0.0 으로 보인다
-
-foreach ($id in @("pokehelper-prod-db","pokehelper-prod-db-restore")) {
-  "=== $id ==="
-  aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name DatabaseConnections `
-    --dimensions Name=DBInstanceIdentifier,Value=$id `
-    --start-time ((Get-Date).ToUniversalTime().AddMinutes(-10).ToString("o")) `
-    --end-time ((Get-Date).ToUniversalTime().ToString("o")) `
-    --period 60 --statistics Maximum `
-    --query "sort_by(Datapoints,&Timestamp)[].{t:Timestamp,conn:Maximum}" --output table --profile pokehelper
-}
+kubectl exec deploy/backend -n pokehelper -- python -c "import os;u=os.environ['DATABASE_URL'];print(u.rsplit('@',1)[1].split('.')[0])"
+kubectl get application pokehelper -n argocd -o jsonpath="{.status.sync.status} {.status.health.status}"; ""
 ```
 
-★ **부하를 주고 150초 기다리는 것이 이 단계의 핵심이다.** 앱은 접속을 **지연
-생성**하고(`app/db/session.py`), `/health` 는 **DB 를 건드리지 않는다**. 그래서
-태스크가 healthy 가 된 뒤에도 트래픽이 올 때까지 접속이 0이다. 게다가 RDS 지표는
-1분 샘플이다. 요청 직후에 창을 끊으면 **정상인데 0.0 으로 보인다** (11-26 에 당했다).
+`pokehelper-prod-db-restore` 와 `Synced Healthy` 가 나와야 한다. ★ **Argo CD 는 `rollout restart`
+를 되돌리지 않는다** — 12-09 에 두 번 확인했다 (JOURNAL 12-09).
 
-원본이 0, 복원본이 ≥1 이면 전환 성공이다.
+**확인 2 — 복원본에 접속이 생기는가.** ★ `200 OK` 는 어느 DB 인지 말해주지 않는다. 1·2·3층이
+일치하는 복원본이면 응답도 똑같다. **접속**을 봐야 한다.
+
+```powershell
+"요청 시각: $((Get-Date).ToUniversalTime().ToString('HH:mm:ss'))Z"
+1..5 | ForEach-Object { curl.exe -s -o NUL -w "usage=%{http_code} " https://paoriprofessor.click/api/v1/meta/usage }
+""
+```
+
+`/api/v1/meta/usage` 는 캐시 없이 DB 를 읽는다 (`app/api/v1/meta.py`). 앱은 접속을 **지연
+생성**하고(`app/db/session.py`), `/health` 는 **DB 를 건드리지 않는다** — 트래픽이 와야 접속이 생긴다.
+접속 수는 ⑦ 까지 끝낸 뒤 **한 번에 타임라인으로** 본다 (⑦ 의 확인).
 
 ### ⑦ 되돌리기 — ⑥ 을 했으면 반드시
 
 ```powershell
 $r0 = Get-Date
-$cur2 = aws secretsmanager get-secret-value --secret-id $arn --query SecretString --output text --profile pokehelper | ConvertFrom-Json
-$cur2.DATABASE_URL = $cur2.DATABASE_URL.Replace("pokehelper-prod-db-restore.", "pokehelper-prod-db.")
-$cur2.DATABASE_URL -replace ':[^:@]+@', ':***@'
+$cur = aws secretsmanager get-secret-value --secret-id $sid --query SecretString --output text | ConvertFrom-Json
+$cur.DATABASE_URL = $cur.DATABASE_URL.Replace("pokehelper-prod-db-restore.", "pokehelper-prod-db.")
+"앱 → 원본      : $((Get-DbHost $cur.DATABASE_URL).StartsWith('pokehelper-prod-db.'))"
 ```
 
-`-restore` 가 **없어진 것**을 확인한 뒤, ⑥ 의 업로드·검증·재배포를 그대로 반복하고
-`pokehelper-prod-db` 의 접속이 ≥1 로 돌아오는지 본다.
+`True` 를 확인한 뒤 ⑥ 의 업로드·되읽기(`앱 → 원본` 으로 바꿔서)·스크립트·재시작을 그대로 반복하고
+`$r1 = Get-Date` 로 끝을 찍는다. `pokehelper-prod-db.` 는 점까지 비교하므로 `-restore` 가 남아 있으면
+`False` 가 된다. 파드 호스트가 `pokehelper-prod-db` 로 돌아왔는지 확인 1 로 본다.
+
+**접속 확인 — 타임라인으로.** 복원 시작부터 지금까지를 분 단위로 뽑아 기준 시각과 대조한다.
+
+```powershell
+"c1 $($c1.ToUniversalTime().ToString('HH:mm:ss'))Z / r0 $($r0.ToUniversalTime().ToString('HH:mm:ss'))Z / r1 $($r1.ToUniversalTime().ToString('HH:mm:ss'))Z"
+aws cloudwatch get-metric-statistics --namespace AWS/RDS --metric-name DatabaseConnections `
+  --dimensions Name=DBInstanceIdentifier,Value=pokehelper-prod-db-restore `
+  --start-time (Get-Date).ToUniversalTime().AddMinutes(-90).ToString("o") `
+  --end-time ((Get-Date).ToUniversalTime().ToString("o")) `
+  --period 60 --statistics Maximum `
+  --query "sort_by(Datapoints,&Timestamp)[].[Timestamp,Maximum]" --output text
+```
+
+**판정**: 복원본 주소를 가진 것은 ⑥ 에서 바꾼 클러스터 파드뿐이다. 따라서
+**c1~r1 사이 어딘가에 1 이상, r1 이후 0** 이면 전환·복귀 모두 성공이다.
+
+★ **이 지표의 함정 세 가지** (12-09 에 전부 겪었다 — JOURNAL 12-09):
+- **CloudWatch 에 몇 분 늦게 보인다.** 창을 "복귀 + 1분부터"처럼 좁게 자르면 아직 안 올라온 구간만
+  보고 **빈 결과**가 나온다. `--output table` 은 빈 목록이면 아무것도 출력하지 않는다 — **빈 결과는 0 이 아니다.**
+- **분마다 찍는 표본이다.** 1분 동안의 합이 아니다. ⑤ Job 의 8초 접속은 아예 잡히지 않았다.
+- 출력 시각은 로컬 시간대(+09:00)로 나온다. 기준 시각과 시간대를 맞춰 읽는다.
+
+★ **ECS 가 살아 있는 동안 원본 접속은 0 이 되지 않는다.** ECS 백엔드(Prometheus 사이드카가
+`/metrics` 를 긁는다)와 postgres-exporter 가 원본에 붙어 있다. 11-26 의 "원본 0, 복원본 ≥1" 판정을
+쓸 수 없어서 위처럼 복원본 쪽과 파드 호스트로 판정한다.
 
 ★ **실제 장애였다면 여기서 쓰기를 잃는다.** 복원본에 쌓인 쓰기는 원본에 없다.
 이 리허설은 읽기 트래픽으로만 해봤으므로 **그 문제를 다루지 않았다.**
@@ -1126,9 +1191,10 @@ $cur2.DATABASE_URL -replace ':[^:@]+@', ':***@'
 ### ⑧ ★ 복원본 삭제 — 잊으면 월 $18
 
 ```powershell
+kubectl delete job dr-compare -n pokehelper
 aws rds delete-db-instance --db-instance-identifier pokehelper-prod-db-restore `
   --skip-final-snapshot --delete-automated-backups `
-  --query "DBInstance.DBInstanceStatus" --output text --profile pokehelper
+  --query "DBInstance.DBInstanceStatus" --output text
 ```
 
 - `--skip-final-snapshot` 이 없으면 **스냅샷이 남아 계속 과금된다.**
@@ -1137,39 +1203,44 @@ aws rds delete-db-instance --db-instance-identifier pokehelper-prod-db-restore `
 몇 분 뒤 잔여물 확인:
 
 ```powershell
-aws rds describe-db-instances --query "DBInstances[].{id:DBInstanceIdentifier,status:DBInstanceStatus}" --output table --profile pokehelper
-aws rds describe-db-snapshots --snapshot-type manual --query "DBSnapshots[].DBSnapshotIdentifier" --output text --profile pokehelper
-aws rds describe-db-instance-automated-backups --query "DBInstanceAutomatedBackups[].{id:DBInstanceIdentifier,status:Status}" --output table --profile pokehelper
+aws rds describe-db-instances --query "DBInstances[].{id:DBInstanceIdentifier,status:DBInstanceStatus}" --output table
+aws rds describe-db-snapshots --snapshot-type manual --query "DBSnapshots[].DBSnapshotIdentifier" --output text
+aws rds describe-db-instance-automated-backups --query "DBInstanceAutomatedBackups[].{id:DBInstanceIdentifier,status:Status}" --output table
 ```
 
-인스턴스는 `pokehelper-prod-db` 하나, 수동 스냅샷 없음, 자동 백업도 하나여야 한다.
+인스턴스는 `pokehelper-prod-db` 하나, 자동 백업도 그것 하나여야 한다. 수동 스냅샷은 리허설이
+만들지 않는다 — 있다면 다른 목적으로 남긴 것이다 (12-09 기준 `pre-k8s-cutover-20261208` 하나, ADR-025).
 
-### 실측 — 2026-11-26 (첫 완주)
+### 실측
 
-| 항목 | 값 |
-|---|---|
-| 복구 가능 구간 | `2026-11-24T01:32:40Z` ~ `2026-11-26T12:51:46Z` (2.5일 / 보존 설정 7일) |
-| RPO (유실 구간) | 표본 2개 — **5분 13초**, **8분 5초** |
-| 복원: 명령 → `DB instance restarted` | **10분 47초** |
-| 복원: 명령 → `status: available` | **34분 6초** (차이 22분 = 복원 후 자동 백업) |
-| 전환 (시크릿 → 재배포 → 응답) | **4분 53초** |
-| 되돌리기 | **3분 33초** — 복원본이 이미 떠 있으니 더 빠르다 |
-| **RTO 합계** | **약 39분** (ADR-020 목표 1시간 안) |
-| 1층 행 수 | 테이블 10개 / 17,220행 **완전 일치** |
-| 2층 체크섬 | **완전 일치** |
-| 3층 제약·인덱스 | 제약 27개 / 인덱스 21개 **완전 일치** |
-| 4층 시퀀스 | 앞선 시퀀스 2개 (+32, +16) — ★ **차이 아님** (ADR-023) |
-| DB 계정 생존 | ★ **`champs_app` 으로 접속·조회 성공** — PITR 는 계정과 비밀번호를 유지한다 |
+| 항목 | 2026-11-26 (ECS, 첫 완주) | 2026-12-09 (쿠버네티스) |
+|---|---|---|
+| 복구 가능 구간 | `2026-11-24T01:32:40Z` ~ `2026-11-26T12:51:46Z` (2.5일 / 보존 설정 7일) | 기록하지 않았다 |
+| RPO (유실 구간) 표본 | **5분 13초**, **8분 5초** | **4분 50초** (명령 `08:36:34Z`, 복원 시점 `08:31:44Z`) |
+| 복원: 명령 → `DB instance restarted` | **10분 47초** | **10분 53초** |
+| 복원: 명령 → `status: available` | **34분 6초** | **35분 30초** (`backing-up` 약 22분) |
+| 4층 비교 | 테이블 10개 / 17,220행 / 제약 27 / 인덱스 21 **완전 일치** | 테이블 10개 / 19,672행 / 제약 27 / 인덱스 21 **완전 일치**, Job 8초 |
+| 4층 시퀀스 | 앞선 시퀀스 2개 (+32, +16) — 차이 아님 | 시퀀스 3개 중 앞선 것 2개 (+32, +16) — 차이 아님 |
+| 비교에 쓴 권한 | migrate 태스크 (DDL 계정 포함) | **`champs_app` 하나, AWS 권한 없음** |
+| 전환 | **4분 53초** (시크릿 → 재배포 → 응답) | **73초** (시크릿 → 스크립트 → 롤아웃 완료) |
+| 되돌리기 | **3분 33초** | **29초** |
+| **RTO 합계** | **약 39분** (ADR-020 목표 1시간 안) | **약 38분** (`available` 35분 30초 + 비교 + 전환 73초) |
+| DB 계정 생존 | ★ **`champs_app` 으로 접속·조회 성공** — PITR 는 계정과 비밀번호를 유지한다 | 같음 |
+
+★ **전환 시간은 끝점이 달라 그대로 비교하지 않는다.** 11-26 은 응답 확인까지, 12-09 는 롤아웃
+완료까지 쟀다. RTO 의 대부분은 RDS 가 정하는 복원 시간이고, 두 번 다 거의 같았다.
 
 ### 아직 훈련하지 않은 것
 
-- **쓰기가 있는 전환.** 이번 트래픽은 전부 읽기였다.
+- **쓰기가 있는 전환.** 두 번 다 트래픽은 전부 읽기였다.
 - **DSN 셋 전부 전환.** `DATABASE_URL` 만 바꿨고 `MIGRATION_DATABASE_URL` 은
   원본을 가리킨 채였다. 실제 전환은 셋 다 필요하다.
-- **`backing-up` 중 접속 가능 여부.** 되면 RTO 가 34분에서 11분으로 줄어든다.
-  다음에는 상태를 폴링하는 대신 **`psql` 접속을 폴링**한다.
+- **`backing-up` 중 접속 가능 여부.** 되면 RTO 가 35분에서 11분으로 줄어든다.
+  다음에는 상태를 폴링하는 대신 **⑤ Job 을 `Restored from` 이벤트 직후에** 돌려 본다.
+- **⑥ 의 접속 시각 확인.** 12-09 에는 ⑥ 구간(c1~r0)의 표본이 0 이고 복귀 롤아웃이 걸친 분에만 3 이
+  찍혔다. 요청 시각을 찍지 않아 원인을 확정하지 못했다 — 그래서 위 절차에 `요청 시각` 줄을 넣었다.
 - **리전 장애.** 크로스리전 스냅샷 복사는 설계에만 있다.
-- **자동화.** 이 절차는 사람이 기억해야 돈다. CI·스케줄러에 올라가 있지 않다.
+- **자동화.** 이 절차는 사람이 기억해야 돈다. AWS API 단계를 노트북에 둔 결정의 대가다 (ADR-028 결정 6).
 
 ---
 

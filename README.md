@@ -223,7 +223,8 @@ docker compose exec backend uv run mypy app/domain/
 
 - DB 통합 테스트는 SQLite 가 아니라 **실제 PostgreSQL 16 컨테이너**로 돈다.
 - 인프라 테스트는 파싱이 빗나가면 조용히 통과할 수 있어서, 돌연변이를 넣어 탐지되는지 따로 확인했다 (65건 중 64건 탐지, 뚫린 1건은 검사 추가).
-- 운영 DB 는 시점 복구(PITR) 리허설로 복원 34분 · 서비스 전환 4분 53초를 실측했다 ([infra/terraform/README.md](infra/terraform/README.md) 5-G).
+- 운영 DB 는 시점 복구(PITR) 리허설을 두 번 완주했다 — ECS 기준(2026-11-26) 복원 34분 · 전환 4분 53초,
+  쿠버네티스 기준(2026-12-09) 복원 35분 30초 · 전환 73초 (전환은 측정 끝점이 다르다 — [infra/terraform/README.md](infra/terraform/README.md) 5-G).
 
 **아직 없는 것**: 골든 데미지 케이스(게임 실측 필요 — [ADR-003](docs/adr/003-damage-chain.md) 은 `잠정 채택`), E2E,
 커버리지 CI 게이트, 운영 경보 수신처. 전체 목록은 [TEST_STRATEGY §6](docs/TEST_STRATEGY.md#6-현재-한계).
