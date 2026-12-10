@@ -879,6 +879,99 @@ class TestItemWiring:
             solve(chart, catalog, target(item_id="mystery"), [])
 
 
+class TestStatItemWiring:
+    """실수치 도구(구애머리띠·구애안경·돌격조끼)가 솔버의 네 경로에 다 걸린다.
+
+    내 공격(확정타), 내 방어(버티기), 상대 공격(버티기), 상대 방어(확정타).
+    """
+
+    def test_choice_band_knockout_boundary(self, chart, catalog):
+        """경계값 분석 — 고른 포인트 p 는 머리띠 반영 공격으로 확정 1타이고, p−1 은 아니다."""
+        from app.domain.damage import calculate
+        from app.domain.stats import apply_stat_multiplier
+
+        opponent = opponent_defender(defense=100, hp=130)
+        constraint = KnockoutConstraint("HP130 상대", opponent=opponent, move=physical())
+        result = solve(chart, catalog, target(item_id="choiceband"), [constraint])
+        assert isinstance(result, Solution)
+        points = result.spread.attack
+        assert points == 2  # 0 이 아닌 경계라 p−1 쪽 판정이 실제로 일어난다
+
+        def min_roll(p):
+            attack = apply_stat_multiplier(
+                calc_stat(GARCHOMP.attack, p, NatureModifier.NEUTRAL), 1.5
+            )
+            attacker = Attacker(
+                attack_stat=attack, special_attack_stat=attack, types=target().types
+            )
+            return calculate(chart, attacker, opponent, physical()).rolls[0]
+
+        assert min_roll(points) >= 130
+        assert min_roll(points - 1) < 130
+
+    def test_choice_band_reduces_required_attack(self, chart, catalog):
+        """HP100 상대 지진 확정 1타 — 도구 없이 25포인트, 머리띠면 0포인트."""
+        constraint = KnockoutConstraint(
+            "HP100 상대", opponent=opponent_defender(hp=100), move=physical()
+        )
+        bare = solve(chart, catalog, target(), [constraint])
+        band = solve(chart, catalog, target(item_id="choiceband"), [constraint])
+        assert isinstance(bare, Solution)
+        assert isinstance(band, Solution)
+        assert (bare.spread.attack, band.spread.attack) == (25, 0)
+
+    def test_choice_specs_does_not_boost_physical(self, chart, catalog):
+        """동등 분할 — 구애안경은 특공에만. 물리 기술 확정타 배분은 도구 없을 때와 같다."""
+        constraint = KnockoutConstraint(
+            "HP100 상대", opponent=opponent_defender(hp=100), move=physical()
+        )
+        bare = solve(chart, catalog, target(), [constraint])
+        specs = solve(chart, catalog, target(item_id="choicespecs"), [constraint])
+        assert isinstance(bare, Solution)
+        assert isinstance(specs, Solution)
+        assert specs.spread == bare.spread
+
+    def _special_survive(self, opponent_item_id=None):
+        return SurviveConstraint(
+            "특수 얼음",
+            opponent=opponent_attacker(attack=140, types=(PokemonType.ICE,)),
+            move=MoveSpec(power=60, move_type=PokemonType.ICE, category=MoveCategory.SPECIAL),
+            opponent_item_id=opponent_item_id,
+        )
+
+    def test_our_assault_vest_makes_surviving_cheaper(self, chart, catalog):
+        bare = solve(chart, catalog, target(), [self._special_survive()])
+        vest = solve(chart, catalog, target(item_id="assaultvest"), [self._special_survive()])
+        assert isinstance(vest, Solution)
+        if isinstance(bare, Solution):
+            assert vest.spread.total < bare.spread.total
+
+    def test_opponent_choice_specs_makes_surviving_harder(self, chart, catalog):
+        bare = solve(chart, catalog, target(), [self._special_survive()])
+        specs = solve(chart, catalog, target(), [self._special_survive("choicespecs")])
+        assert isinstance(bare, Solution)
+        if isinstance(specs, Solution):
+            assert specs.spread.total > bare.spread.total
+
+    def test_opponent_assault_vest_makes_special_knockout_harder(self, chart, catalog):
+        """HP60 상대 특수 땅 기술 — 도구 없이 특공 17포인트, 상대가 조끼면 불가능."""
+        special = MoveSpec(power=90, move_type=PokemonType.GROUND, category=MoveCategory.SPECIAL)
+
+        def knock(item):
+            return KnockoutConstraint(
+                "특수 상대",
+                opponent=opponent_defender(hp=60),
+                move=special,
+                opponent_item_id=item,
+            )
+
+        bare = solve(chart, catalog, target(), [knock(None)])
+        vest = solve(chart, catalog, target(), [knock("assaultvest")])
+        assert isinstance(bare, Solution)
+        assert bare.spread.sp_attack == 17
+        assert isinstance(vest, Infeasible)
+
+
 class TestRankStageWiring:
     """랭크업이 반영된다. 용의춤 쌓은 상대를 버티는 계산이 가능해야 한다."""
 

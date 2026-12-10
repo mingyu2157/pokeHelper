@@ -49,6 +49,7 @@ from app.domain.items import (
     defensive_multiplier,
     grants_immunity,
     offensive_multiplier,
+    stat_multiplier,
 )
 from app.domain.models import Attacker, Defender, MoveCategory
 from app.domain.movedex import MoveEntry
@@ -400,13 +401,18 @@ def _attack(
         attack = actual_stat(a_form, a_build.spread, a_build.nature, offensive_key)
         if not effects.ignore_attacker_ranks:
             attack = apply_rank_stage(attack, turn.stage(attacker_index, offensive_key))
-        if effects.attack_multiplier != NEUTRAL:
-            attack = apply_stat_multiplier(attack, effects.attack_multiplier)
+        # 특성·날씨·도구의 실수치 배율은 한 곱으로 모아 한 번 내림한다 (items.STAT).
+        attack_multiplier = effects.attack_multiplier * stat_multiplier(a_build.item, offensive_key)
+        if attack_multiplier != NEUTRAL:
+            attack = apply_stat_multiplier(attack, attack_multiplier)
         defense = actual_stat(d_form, d_build.spread, d_build.nature, defensive_key)
         if not effects.ignore_defender_ranks:
             defense = apply_rank_stage(defense, turn.stage(defender_index, defensive_key))
-        if effects.defense_multiplier != NEUTRAL:
-            defense = apply_stat_multiplier(defense, effects.defense_multiplier)
+        defense_multiplier = effects.defense_multiplier * stat_multiplier(
+            d_build.item, defensive_key
+        )
+        if defense_multiplier != NEUTRAL:
+            defense = apply_stat_multiplier(defense, defense_multiplier)
         result = calculate(
             context.chart,
             Attacker(attack_stat=attack, special_attack_stat=attack, types=a_form.types),

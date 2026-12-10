@@ -18,7 +18,7 @@ from __future__ import annotations
 
 import math
 from collections.abc import Iterable, Mapping, Sequence
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from enum import Enum, auto
 from itertools import combinations
 from typing import Final
@@ -45,11 +45,13 @@ from app.domain.items import (
     defensive_multiplier,
     grants_immunity,
     offensive_multiplier,
+    stat_multiplier,
 )
 from app.domain.models import Attacker, BaseStats, Defender, MoveSpec
 from app.domain.nature import NatureModifier, StatKey
 from app.domain.stats import (
     apply_rank_stage,
+    apply_stat_multiplier,
     calc_hp,
     calc_stat,
     points_to_next_magic_number,
@@ -332,11 +334,11 @@ def _knockout_candidates(
 ) -> tuple[_Candidate, ...]:
     stat = target.base_stats.offensive_key(constraint.move.category)
     move_type = constraint.move.move_type
-    opponent = _ranked_defender(constraint)
-    effectiveness_value = effectiveness(chart, move_type, opponent.types)
-
     our_item = _effect(catalog, target.item_id)
     their_item = _effect(catalog, constraint.opponent_item_id)
+    opponent = _itemized_defender(_ranked_defender(constraint), their_item)
+    effectiveness_value = effectiveness(chart, move_type, opponent.types)
+
     if grants_immunity(their_item, move_type):
         return ()
 
@@ -345,7 +347,7 @@ def _knockout_candidates(
     ) * defensive_multiplier(their_item, move_type, effectiveness_value)
 
     for points in _POINT_RANGE:
-        attack = target.actual(stat, points)
+        attack = _itemized(target.actual(stat, points), our_item, stat)
         attacker = Attacker(attack_stat=attack, special_attack_stat=attack, types=target.types)
         result = calculate(
             chart,
@@ -404,7 +406,7 @@ def _survive_candidates(
     item_multiplier = offensive_multiplier(
         their_item, move_type, effectiveness_value
     ) * defensive_multiplier(our_item, move_type, effectiveness_value)
-    attacker = _ranked_attacker(constraint)
+    attacker = _itemized_attacker(_ranked_attacker(constraint), their_item)
 
     frontier: list[_Candidate] = []
     best_defense_points = MAX_POINTS_PER_STAT + 1
@@ -412,7 +414,7 @@ def _survive_candidates(
     for hp_points in _POINT_RANGE:
         hp = target.actual(StatKey.HP, hp_points)
         for defense_points in range(MIN_POINTS_PER_STAT, best_defense_points):
-            defense = target.actual(defense_stat, defense_points)
+            defense = _itemized(target.actual(defense_stat, defense_points), our_item, defense_stat)
             defender = Defender(
                 defense_stat=defense,
                 special_defense_stat=defense,
@@ -468,6 +470,30 @@ def _ranked_attacker(constraint: SurviveConstraint) -> Attacker:
         special_attack_stat=apply_rank_stage(original.special_attack_stat, stage),
         types=original.types,
         is_burned=original.is_burned,
+    )
+
+
+def _itemized(value: int, effect: ItemEffect | None, stat: StatKey) -> int:
+    """도구의 실수치 배율 (구애머리띠·돌격조끼 등). 랭크 다음에 곱하고 내림한다 (ADR-007)."""
+    multiplier = stat_multiplier(effect, stat)
+    if multiplier == NEUTRAL_MULTIPLIER:
+        return value
+    return apply_stat_multiplier(value, multiplier)
+
+
+def _itemized_attacker(attacker: Attacker, effect: ItemEffect | None) -> Attacker:
+    return replace(
+        attacker,
+        attack_stat=_itemized(attacker.attack_stat, effect, StatKey.ATTACK),
+        special_attack_stat=_itemized(attacker.special_attack_stat, effect, StatKey.SP_ATTACK),
+    )
+
+
+def _itemized_defender(defender: Defender, effect: ItemEffect | None) -> Defender:
+    return replace(
+        defender,
+        defense_stat=_itemized(defender.defense_stat, effect, StatKey.DEFENSE),
+        special_defense_stat=_itemized(defender.special_defense_stat, effect, StatKey.SP_DEFENSE),
     )
 
 

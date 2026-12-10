@@ -198,6 +198,58 @@ class TestMegaSalamenceVsGarchomp:
         assert result.scenarios[0].kind is ScenarioKind.BASE
 
 
+class TestStatItems:
+    """도구의 실수치 배율 (구애머리띠·돌격조끼). 손으로 검산한 값.
+
+    특성·날씨와 같은 실수치 단계라 랭크 다음에 곱하고 내림한다 (ADR-007, items.STAT).
+    """
+
+    def test_choice_band_after_intimidate(self, context, build, mega_salamence):
+        """구애머리띠 한카리아스 vs 메가보만다(위협).
+
+        공격 182 → 위협 −1 floor(182×2/3)=121 → 머리띠 floor(121×1.5)=181.
+        기초 floor(floor(22×80×181/150)/50)+2 = 44, 드래곤클로 ×3.0 → 112~132.
+        (도구 없으면 76~90 — TestMegaSalamenceVsGarchomp)
+        """
+        banded = build("garchomp", "jolly", "roughskin", ["dragonclaw"], item="choiceband")
+        result = evaluate(context, banded, mega_salamence)
+        (claw,) = result.base.mine
+        assert (round(claw.min_percent * 172 / 100), round(claw.max_percent * 172 / 100)) == (
+            112,
+            132,
+        )
+
+    @pytest.mark.parametrize(
+        ("item", "low", "high", "summary_prefix"),
+        [
+            # 특방 85+20=105. 기초 floor(floor(22×130×126/105)/50)+2=70, ×3.0 → 178~210
+            (None, 178, 210, "난수 1타"),
+            # 조끼 floor(105×1.5)=157. 기초 floor(floor(22×130×126/157)/50)+2=47 → 119~141
+            ("assaultvest", 119, 141, "확정 2타"),
+        ],
+    )
+    def test_assault_vest(self, context, build, item, low, high, summary_prefix):
+        """메가보만다(고집, 특공 floor(140×0.9)=126) 용성군 vs 한카리아스 HP 185."""
+        salamence = build(
+            "salamence", "adamant", "intimidate", ["dracometeor"], mega="salamencemega"
+        )
+        garchomp = build("garchomp", "jolly", "roughskin", ["dragonclaw"], item=item)
+        (meteor,) = evaluate(context, salamence, garchomp).base.mine
+        assert (round(meteor.min_percent * 185 / 100), round(meteor.max_percent * 185 / 100)) == (
+            low,
+            high,
+        )
+        assert meteor.knockout.summary.startswith(summary_prefix)
+
+    def test_assault_vest_ignores_physical(self, context, build, mega_salamence):
+        """동등 분할 — 조끼는 특방에만. 물리 기술(이판사판태클) 결과는 도구 없을 때와 같다."""
+        plain = build("garchomp", "jolly", "roughskin", ["dragonclaw"])
+        vest = build("garchomp", "jolly", "roughskin", ["dragonclaw"], item="assaultvest")
+        (a,) = evaluate(context, mega_salamence, plain).base.mine
+        (b,) = evaluate(context, mega_salamence, vest).base.mine
+        assert (a.min_percent, a.max_percent) == (b.min_percent, b.max_percent)
+
+
 class TestAlternateRows:
     def test_toxic_boost_later_row(self, context, build, garchomp):
         """메타모픽 관계 — 독폭주를 켠 줄의 데미지는 기본 줄보다 크다."""
