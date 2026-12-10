@@ -7,6 +7,9 @@ CLAUDE.md 5-1의 축약 공식:
 성격 보정을 포인트보다 먼저 곱하면 값이 어긋난다. 순서를 바꾸지 말 것.
 """
 
+import math
+from fractions import Fraction
+
 from app.domain.constants import (
     HP_OFFSET,
     MAX_POINTS_PER_STAT,
@@ -116,3 +119,19 @@ def apply_rank_stage(actual_stat: int, stage: int) -> int:
         numerator, denominator = RANK_BASE, RANK_BASE - stage
 
     return max(actual_stat * numerator // denominator, MIN_ACTUAL_STAT)
+
+
+def apply_stat_multiplier(actual_stat: int, multiplier: float) -> int:
+    """특성·날씨의 실수치 배율(천하장사 2.0, 모래바람 바위 특방 1.5 등)을 적용하고 내림한다.
+
+    **실수치 단계 보정이다** (ADR-007). 화상처럼 기초 계산 전에 곱하고 내린다.
+    배율을 소수 표기 그대로 분수로 바꿔 곱한다. 지금 쓰는 배율(1.3·1.33·1.5·2.0)은
+    실수치 1~699 에서 float 곱과 내림 결과가 같다고 확인했지만(2026-12-10), float 곱은
+    정수 경계 바로 아래로 떨어질 수 있어 배율이 늘어날 때 실수치가 조용히 1 어긋날 수 있다.
+    """
+    if actual_stat < MIN_ACTUAL_STAT:
+        raise InvalidBaseStat(f"실수치는 {MIN_ACTUAL_STAT} 이상이어야 한다: {actual_stat}")
+    if multiplier <= 0:
+        raise ValueError(f"실수치 배율은 0보다 커야 한다: {multiplier}")
+    exact = actual_stat * Fraction(repr(multiplier))
+    return max(math.floor(exact), MIN_ACTUAL_STAT)

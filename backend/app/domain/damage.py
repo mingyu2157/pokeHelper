@@ -35,6 +35,9 @@ STAB_MULTIPLIER: Final[float] = 1.5
 CRIT_MULTIPLIER: Final[float] = 1.5
 WEATHER_BOOST: Final[float] = 1.5
 WEATHER_PENALTY: Final[float] = 0.5
+# 모래바람의 바위타입 특방, 설경의 얼음타입 방어. 데미지 배율이 아니라 실수치 단계다 (ADR-007).
+# 챔피언스에도 있다 (2026-12-10 사용자 확인).
+WEATHER_DEFENSE_BOOST: Final[float] = 1.5
 NEUTRAL: Final[float] = 1.0
 # 내림 결과가 0이어도 1로 올린다 (본가와 동일, 2026-11-05 확인).
 # 단 상성 0배(무효)는 예외로 0을 유지한다.
@@ -50,9 +53,10 @@ DAMAGE_ROLLS: Final[tuple[int, ...]] = tuple(ROLL_MIN_PERCENT + step for step in
 class Weather(Enum):
     """날씨.
 
-    모래바람·설경은 **데미지 배율이 아니다.** 본가에서는 바위 특방·얼음 방어를 올리는
-    스탯 단계 효과이고, 챔피언스의 정확한 규칙은 확인되지 않았다.
-    따라서 여기서는 1.0 을 돌려주고, 스탯 보정은 호출자 책임으로 남긴다.
+    모래바람·설경은 **데미지 배율이 아니다.** 바위 특방·얼음 방어를 1.5배 올리는
+    실수치 단계 효과다 (챔피언스에도 있음, 2026-12-10 사용자 확인).
+    `calculate()` 는 1.0 을 쓰고, 배율은 `weather_defense_multiplier()` 로 받아
+    호출자가 방어 측 실수치에 반영한다 — 화상과 같은 기초 계산 전 단계다.
     """
 
     CLEAR = auto()
@@ -163,6 +167,31 @@ def _weather_multiplier(weather: Weather, move_type: PokemonType) -> float:
     return NEUTRAL
 
 
+def weather_defense_multiplier(
+    weather: Weather,
+    defender_types: tuple[PokemonType, ...],
+    category: MoveCategory,
+) -> float:
+    """날씨가 방어 측 실수치에 곱하는 배율. **실수치 단계**라 호출자가 내림해서 반영한다.
+
+    - 모래바람: 바위타입의 특방 (특수 기술을 받을 때)
+    - 설경: 얼음타입의 방어 (물리 기술을 받을 때)
+    """
+    if (
+        weather is Weather.SAND
+        and PokemonType.ROCK in defender_types
+        and category is MoveCategory.SPECIAL
+    ):
+        return WEATHER_DEFENSE_BOOST
+    if (
+        weather is Weather.SNOW
+        and PokemonType.ICE in defender_types
+        and category is MoveCategory.PHYSICAL
+    ):
+        return WEATHER_DEFENSE_BOOST
+    return NEUTRAL
+
+
 def _summarise(rolls: tuple[int, ...], hp: int) -> tuple[str, float, int, int]:
     """확정타 판정. 16 roll 중 HP 이상인 개수를 센다."""
     landing = sum(1 for roll in rolls if roll >= hp)
@@ -196,6 +225,7 @@ def calculate(
     field_multiplier: float = NEUTRAL,
     ability: float = NEUTRAL,
     item: float = NEUTRAL,
+    stab: float | None = None,
 ) -> DamageResult:
     """16 roll 전부와 확정타 판정을 돌려준다.
 
@@ -205,6 +235,10 @@ def calculate(
     `is_immune` 은 타입 상성 외의 무효 — 풍선, 부유 같은 도구·특성이다.
     **무효는 배율이 아니다.** item=0.0 으로 표현하면 최소 데미지 1 규칙에 걸려
     0 대신 1이 나간다. 그래서 별도 플래그로 받는다 (ADR-007).
+
+    `stab` 을 주면 엔진이 타입으로 판정한 자속 대신 그 값을 쓴다 — 적응력(2.0),
+    변환자재·리베로(모든 기술 자속)처럼 특성이 자속을 바꾸는 경우다 (ADR-030).
+    `None` 이면 공격 측 타입에 기술 타입이 있는지로 1.5 / 1.0 을 정한다.
     """
     if defender.hp_stat <= 0:
         raise ValueError(f"방어 측 HP 실수치는 1 이상이어야 한다: {defender.hp_stat}")
@@ -248,7 +282,9 @@ def calculate(
         attack = attack // 2
 
     modifiers = Modifiers(
-        stab=STAB_MULTIPLIER if attacker.has_type(move.move_type) else NEUTRAL,
+        stab=stab
+        if stab is not None
+        else (STAB_MULTIPLIER if attacker.has_type(move.move_type) else NEUTRAL),
         type_effectiveness=effectiveness(chart, move.move_type, defender.types),
         weather=modifiers.weather,
         crit=modifiers.crit,

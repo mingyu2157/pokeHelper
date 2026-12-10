@@ -15,6 +15,7 @@ from app.domain.damage import (
     Weather,
     base_damage,
     calculate,
+    weather_defense_multiplier,
 )
 from app.domain.models import Attacker, Defender, MoveCategory, MoveSpec
 from app.domain.typechart import PokemonType, TypeChart
@@ -265,6 +266,65 @@ class TestStab:
             move(move_type=PokemonType.FIRE),
         )
         assert result.applied_modifiers["stab"] == 1.5
+
+
+class TestStabOverride:
+    """특성이 자속을 바꾸는 경우 (ADR-030). 기초 46 — 최소·최대 roll 을 둘 다 고정한다."""
+
+    def test_adaptability_two(self, chart):
+        result = calculate(
+            chart,
+            attacker(types=(PokemonType.FIRE,)),
+            defender(hp=500),
+            move(move_type=PokemonType.FIRE),
+            stab=2.0,
+        )
+        assert result.applied_modifiers["stab"] == 2.0
+        assert (result.rolls[0], result.rolls[-1]) == (78, 92)
+
+    def test_default_is_type_based(self, chart):
+        result = calculate(
+            chart,
+            attacker(types=(PokemonType.FIRE,)),
+            defender(hp=500),
+            move(move_type=PokemonType.FIRE),
+        )
+        assert (result.rolls[0], result.rolls[-1]) == (58, 69)
+
+    def test_override_grants_stab_without_type_match(self, chart):
+        """메타모픽 관계 — 변환자재로 받은 자속은 타입이 맞아서 받은 자속과 결과가 같다."""
+        granted = calculate(
+            chart,
+            attacker(types=(PokemonType.WATER,)),
+            defender(hp=500),
+            move(move_type=PokemonType.FIRE),
+            stab=1.5,
+        )
+        natural = calculate(
+            chart,
+            attacker(types=(PokemonType.FIRE,)),
+            defender(hp=500),
+            move(move_type=PokemonType.FIRE),
+        )
+        assert granted.rolls == natural.rolls
+
+
+class TestWeatherDefenseMultiplier:
+    """결정 테이블 — 모래바람 바위 특방 / 설경 얼음 방어 (챔피언스에도 있음, 2026-12-10)."""
+
+    @pytest.mark.parametrize(
+        ("weather", "types", "category", "expected"),
+        [
+            (Weather.SAND, (PokemonType.ROCK,), MoveCategory.SPECIAL, 1.5),
+            (Weather.SAND, (PokemonType.ROCK,), MoveCategory.PHYSICAL, 1.0),
+            (Weather.SAND, (PokemonType.GROUND,), MoveCategory.SPECIAL, 1.0),
+            (Weather.SNOW, (PokemonType.ICE,), MoveCategory.PHYSICAL, 1.5),
+            (Weather.SNOW, (PokemonType.ICE,), MoveCategory.SPECIAL, 1.0),
+            (Weather.SUN, (PokemonType.ROCK,), MoveCategory.SPECIAL, 1.0),
+        ],
+    )
+    def test_table(self, weather, types, category, expected):
+        assert weather_defense_multiplier(weather, types, category) == expected
 
 
 class TestTypeEffectiveness:
