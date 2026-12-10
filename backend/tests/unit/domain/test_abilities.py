@@ -10,6 +10,8 @@ from pathlib import Path
 import pytest
 
 from app.domain.abilities import (
+    INCOMING,
+    STANDING,
     AbilityCatalog,
     AbilityEffectKind,
     AbilityScene,
@@ -22,6 +24,7 @@ from app.domain.abilities import (
     is_grounded,
     resolve_attack,
     resolve_first_turn,
+    resolve_switch_in,
     speed_effects,
 )
 from app.domain.damage import STAB_MULTIPLIER, Weather
@@ -308,6 +311,48 @@ class TestWeather:
     def test_terrain(self, catalog):
         (turn,) = resolve_first_turn(catalog, fighter("grassysurge", 85), fighter("pressure", 90))
         assert turn.terrain is Terrain.GRASSY
+
+
+class TestSwitchIn:
+    """상태 전이 테스트 — 교체 턴과 다음 턴을 따로 본다 (B-3, 2026-12-10 사용자 확인).
+
+    교체 턴: 필드에 있던 쪽의 날씨는 남고 위협은 걸리지 않는다. 들어오는 쪽의 등장 특성이
+    먼저 발동하고, 메가진화는 하지 못한다. 다음 턴: 메가진화하고 메가 특성이 발동한다.
+    """
+
+    def test_standing_intimidate_does_not_reach_incoming(self, catalog):
+        switch, after = resolve_switch_in(catalog, fighter(NEUTRAL_ABILITY), fighter("intimidate"))
+        assert switch.stage(INCOMING, StatKey.ATTACK) == 0
+        assert after.stage(INCOMING, StatKey.ATTACK) == 0
+
+    def test_incoming_intimidate_lands_before_the_hit(self, catalog):
+        switch, after = resolve_switch_in(catalog, fighter("intimidate"), fighter(NEUTRAL_ABILITY))
+        assert switch.stage(STANDING, StatKey.ATTACK) == -1
+        assert after.stage(STANDING, StatKey.ATTACK) == -1  # 다음 턴에도 남는다
+
+    def test_standing_weather_remains(self, catalog):
+        """메가리자몽Y 가 깔아 둔 쾌청은 남는다. 그 특성은 메가 폼의 것이다."""
+        switch, _ = resolve_switch_in(
+            catalog, fighter(NEUTRAL_ABILITY), fighter("blaze", mega="drought")
+        )
+        assert switch.weather is Weather.SUN
+        assert switch.abilities[STANDING] == "drought"
+
+    def test_incoming_weather_overrides(self, catalog):
+        switch, _ = resolve_switch_in(
+            catalog, fighter("sandstream"), fighter("blaze", mega="drought")
+        )
+        assert switch.weather is Weather.SAND
+
+    def test_incoming_mega_waits_for_next_turn(self, catalog):
+        """교체 턴은 기본 폼 특성, 다음 턴 시작에 메가 특성이 발동해 날씨를 바꾼다."""
+        switch, after = resolve_switch_in(
+            catalog, fighter("blaze", mega="drought"), fighter("sandstream")
+        )
+        assert (switch.abilities[INCOMING], switch.weather) == ("blaze", Weather.SAND)
+        assert (after.abilities[INCOMING], after.weather) == ("drought", Weather.SUN)
+        assert any(e.action is EventAction.MEGA_EVOLVE and e.side == INCOMING for e in after.events)
+        assert not any(e.action is EventAction.MEGA_EVOLVE for e in switch.events)
 
 
 class TestDownload:
