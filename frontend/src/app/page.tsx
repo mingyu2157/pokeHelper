@@ -9,7 +9,13 @@ export default function Home() {
         <p className="text-slate-400">포켓몬 챔피언스 파티 구축 + 선출 판단 보조.</p>
       </header>
 
-      <nav>
+      <nav className="flex flex-wrap gap-3">
+        <Link
+          href="/builder"
+          className="inline-block rounded border border-slate-700 px-4 py-2 text-sm hover:border-slate-500 hover:bg-slate-900"
+        >
+          파티 빌더 →
+        </Link>
         <Link
           href="/meta"
           className="inline-block rounded border border-slate-700 px-4 py-2 text-sm hover:border-slate-500 hover:bg-slate-900"
