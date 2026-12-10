@@ -28,7 +28,7 @@ from app.ingestion.base import (
 )
 from app.main import app
 from app.schemas.meta import MAX_ENTRY_LIMIT
-from app.services.builder import BASE_ASSUMPTIONS, CANDIDATE_ASSUMPTIONS
+from app.services.builder import BASE_ASSUMPTIONS, CANDIDATE_ASSUMPTIONS, PARTY_ASSUMPTIONS
 from app.services.ingest import ingest
 
 pytestmark = pytest.mark.db
@@ -395,5 +395,94 @@ class TestInvalidGoals:
     async def test_needs_a_goal(self, client: AsyncClient, defaults: dict) -> None:
         response = await client.post(
             "/api/v1/builder/candidates", json={"build": defaults["build"], "goals": []}
+        )
+        assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# 파티 약점과 동료 후보 (ADR-029 B-3, ADR-033)
+# ---------------------------------------------------------------------------
+
+
+@pytest.fixture
+async def party(client: AsyncClient, defaults: dict) -> dict:
+    response = await client.post("/api/v1/builder/party", json={"members": [defaults["build"]]})
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+class TestParty:
+    """메타 3종(메가보만다·한카리아스·망나뇽) 대 한카리아스 한 마리 파티."""
+
+    async def test_weaknesses_in_meta_rank_order(self, party: dict) -> None:
+        """한카리아스는 망나뇽은 이기지만 메가보만다·미러는 확실히 이기지 못한다."""
+        assert party["opponents_checked"] == 3
+        assert [w["pokemon_id"] for w in party["weaknesses"]] == ["salamence", "garchomp"]
+        assert party["targets"] == ["salamence", "garchomp"]
+        for weakness in party["weaknesses"]:
+            assert [c["member"] for c in weakness["checks"]] == [0]
+            assert weakness["face"] or weakness["wall"]
+
+    async def test_party_member_is_not_a_teammate(self, party: dict) -> None:
+        assert "garchomp" not in {m["pokemon_id"] for m in party["teammates"]}
+
+    async def test_teammate_covers_are_per_target(self, party: dict) -> None:
+        assert party["teammates"], "메가보만다가 미러 한카리아스를 대면으로 이긴다"
+        for mate in party["teammates"]:
+            assert [c["weakness"] for c in mate["covers"]] == party["targets"]
+            wins = [c for c in mate["covers"] if "win" in (c["face"], c["switch_in"])]
+            assert mate["covered"] == len(wins) > 0
+
+    async def test_teammate_build_joins_the_party(
+        self, client: AsyncClient, defaults: dict, party: dict
+    ) -> None:
+        """동료 샘플은 그대로 파티 요청에 넣을 수 있는 모양이다."""
+        mate = party["teammates"][0]["build"]
+        response = await client.post(
+            "/api/v1/builder/party", json={"members": [defaults["build"], mate]}
+        )
+        assert response.status_code == 200, response.text
+        for weakness in response.json()["weaknesses"]:
+            assert [c["member"] for c in weakness["checks"]] == [0, 1]
+
+    async def test_full_party_gets_no_teammates(self, client: AsyncClient, defaults: dict) -> None:
+        """여섯 마리면 동료를 더 넣을 자리가 없다 (같은 포켓몬 중복은 여기서 검사하지 않는다)."""
+        response = await client.post(
+            "/api/v1/builder/party", json={"members": [defaults["build"]] * 6}
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["teammates"] == []
+
+    async def test_license_and_assumptions(self, party: dict) -> None:
+        urls = {a["url"] for a in party["attributions"]}
+        assert {"https://championsbattledata.com", "https://op.gg"} <= urls
+        for sentence in PARTY_ASSUMPTIONS:
+            assert sentence in party["assumptions"]
+
+    async def test_no_combination_probability(self, party: dict) -> None:
+        keys = {"notation", "points", "spread_rate", "nature", "item", "ability", "form"}
+        for weakness in party["weaknesses"]:
+            assert set(weakness["sample"]) == keys
+        for mate in party["teammates"]:
+            assert set(mate["sample"]) == keys
+
+
+class TestInvalidParty:
+    """부정 테스트 — 빈 파티, 일곱 마리, 불가능한 샘플은 계산하지 않는다."""
+
+    async def test_empty(self, client: AsyncClient) -> None:
+        response = await client.post("/api/v1/builder/party", json={"members": []})
+        assert response.status_code == 422
+
+    async def test_seven(self, client: AsyncClient, defaults: dict) -> None:
+        response = await client.post(
+            "/api/v1/builder/party", json={"members": [defaults["build"]] * 7}
+        )
+        assert response.status_code == 422
+
+    async def test_impossible_member(self, client: AsyncClient, defaults: dict) -> None:
+        member = {**defaults["build"], "spread": {"hp": 32, "attack": 32, "speed": 32}}
+        response = await client.post(
+            "/api/v1/builder/party", json={"members": [defaults["build"], member]}
         )
         assert response.status_code == 422

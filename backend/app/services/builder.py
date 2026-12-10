@@ -28,6 +28,7 @@ from app.domain.ev_solver import AllocationPriority, Justification
 from app.domain.exceptions import UnresolvedBattleForm
 from app.domain.items import ItemEffectKind
 from app.domain.matchup import (
+    UNREACHABLE_HITS,
     AttackLine,
     BattleBuild,
     MatchupContext,
@@ -51,6 +52,14 @@ from app.domain.samples import (
     synthesize,
 )
 from app.domain.speed import TurnOrder
+from app.domain.teammates import (
+    CoverCheck,
+    MemberCheck,
+    OpponentAssessment,
+    TeammateFit,
+    assess_opponent,
+    best_fit,
+)
 from app.domain.tuning import (
     CandidateSearch,
     ClosestOption,
@@ -63,6 +72,7 @@ from app.domain.tuning import (
 from app.ingestion import attribution as attribution_registry
 from app.repositories import meta as repo
 from app.schemas.builder import (
+    MAX_PARTY,
     AttackOut,
     BuildDefaultOut,
     BuildIn,
@@ -71,13 +81,17 @@ from app.schemas.builder import (
     CandidatesOut,
     ChoiceOut,
     ClosestOut,
+    CoverOut,
     GoalCheckOut,
     GoalIn,
     GoalOut,
+    MemberCheckOut,
     MyBuildOut,
     NamedOptionOut,
     OpponentIn,
     OpponentThreatOut,
+    PartyOut,
+    PartyRequest,
     RatedOptionOut,
     RowCheckOut,
     SampleOut,
@@ -85,9 +99,11 @@ from app.schemas.builder import (
     ScenarioOut,
     SpreadChoiceOut,
     SpreadIn,
+    TeammateOut,
     ThreatDetailOut,
     ThreatListOut,
     ThreatRequest,
+    WeaknessOut,
 )
 from app.schemas.ev_tune import JustificationOut
 from app.schemas.meta import AttributionOut
@@ -125,6 +141,7 @@ _FIXED_LABELS: Final[dict[ScenarioKind, str]] = {
     ScenarioKind.BASE: "기본 (막 마주친 첫 턴)",
     ScenarioKind.SPEED_TIE_ORDER: "동속 — 특성 발동 순서가 반대인 경우",
     ScenarioKind.ENTRY_OFF: "등장 특성 없음 (교체로 들어온 경우)",
+    ScenarioKind.SWITCH_IN: "교체로 한 번 맞은 뒤",
 }
 
 #: 모든 위협 목록에 붙는 전제 (CLAUDE.md 1-3, ADR-029, ADR-030).
@@ -894,4 +911,199 @@ async def candidates(session: AsyncSession, request: CandidateRequest) -> Candid
         impossible=list(result.impossible),
         closest=[_closest_out(c, nature_rates, item_rates) for c in result.closest],
         rejected_by_verification=result.rejected_by_verification,
+    )
+
+
+# ---------------------------------------------------------------------------
+# 파티 약점과 동료 후보 (ADR-029 B-3, ADR-033)
+# ---------------------------------------------------------------------------
+
+#: 동료 후보를 판정할 약점 수 — 메타 순위 상위부터.
+MAX_TARGETS: Final[int] = 6
+#: 동료 포켓몬마다 판정할 합성 샘플 수 — 채용률 곱 상위부터 (2026-12-10 사용자 결정: 여러 개).
+TEAMMATE_SAMPLES: Final[int] = 5
+#: 돌려줄 동료 후보 수.
+MAX_TEAMMATES: Final[int] = 10
+
+PARTY_ASSUMPTIONS: Final[tuple[str, ...]] = (
+    "약점은 파티원마다 상대의 합성 샘플 중 가장 위협적인 것과의 첫 턴 대면으로 판정한다 "
+    "(위협 목록과 같은 기준). 확실히 이기는 파티원이 없으면 대면 약점, 모든 파티원이 "
+    "확정 3타 이상 걸리면 돌파 약점이다.",
+    "'이김'은 내 확정 타수(최저 roll)가 상대의 가장 빠른 타수(최고 roll)보다 적거나, "
+    "같고 내가 빠를 때다. 난수·동속에 달리면 '갈림'이다.",
+    "교체 판정은 동료가 교체로 들어와 상대 기술 중 가장 아픈 것을 최고 roll 로 한 번 맞고, "
+    "다음 턴부터 남은 HP 로 대면하는 장면이다. 교체 턴에는 메가진화하지 못하고 기본 폼으로 "
+    "맞는다. 동료의 등장 특성은 맞기 전에 발동하고, 상대의 위협은 동료에게 걸리지 않는다.",
+    f"동료 후보는 메타 상위 포켓몬마다 합성 샘플 상위 {TEAMMATE_SAMPLES}개 중 가장 잘 받아주는 "
+    f"것이다. 파티에 있는 포켓몬은 뺀다. 메타 순위가 높은 약점 {MAX_TARGETS}개까지로 판정한다.",
+    BASE_ASSUMPTIONS[1],
+    "상대·동료 기술은 채용률 10% 이상인 공격 기술 최대 4개다.",
+    BASE_ASSUMPTIONS[3],
+    "선공 기술의 우선도·급소·화상·벽·랭크업 기술·두 번째 이후의 교체는 반영하지 않았다.",
+    BASE_ASSUMPTIONS[5],
+)
+
+
+def _fastest_line(lines: tuple[AttackLine, ...]) -> AttackOut | None:
+    """가장 빨리 잡는 기술 — 확정 타수, 최고 roll 타수, 데미지 순."""
+    if not lines:
+        return None
+    line = min(
+        lines,
+        key=lambda item: (
+            item.knockout.hits_max or UNREACHABLE_HITS,
+            item.knockout.hits_min or UNREACHABLE_HITS,
+            -item.max_percent,
+        ),
+    )
+    return _attack_out(line)
+
+
+def _member_check_out(
+    check: MemberCheck, samples: list[tuple[Sample, BattleBuild]]
+) -> MemberCheckOut:
+    sample, build = samples[check.sample]
+    return MemberCheckOut(
+        member=check.member,
+        outcome=check.outcome.value,
+        walled=check.walled,
+        order=_ORDER_OUT[check.scenario.order],  # type: ignore[arg-type]
+        sample=_sample_out(sample, build),
+        mine=_fastest_line(check.scenario.mine),
+        theirs=_fastest_line(check.scenario.theirs),
+    )
+
+
+def _cover_out(weakness: str, check: CoverCheck) -> CoverOut:
+    switch = check.switch
+    return CoverOut(
+        weakness=weakness,
+        face=check.face.value,
+        face_order=_ORDER_OUT[check.face_scenario.order],  # type: ignore[arg-type]
+        face_mine=_fastest_line(check.face_scenario.mine),
+        face_theirs=_fastest_line(check.face_scenario.theirs),
+        switch_in=check.switch_in.value,
+        hit=_attack_out(switch.hit) if switch.hit is not None else None,
+        remaining_percent=round(switch.remaining / switch.hp * 100, 1),
+        duel_order=_ORDER_OUT[switch.duel.order],  # type: ignore[arg-type]
+        duel_mine=_fastest_line(switch.duel.mine),
+        duel_theirs=_fastest_line(switch.duel.theirs),
+    )
+
+
+def _build_in(pokemon_id: str, sample: Sample, build: BattleBuild) -> BuildIn:
+    """동료 샘플을 그대로 파티에 넣을 수 있는 요청 모양으로."""
+    return BuildIn(
+        pokemon_id=pokemon_id,
+        item=sample.item.option_id if sample.item is not None else None,
+        ability=sample.ability.option_id,
+        nature=sample.nature.option_id,
+        spread=SpreadIn(**_points(sample.spread.spread)),
+        moves=[move.move_id for move in build.moves],
+    )
+
+
+def _note_scenario(notes: _Notes, scenario: Scenario) -> None:
+    for line in (*scenario.mine, *scenario.theirs):
+        _note_line(notes, line)
+
+
+@dataclass(frozen=True)
+class _Weakness:
+    entry: repo.MetaEntry
+    samples: list[tuple[Sample, BattleBuild]]
+    assessment: OpponentAssessment
+
+
+@dataclass(frozen=True)
+class _Teammate:
+    entry: repo.MetaEntry
+    sample: tuple[Sample, BattleBuild]
+    fit: TeammateFit
+
+
+def _weakness_out(weakness: _Weakness) -> WeaknessOut:
+    assessment = weakness.assessment
+    return WeaknessOut(
+        pokemon_id=weakness.entry.pokemon_id,
+        name_ko=weakness.entry.name_ko or None,
+        rank=weakness.entry.rank,
+        face=assessment.face_weakness,
+        wall=assessment.break_weakness,
+        sample=_sample_out(*weakness.samples[assessment.sample]),
+        checks=[_member_check_out(check, weakness.samples) for check in assessment.checks],
+    )
+
+
+def _teammate_out(mate: _Teammate, targets: list[_Weakness]) -> TeammateOut:
+    sample, build = mate.sample
+    return TeammateOut(
+        pokemon_id=mate.entry.pokemon_id,
+        name_ko=mate.entry.name_ko or None,
+        rank=mate.entry.rank,
+        sample=_sample_out(sample, build),
+        build=_build_in(mate.entry.pokemon_id, sample, build),
+        covered=mate.fit.covered,
+        switch_wins=mate.fit.switch_wins,
+        face_wins=mate.fit.face_wins,
+        covers=[
+            _cover_out(target.entry.pokemon_id, check)
+            for target, check in zip(targets, mate.fit.checks, strict=True)
+        ],
+    )
+
+
+async def party_report(session: AsyncSession, request: PartyRequest) -> PartyOut:
+    """파티 약점과, 그 약점을 대면이나 교체로 받아주는 동료 후보."""
+    snapshot = await _snapshot(session, request.format)
+    notes = _Notes()
+    members = [_my_build(member, notes) for member in request.members]
+    for member in members:
+        _note_unmodeled_abilities(notes, member)
+    party_ids = {member.pokemon_id for member in request.members}
+    entries = await repo.ranked_entries(session, snapshot_id=snapshot.id, limit=request.limit)
+    context = _context()
+
+    sampled: dict[str, list[tuple[Sample, BattleBuild]]] = {}
+    weaknesses: list[_Weakness] = []
+    for entry in entries:
+        samples = _opponent_builds(entry.pokemon_id, entry.data, notes)
+        sampled[entry.pokemon_id] = samples
+        if not samples:
+            continue
+        assessment = assess_opponent(context, members, [build for _, build in samples])
+        for check in assessment.checks:
+            _note_scenario(notes, check.scenario)
+        if assessment.is_weakness:
+            weaknesses.append(_Weakness(entry, samples, assessment))
+
+    targets = weaknesses[:MAX_TARGETS]
+    threats = [w.samples[w.assessment.sample][1] for w in targets]
+    teammates: list[_Teammate] = []
+    if threats and len(members) < MAX_PARTY:
+        for entry in entries:
+            if entry.pokemon_id in party_ids:
+                continue
+            pool = sampled.get(entry.pokemon_id, [])[:TEAMMATE_SAMPLES]
+            candidates = [pair for pair in pool if pair[1].moves]
+            if not candidates:
+                continue
+            fit = best_fit(context, [build for _, build in candidates], threats)
+            if fit.covered == 0:
+                continue
+            for cover in fit.checks:
+                _note_scenario(notes, cover.face_scenario)
+                _note_scenario(notes, cover.switch.duel)
+            teammates.append(_Teammate(entry, candidates[fit.sample], fit))
+    # 같은 결과면 메타 순위 순을 유지한다 — sort 는 안정 정렬이다.
+    teammates.sort(key=lambda mate: mate.fit.key())
+
+    return PartyOut(
+        snapshot=_snapshot_out(snapshot),
+        attributions=_attributions(snapshot),
+        assumptions=notes.sentences(PARTY_ASSUMPTIONS),
+        opponents_checked=len(entries),
+        weaknesses=[_weakness_out(w) for w in weaknesses],
+        targets=[w.entry.pokemon_id for w in targets],
+        teammates=[_teammate_out(mate, targets) for mate in teammates[:MAX_TEAMMATES]],
     )
