@@ -2677,3 +2677,26 @@
   (`kubectl.kubernetes.io/restartedAt`) 하나를 붙인다. Argo CD 는 매니페스트에 없는 필드를 차이로 보지 않는다.
 - 남기는 이유: 틀린 설명을 믿었다면 운영 절차에서 "restart 대신 Git 커밋"처럼 불필요한 단계를 만들었을 것이다.
   AI 설명도 실측으로 닫는다.
+
+## 2026-12-10 — 포켓몬 시드에 메가 폼이 하나도 없었다
+
+- 증상: 빌더 위협 목록(ADR-029)을 설계하다가 `pokemon.json`(289종)에 메가 폼이 0건인 것을 발견했다.
+  메타 상위 50 중 22마리가 메가스톤을 쓰는데 "메가보만다" 샘플을 계산할 수 없었다.
+- 기대 동작: 메가진화 폼은 기본 폼과 종족값·타입·특성이 다르므로 별도 항목으로 시드에 있어야 한다.
+- 재현 절차 (수정 전 커밋 기준):
+  ```bash
+  git show a80a67a:backend/data/pokemon.json | grep -c '"form_kind": "Mega'
+  # 0
+  curl -s https://championsbattledata.com/api | python -c "import json,sys; d=json.load(sys.stdin); print(sum(f['form_kind'].startswith('Mega') for p in d['pokemon'] for f in p['summary']['forms']))"
+  # 0 보다 크다 (메가가 엔트리마다 중복 포함돼 실린다)
+  ```
+- 원인: 설계 결정이었다. 생성기가 엔트리당 `summary.primary` 하나만 받았다. `summary.forms` 는 형제 폼을
+  중복해 싣고 있어서 중복을 피하려고 그렇게 정했다. 그런데 메가와 블레이드폼은 **인덱스 엔트리가 따로 없고
+  `summary.forms` 안에만** 있어서 함께 빠졌다. 메타 사용률도 기본 폼과 메가를 하나로 묶어 주기 때문에,
+  메가가 없다는 것이 다른 기능에서 드러나지 않았다.
+- 해결: 배틀 폼(`Mega`, `Mega X/Y/Z`, `Blade Forme`)만 `summary.forms` 에서 추가로 받는다. 같은 폼이 여러
+  엔트리에 있으면 내용이 같은지 확인하고 `base_forms` 에 모은다 (ADR-031). 375종, 기존 289종은 값 변화 없음.
+  "메가 종족값 합 = 기본 폼 + 100" 불변식을 테스트로 고정해 85종 전부 통과했다.
+- 배운 것: 중복을 피하려고 한 필드만 고르는 결정은 그 필드에 **안 실리는 것**까지 함께 버린다. 출처를 줄여
+  받을 때는 무엇이 빠지는지 세어 본다 (`summary.forms` 의 form_kind 분포를 그때 셌다면 Mega 83건이 보였다).
+- 소요: 발견부터 원인 확인까지 약 20분, 수정·검수 반영은 이 커밋

@@ -66,6 +66,15 @@ STAT_SLUG_BY_KEY: Final[dict[str, str]] = {
 }
 
 
+# PokéAPI 에 한국어명이 없는 특성의 사람 확정값. **보유 포켓몬 대조는 그대로 통과해야 한다** —
+# 검수는 이름을 채우는 단계지 신원 검증을 건너뛰는 통로가 아니다 (포켓몬 폼 검수와 같은 원칙).
+# PokéAPI 가 한국어명을 갖게 되면 그쪽과 비교해 다르면 실패시킨다.
+REVIEWED_ABILITY_KO: Final[dict[str, str]] = {
+    # 메가싸리용 전용 특성 (레전즈 Z-A 기원). 사용자 확인 (2026-12-10, ADR-030).
+    "Special Order": "특상",
+}
+
+
 class TransientFetchError(Exception):
     """재시도를 다 쓰고도 응답을 못 받았다."""
 
@@ -225,6 +234,19 @@ def build_abilities() -> tuple[dict[str, dict[str, Any]], list[str]]:
             continue
 
         korean = korean_name(payload["names"])
+        # `verified` 는 신원 검증 방식(보유 포켓몬 대조)만 적는다. 한글명을 어디서
+        # 얻었는지는 `ko_source` 에 따로 적는다 — 둘은 다른 질문이다.
+        reviewed = REVIEWED_ABILITY_KO.get(ability)
+        ko_source = "pokeapi"
+        if korean is None and reviewed is not None:
+            korean = reviewed
+            ko_source = "human_review"
+        elif korean is not None and reviewed is not None and korean != reviewed:
+            errors.append(
+                f"특성 {ability!r}: PokéAPI 한국어명 {korean!r} 가 "
+                f"사람 확정값 {reviewed!r} 와 다르다"
+            )
+            continue
         if korean is None:
             errors.append(f"특성 {ability!r}: PokéAPI 에 한국어명이 없다")
             continue
@@ -235,7 +257,13 @@ def build_abilities() -> tuple[dict[str, dict[str, Any]], list[str]]:
             "pokeapi_slug": to_slug(ability),
             "verified": ["ability_owners"],
             "owner_overlap": len(overlap),
+            "ko_source": ko_source,
         }
+
+    for ability in sorted(set(REVIEWED_ABILITY_KO) - set(owner_slugs)):
+        errors.append(
+            f"REVIEWED_ABILITY_KO 의 {ability!r} 를 가진 포켓몬이 없다. 쓰이지 않으면 지운다"
+        )
     return confirmed, errors
 
 
