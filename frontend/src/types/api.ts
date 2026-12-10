@@ -4,6 +4,26 @@
  */
 
 export interface paths {
+    "/api/v1/builder/candidates": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 목표를 만족하는 내 샘플 후보
+         * @description 위협 목록에서 고른 목표(버티기·확정타·추월)를 기본 줄에서 모두 만족하는 성격·도구·노력치 후보를 낸다. 판정은 위협 목록과 같은 대면 엔진이 하고, 최종 배분을 다시 판정해 통과한 것만 돌려준다 (ADR-032).
+         */
+        post: operations["candidates_endpoint_api_v1_builder_candidates_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/builder/defaults/{pokemon_id}": {
         parameters: {
             query?: never;
@@ -298,6 +318,73 @@ export interface components {
             pokemon_id: string;
             spread: components["schemas"]["SpreadIn"];
         };
+        /** CandidateOut */
+        CandidateOut: {
+            /** Checks */
+            checks: components["schemas"]["GoalCheckOut"][];
+            /**
+             * Items
+             * @description 결과가 같은 도구 묶음. null 은 도구 없음
+             */
+            items: (components["schemas"]["RatedOptionOut"] | null)[];
+            /** Justifications */
+            justifications: components["schemas"]["JustificationOut"][];
+            nature: components["schemas"]["RatedOptionOut"];
+            /** Notation */
+            notation: string;
+            /** Remaining Points */
+            remaining_points: number;
+            /**
+             * Required Points
+             * @description 목표에 든 포인트 (잔여 배분 전)
+             */
+            required_points: number;
+            /** Rows */
+            rows: components["schemas"]["RowCheckOut"][];
+            spread: components["schemas"]["SpreadIn"];
+        };
+        /** CandidateRequest */
+        CandidateRequest: {
+            /** @description 포켓몬·특성·기술은 그대로 쓰고 성격·도구·노력치를 바꿔본다 */
+            build: components["schemas"]["BuildIn"];
+            /**
+             * Format
+             * @default Singles
+             * @enum {string}
+             */
+            format: "Singles" | "Doubles";
+            /** Goals */
+            goals: components["schemas"]["GoalIn"][];
+            /**
+             * Priority
+             * @description 목표를 채우고 남은 포인트를 부을 곳. 없으면 남긴다
+             */
+            priority?: ("physical_offense" | "special_offense" | "physical_bulk" | "special_bulk" | "speed") | null;
+        };
+        /** CandidatesOut */
+        CandidatesOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Attributions */
+            attributions: components["schemas"]["AttributionOut"][];
+            /** Candidates */
+            candidates: components["schemas"]["CandidateOut"][];
+            /** Closest */
+            closest: components["schemas"]["ClosestOut"][];
+            /** Goals */
+            goals: components["schemas"]["GoalOut"][];
+            /**
+             * Impossible
+             * @description 어떤 성격·도구로도 혼자서조차 만족할 수 없는 목표
+             */
+            impossible: string[];
+            /**
+             * Rejected By Verification
+             * @description 목표별 계산은 통과했지만 최종 배분 재판정에서 떨어진 성격·도구 조합 수
+             */
+            rejected_by_verification: number;
+            snapshot: components["schemas"]["SnapshotOut"];
+        };
         /**
          * ChoiceOut
          * @description 선택지. 메타에 없는 선택지는 rate 가 null 이다.
@@ -312,6 +399,20 @@ export interface components {
              * @description 그 항목 하나의 채용률(%). 조합의 확률이 아니다.
              */
             rate: number | null;
+        };
+        /**
+         * ClosestOut
+         * @description 모든 목표를 함께 만족하는 후보가 없을 때 가장 많이 만족하는 안.
+         */
+        ClosestOut: {
+            /** Dropped */
+            dropped: string[];
+            item: components["schemas"]["RatedOptionOut"] | null;
+            nature: components["schemas"]["RatedOptionOut"];
+            /** Notation */
+            notation: string;
+            /** Satisfied */
+            satisfied: string[];
         };
         /**
          * DefenderIn
@@ -400,6 +501,47 @@ export interface components {
             /** Nature */
             nature: string | null;
             spread: components["schemas"]["SpreadOut"];
+        };
+        /** GoalCheckOut */
+        GoalCheckOut: {
+            /**
+             * Detail
+             * @description 기본 줄에서 다시 판정한 근거 (예: 최대 63.9% — 확정 2타)
+             */
+            detail: string;
+            /** Goal */
+            goal: string;
+            /** Satisfied */
+            satisfied: boolean;
+        };
+        /** GoalIn */
+        GoalIn: {
+            /**
+             * Hits
+             * @default 1
+             */
+            hits: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "survive" | "knockout" | "outspeed";
+            /**
+             * Move
+             * @description survive 면 상대 기술, knockout 이면 내 기술. outspeed 는 비운다
+             */
+            move?: string | null;
+            opponent: components["schemas"]["OpponentIn"];
+        };
+        /** GoalOut */
+        GoalOut: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "survive" | "knockout" | "outspeed";
+            /** Label */
+            label: string;
         };
         /** HTTPValidationError */
         HTTPValidationError: {
@@ -534,6 +676,21 @@ export interface components {
             /** Option Id */
             option_id: string;
         };
+        /**
+         * OpponentIn
+         * @description 목표의 상대 — 위협 목록의 **샘플 한 줄** (2026-12-10 사용자 결정).
+         */
+        OpponentIn: {
+            /** Ability */
+            ability: string;
+            /** Item */
+            item?: string | null;
+            /** Nature */
+            nature: string;
+            /** Pokemon Id */
+            pokemon_id: string;
+            spread: components["schemas"]["SpreadIn"];
+        };
         /** OpponentThreatOut */
         OpponentThreatOut: {
             /** Name Ko */
@@ -622,6 +779,18 @@ export interface components {
             rate: number | null;
         };
         /**
+         * RowCheckOut
+         * @description 반대 상태 줄에서도 성립하는가. 후보의 조건은 아니다 (기본 줄만, ADR-032).
+         */
+        RowCheckOut: {
+            /** Goal */
+            goal: string;
+            /** Label */
+            label: string;
+            /** Satisfied */
+            satisfied: boolean;
+        };
+        /**
          * SampleOut
          * @description 상대 합성 샘플 하나. 각 항목의 채용률을 따로 싣는다.
          */
@@ -636,6 +805,8 @@ export interface components {
              * @description HABCDS 표기 (예: A32S32)
              */
             notation: string;
+            /** @description 같은 배분의 포인트. 이 샘플을 후보 목표로 되돌려 보낼 때 쓴다 */
+            points: components["schemas"]["SpreadIn"];
             /** Spread Rate */
             spread_rate: number;
         };
@@ -917,6 +1088,39 @@ export interface components {
 }
 export type $defs = Record<string, never>;
 export interface operations {
+    candidates_endpoint_api_v1_builder_candidates_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CandidateRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CandidatesOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     defaults_endpoint_api_v1_builder_defaults__pokemon_id__get: {
         parameters: {
             query?: {

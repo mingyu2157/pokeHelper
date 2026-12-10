@@ -16,6 +16,13 @@ export type SampleThreat = components["schemas"]["SampleThreatOut"];
 export type Scenario = components["schemas"]["ScenarioOut"];
 export type Attack = components["schemas"]["AttackOut"];
 export type Sample = components["schemas"]["SampleOut"];
+export type GoalIn = components["schemas"]["GoalIn"];
+export type OpponentIn = components["schemas"]["OpponentIn"];
+export type CandidateRequest = components["schemas"]["CandidateRequest"];
+export type Candidates = components["schemas"]["CandidatesOut"];
+export type Candidate = components["schemas"]["CandidateOut"];
+export type Closest = components["schemas"]["ClosestOut"];
+export type Priority = NonNullable<CandidateRequest["priority"]>;
 
 export class BuilderUnavailableError extends Error {}
 
@@ -69,6 +76,11 @@ export function postThreatDetail(build: BuildIn, opponentId: string): Promise<Th
     `/api/v1/builder/threats/${encodeURIComponent(opponentId)}`,
     { build },
   );
+}
+
+/** 목표를 만족하는 내 샘플 후보 (ADR-032). 브라우저에서 호출한다. */
+export function postCandidates(request: CandidateRequest): Promise<Candidates> {
+  return postJson<Candidates>("/api/v1/builder/candidates", request);
 }
 
 /** HABCDS 표기 (CLAUDE.md 4장). 백엔드 `_notation` 과 같은 순서다. */
