@@ -18,10 +18,13 @@ import {
 
 import { CandidatesPanel, GOAL_LIMIT } from "./candidates-panel";
 import type { GoalDraft } from "./goals";
+import type { PartyMember } from "./party";
+import { PartyPanel } from "./party-panel";
 import { SampleThreatView } from "./threat-card";
 
 /**
- * 파티 빌더 — 내 샘플 편집 + 위협 목록 (ADR-029 B-1d) + 목표 → 후보 (B-2, ADR-032).
+ * 파티 빌더 — 내 샘플 편집 + 위협 목록 (ADR-029 B-1d) + 목표 → 후보 (B-2, ADR-032)
+ * + 파티 약점 → 동료 후보 (B-3, ADR-033).
  *
  * 기본값은 메타 1위 조합이다 (2026-12-10 사용자 결정). 이 화면은 입력을 모아 백엔드에
  * 보낼 뿐이고, 노력치 검증·데미지·스피드는 전부 백엔드 엔진이 한다 (CLAUDE.md 1-1).
@@ -134,6 +137,21 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
       return next;
     });
   }
+
+  function choiceName(choices: Choice[], key: string | null | undefined): string | null {
+    if (!key) return null;
+    const found = choices.find((choice) => choice.option_id === key);
+    return found?.name_ko ?? key;
+  }
+
+  const itemName = choiceName(defaults.items, build.item);
+  const current: PartyMember = {
+    build,
+    name: defaults.name_ko,
+    summary: `${notation(spread)} ${choiceName(defaults.natures, build.nature) ?? ""}${
+      itemName ? ` @${itemName}` : ""
+    }`,
+  };
 
   const duplicateMoves = new Set(moves).size !== moves.length;
   const invalid = total > MAX_TOTAL_POINTS || moves.length === 0 || duplicateMoves;
@@ -278,6 +296,8 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
           괄호 안 % 는 그 항목 하나의 채용률입니다. 조합의 확률이 아닙니다.
         </p>
       </section>
+
+      <PartyPanel current={current} />
 
       {list.kind === "error" && <p className="text-sm text-rose-400">{list.message}</p>}
 
