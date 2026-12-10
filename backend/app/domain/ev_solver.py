@@ -261,8 +261,12 @@ type SolverResult = Solution | Infeasible
 
 
 @dataclass(frozen=True)
-class _Candidate:
-    """한 제약을 만족시키는 하나의 배분안과 그 근거."""
+class Requirement:
+    """한 제약을 만족시키는 하나의 배분안과 그 근거.
+
+    공개 타입이다 — 판정을 이 모듈 밖에서 하는 호출자(파티 빌더 후보, `tuning.py`)가
+    배분안을 직접 만들어 `solve_requirements()` 에 넘긴다 (ADR-032).
+    """
 
     points: Mapping[StatKey, int]
     justifications: tuple[Justification, ...]
@@ -309,13 +313,13 @@ def _outspeed_candidates(
     constraint: OutspeedConstraint,
     speed_multiplier: float,
     effective_target: int,
-) -> tuple[_Candidate, ...]:
+) -> tuple[Requirement, ...]:
     for points in _POINT_RANGE:
         actual = math.floor(target.actual(StatKey.SPEED, points) * speed_multiplier)
         if actual > effective_target:
             detail = f"{constraint.label}({effective_target}) 추월 — 실수치 {actual}"
             return (
-                _Candidate(
+                Requirement(
                     points={StatKey.SPEED: points},
                     justifications=(
                         Justification(StatKey.SPEED, points, constraint.label, detail),
@@ -331,7 +335,7 @@ def _knockout_candidates(
     target: BuildTarget,
     constraint: KnockoutConstraint,
     context: BattleContext,
-) -> tuple[_Candidate, ...]:
+) -> tuple[Requirement, ...]:
     stat = target.base_stats.offensive_key(constraint.move.category)
     move_type = constraint.move.move_type
     our_item = _effect(catalog, target.item_id)
@@ -367,7 +371,7 @@ def _knockout_candidates(
                 f"≥ HP {opponent.hp_stat}"
             )
             return (
-                _Candidate(
+                Requirement(
                     points={stat: points},
                     justifications=(Justification(stat, points, constraint.label, detail),),
                 ),
@@ -381,7 +385,7 @@ def _survive_candidates(
     target: BuildTarget,
     constraint: SurviveConstraint,
     context: BattleContext,
-) -> tuple[_Candidate, ...]:
+) -> tuple[Requirement, ...]:
     """HP 와 방어 두 축이라 파레토 전선을 만든다.
 
     "HP 32 / 방어 0" 과 "HP 16 / 방어 16" 이 같은 제약을 만족할 수 있다.
@@ -397,7 +401,7 @@ def _survive_candidates(
         # 무효면 투자 없이 버틴다.
         detail = f"{constraint.label} 무효 — 도구가 {move_type.value} 기술을 막는다"
         return (
-            _Candidate(
+            Requirement(
                 points={},
                 justifications=(Justification(StatKey.HP, 0, constraint.label, detail),),
             ),
@@ -408,7 +412,7 @@ def _survive_candidates(
     ) * defensive_multiplier(our_item, move_type, effectiveness_value)
     attacker = _itemized_attacker(_ranked_attacker(constraint), their_item)
 
-    frontier: list[_Candidate] = []
+    frontier: list[Requirement] = []
     best_defense_points = MAX_POINTS_PER_STAT + 1
 
     for hp_points in _POINT_RANGE:
@@ -451,7 +455,7 @@ def _survive_candidates(
                     )
                 if not justifications:
                     justifications.append(Justification(StatKey.HP, 0, constraint.label, detail))
-                frontier.append(_Candidate(points=points, justifications=tuple(justifications)))
+                frontier.append(Requirement(points=points, justifications=tuple(justifications)))
                 best_defense_points = defense_points
                 break
         if best_defense_points == MIN_POINTS_PER_STAT:
@@ -517,7 +521,7 @@ def _candidates_for(
     target: BuildTarget,
     constraint: Constraint,
     context: BattleContext,
-) -> tuple[_Candidate, ...]:
+) -> tuple[Requirement, ...]:
     if isinstance(constraint, OutspeedConstraint):
         speed = _speed_multiplier(_effect(catalog, target.item_id))
         return _outspeed_candidates(
@@ -529,7 +533,7 @@ def _candidates_for(
 
 
 def _merge_one(
-    merged: Mapping[StatKey, int], candidate: _Candidate
+    merged: Mapping[StatKey, int], candidate: Requirement
 ) -> tuple[dict[StatKey, int], int]:
     """제약 하나의 안을 합친 사본과 **늘어난 총합**을 돌려준다.
 
@@ -546,7 +550,7 @@ def _merge_one(
     return result, added
 
 
-def _search_bound(candidate_sets: Sequence[tuple[_Candidate, ...]]) -> int:
+def _search_bound(candidate_sets: Sequence[tuple[Requirement, ...]]) -> int:
     """가지치기의 출발 상한. **최적해는 이 값을 넘지 않는다.**
 
     각 집합에서 총합이 가장 적은 후보만 골라 합친 조합은 그 자체로 하나의 해다.
@@ -562,7 +566,7 @@ def _search_bound(candidate_sets: Sequence[tuple[_Candidate, ...]]) -> int:
     return min(total, MAX_TOTAL_POINTS)
 
 
-def _suffix_minimums(candidate_sets: Sequence[tuple[_Candidate, ...]]) -> list[int]:
+def _suffix_minimums(candidate_sets: Sequence[tuple[Requirement, ...]]) -> list[int]:
     """`[i]` = i번째 이후 집합들의 최소 총합 중 **최댓값** (잔여 하한).
 
     결합은 스탯별 `max` 라 병합 결과는 고른 후보를 전부 포함한다. 그래서 최종
@@ -577,7 +581,7 @@ def _suffix_minimums(candidate_sets: Sequence[tuple[_Candidate, ...]]) -> list[i
 
 
 def _best_combination(
-    candidate_sets: Sequence[tuple[_Candidate, ...]],
+    candidate_sets: Sequence[tuple[Requirement, ...]],
 ) -> tuple[dict[StatKey, int], tuple[Justification, ...], int] | None:
     """총 투자가 가장 적은 조합. 예산을 넘으면 None.
 
@@ -605,7 +609,7 @@ def _best_combination(
         depth: int,
         merged: dict[StatKey, int],
         total: int,
-        chosen: tuple[_Candidate, ...],
+        chosen: tuple[Requirement, ...],
     ) -> None:
         nonlocal best, bound
         if depth == depth_limit:
@@ -636,7 +640,7 @@ def _prefers_hp(candidate: Mapping[StatKey, int], current: Mapping[StatKey, int]
     return candidate.get(StatKey.HP, 0) > current.get(StatKey.HP, 0)
 
 
-def _minimum_total(candidates: tuple[_Candidate, ...]) -> int:
+def _minimum_total(candidates: tuple[Requirement, ...]) -> int:
     return min((c.total for c in candidates), default=0)
 
 
@@ -831,15 +835,44 @@ def solve(
                 f"{MAX_RANK_STAGE} 범위다. 받은 값: {constraint.opponent_rank_stage}"
             )
 
-    if not constraints:
+    candidate_sets = [_candidates_for(chart, catalog, target, c, battle) for c in constraints]
+    result = solve_requirements(
+        target,
+        [(c.label, candidates) for c, candidates in zip(constraints, candidate_sets, strict=True)],
+        priority=priority,
+    )
+    if isinstance(result, Solution) and constraints:
+        allocated = {stat: result.spread.points_for(stat) for stat in StatKey}
+        return replace(result, alternatives=_alternatives_for(constraints, allocated))
+    return result
+
+
+def solve_requirements(
+    target: BuildTarget,
+    requirements: Sequence[tuple[str, tuple[Requirement, ...]]],
+    *,
+    priority: AllocationPriority | None = None,
+) -> SolverResult:
+    """제약마다 이미 만든 배분안 집합을 받아 조합·잔여 배분·충돌 분석을 한다.
+
+    `solve()` 의 뒷부분이다. 판정(이 배분이면 버티는가)을 다른 엔진이 하는 호출자를 위해
+    따로 열었다 — 파티 빌더는 특성·메가·필드까지 아는 대면 엔진으로 판정하고, 조합 탐색
+    (ADR-017)과 잔여 배분(규칙 4)은 여기 것을 그대로 쓴다 (ADR-032).
+
+    `requirements` 는 (제약 이름, 그 제약을 만족하는 배분안들) 이다. 배분안이 없으면
+    그 제약은 불가능이다.
+    """
+    if not requirements:
         allocated, extra = _allocate_residual(target, {}, priority)
         return Solution(spread=_spread_from(allocated), justifications=extra)
 
-    candidate_sets = [_candidates_for(chart, catalog, target, c, battle) for c in constraints]
-    pairs = list(zip(constraints, candidate_sets, strict=True))
+    labels = [label for label, _ in requirements]
+    candidate_sets = [candidates for _, candidates in requirements]
 
-    impossible = tuple(c.label for c, candidates in pairs if not candidates)
-    per_constraint = {c.label: _minimum_total(candidates) for c, candidates in pairs if candidates}
+    impossible = tuple(label for label, candidates in requirements if not candidates)
+    per_constraint = {
+        label: _minimum_total(candidates) for label, candidates in requirements if candidates
+    }
 
     if not impossible:
         best = _best_combination(candidate_sets)
@@ -849,30 +882,29 @@ def solve(
             return Solution(
                 spread=_spread_from(allocated),
                 justifications=justifications + extra,
-                alternatives=_alternatives_for(constraints, allocated),
             )
 
     return Infeasible(
         budget=MAX_TOTAL_POINTS,
         per_constraint_points=per_constraint,
         impossible=impossible,
-        options=_maximal_options(constraints, candidate_sets),
+        options=_maximal_options(labels, candidate_sets),
     )
 
 
 def _maximal_options(
-    constraints: Sequence[Constraint],
-    candidate_sets: Sequence[tuple[_Candidate, ...]],
+    labels: Sequence[str],
+    candidate_sets: Sequence[tuple[Requirement, ...]],
 ) -> tuple[Option, ...]:
     """만족 가능한 **최대** 부분집합들. 무엇을 얻고 무엇을 포기하는지 보여준다 (③번).
 
     부분집합이 또 다른 선택지에 포함되면 버린다 — 더 많이 만족하는 안이 있는데
     굳이 적게 만족하는 안을 보여줄 이유가 없다.
     """
-    indices = range(len(constraints))
+    indices = range(len(labels))
     found: list[tuple[frozenset[int], Option]] = []
 
-    for size in range(len(constraints) - 1, 0, -1):
+    for size in range(len(labels) - 1, 0, -1):
         for subset in combinations(indices, size):
             key = frozenset(subset)
             if any(key < existing for existing, _ in found):
@@ -887,8 +919,8 @@ def _maximal_options(
                 (
                     key,
                     Option(
-                        satisfied=tuple(constraints[i].label for i in subset),
-                        dropped=tuple(constraints[i].label for i in indices if i not in key),
+                        satisfied=tuple(labels[i] for i in subset),
+                        dropped=tuple(labels[i] for i in indices if i not in key),
                         spread=_spread_from(merged),
                         justifications=justifications,
                     ),

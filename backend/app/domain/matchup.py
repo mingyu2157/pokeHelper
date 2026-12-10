@@ -523,6 +523,16 @@ def _abilities_of(build: BattleBuild) -> tuple[str, ...]:
     return (build.ability,) if build.mega_ability is None else (build.ability, build.mega_ability)
 
 
+def evaluate_base(context: MatchupContext, me: BattleBuild, them: BattleBuild) -> Scenario:
+    """기본 줄 하나만 계산한다. `evaluate(...).base` 와 같은 값이다.
+
+    노력치 후보 탐색(`tuning.py`)이 포인트마다 판정할 때 쓴다 — 반대 상태 줄까지 매번
+    계산하면 탐색이 몇 배 느려진다 (ADR-032).
+    """
+    turns = resolve_first_turn(context.abilities, _combatant(me), _combatant(them))
+    return _scenario(context, me, them, turns[0], ScenarioKind.BASE)
+
+
 def evaluate(context: MatchupContext, me: BattleBuild, them: BattleBuild) -> Matchup:
     """기본 줄과 반대 상태의 줄을 모두 계산한다. 첫 번째가 기본 줄이다."""
     catalog = context.abilities

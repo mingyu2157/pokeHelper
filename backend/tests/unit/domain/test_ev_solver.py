@@ -23,9 +23,11 @@ from app.domain.ev_solver import (
     Infeasible,
     KnockoutConstraint,
     OutspeedConstraint,
+    Requirement,
     Solution,
     SurviveConstraint,
     solve,
+    solve_requirements,
 )
 from app.domain.items import ItemCatalog
 from app.domain.models import Attacker, BaseStats, Defender, MoveCategory, MoveSpec
@@ -972,6 +974,56 @@ class TestStatItemWiring:
         assert isinstance(vest, Infeasible)
 
 
+class TestSolveRequirements:
+    """판정을 밖에서 한 배분안을 받는 공개 입구 (ADR-032). 조합·불가능 판정이 `solve()` 와 같다."""
+
+    def _req(self, **points):
+        return Requirement(
+            points={StatKey[key.upper()]: value for key, value in points.items()},
+            justifications=(),
+        )
+
+    def test_combines_by_stat_max(self):
+        result = solve_requirements(
+            target(),
+            [("a", (self._req(attack=10),)), ("b", (self._req(attack=20, speed=5),))],
+        )
+        assert isinstance(result, Solution)
+        assert (result.spread.attack, result.spread.speed, result.spread.total) == (20, 5, 25)
+
+    def test_empty_set_is_impossible(self):
+        result = solve_requirements(target(), [("a", (self._req(hp=1),)), ("b", ())])
+        assert isinstance(result, Infeasible)
+        assert result.impossible == ("b",)
+
+    def test_over_budget_reports_options(self):
+        """경계값 분석 — 32+32+3 = 67 은 예산 66 을 1 넘는다. 선택지로 둘씩 묶어 돌려준다."""
+        result = solve_requirements(
+            target(),
+            [
+                ("a", (self._req(attack=32),)),
+                ("b", (self._req(speed=32),)),
+                ("c", (self._req(hp=3),)),
+            ],
+        )
+        assert isinstance(result, Infeasible)
+        assert result.impossible == ()
+        assert {option.satisfied for option in result.options} == {
+            ("a", "b"),
+            ("a", "c"),
+            ("b", "c"),
+        }
+
+    def test_same_as_solve(self, chart, catalog):
+        """백투백 — `solve()` 가 이 입구를 거쳐도 결과가 같다 (근거 문장 제외한 배분)."""
+        constraint = OutspeedConstraint("상대 130", 130)
+        direct = solve(chart, catalog, target(), [constraint])
+        assert isinstance(direct, Solution)
+        via = solve_requirements(target(), [("상대 130", (self._req(speed=direct.spread.speed),))])
+        assert isinstance(via, Solution)
+        assert via.spread == direct.spread
+
+
 class TestRankStageWiring:
     """랭크업이 반영된다. 용의춤 쌓은 상대를 버티는 계산이 가능해야 한다."""
 
@@ -1316,19 +1368,19 @@ class TestMergeOne:
     """
 
     def test_zero_requirement_still_creates_the_key(self):
-        candidate = ev_solver._Candidate(points={StatKey.SPEED: 0}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.SPEED: 0}, justifications=())
         merged, added = ev_solver._merge_one({}, candidate)
         assert merged == {StatKey.SPEED: 0}
         assert added == 0
 
     def test_larger_requirement_wins(self):
-        candidate = ev_solver._Candidate(points={StatKey.HP: 20}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.HP: 20}, justifications=())
         merged, added = ev_solver._merge_one({StatKey.HP: 8}, candidate)
         assert merged == {StatKey.HP: 20}
         assert added == 12
 
     def test_smaller_requirement_does_not_lower_the_merge(self):
-        candidate = ev_solver._Candidate(points={StatKey.HP: 4}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.HP: 4}, justifications=())
         merged, added = ev_solver._merge_one({StatKey.HP: 8}, candidate)
         assert merged == {StatKey.HP: 8}
         assert added == 0
@@ -1336,6 +1388,6 @@ class TestMergeOne:
     def test_the_input_mapping_is_not_mutated(self):
         """순수 함수여야 한다. 제자리 수정하면 DFS 가 형제 가지를 오염시킨다."""
         original = {StatKey.HP: 8}
-        candidate = ev_solver._Candidate(points={StatKey.HP: 20}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.HP: 20}, justifications=())
         ev_solver._merge_one(original, candidate)
         assert original == {StatKey.HP: 8}

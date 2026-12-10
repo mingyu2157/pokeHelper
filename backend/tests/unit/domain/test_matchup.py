@@ -18,6 +18,7 @@ from app.domain.matchup import (
     ScenarioKind,
     best_hits,
     evaluate,
+    evaluate_base,
     knockout,
     threat_key,
 )
@@ -196,6 +197,24 @@ class TestMegaSalamenceVsGarchomp:
 
     def test_base_row_first(self, result):
         assert result.scenarios[0].kind is ScenarioKind.BASE
+
+
+class TestEvaluateBase:
+    """백투백 테스트 — 기본 줄만 계산하는 경로가 전체 계산의 첫 줄과 같다."""
+
+    @pytest.mark.parametrize(
+        "mine",
+        [
+            # 위협·스카이스킨·메가진화
+            ("salamence", "adamant", "intimidate", ["doubleedge"], "salamencemega"),
+            # 반대 상태 줄(블레이드폼)이 생기는 대면
+            ("aegislash", "quiet", "stancechange", ["shadowball"], None),
+        ],
+    )
+    def test_matches_full_evaluation(self, context, build, garchomp, mine):
+        pokemon, nature, ability, move_ids, mega = mine
+        me = build(pokemon, nature, ability, move_ids, mega=mega)
+        assert evaluate_base(context, me, garchomp) == evaluate(context, me, garchomp).base
 
 
 class TestStatItems:
