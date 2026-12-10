@@ -44,6 +44,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/builder/party": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * 파티 약점과 동료 후보
+         * @description 파티원마다 메타 상위 포켓몬과 첫 턴 대면을 계산해, 확실히 이기는 파티원이 없거나 (대면 약점) 모두 확정 3타 이상 걸리는(돌파 약점) 상대를 찾는다. 그 약점을 첫 턴 대면이나 교체로 받아주는 동료 후보를 함께 낸다 (ADR-033).
+         */
+        post: operations["party_endpoint_api_v1_builder_party_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/builder/threats": {
         parameters: {
             query?: never;
@@ -415,6 +435,49 @@ export interface components {
             satisfied: string[];
         };
         /**
+         * CoverOut
+         * @description 동료 샘플 하나 대 약점 하나. 첫 턴 대면과 교체 후 대면을 따로 싣는다.
+         */
+        CoverOut: {
+            duel_mine: components["schemas"]["AttackOut"] | null;
+            /**
+             * Duel Order
+             * @enum {string}
+             */
+            duel_order: "faster" | "slower" | "tie";
+            /** @description 확정타는 남은 HP 기준이다 */
+            duel_theirs: components["schemas"]["AttackOut"] | null;
+            /**
+             * Face
+             * @enum {string}
+             */
+            face: "win" | "lose" | "contested";
+            face_mine: components["schemas"]["AttackOut"] | null;
+            /**
+             * Face Order
+             * @enum {string}
+             */
+            face_order: "faster" | "slower" | "tie";
+            face_theirs: components["schemas"]["AttackOut"] | null;
+            /** @description 교체로 받는 기술 — 상대 기술 중 가장 아픈 것 */
+            hit: components["schemas"]["AttackOut"] | null;
+            /**
+             * Remaining Percent
+             * @description 그 기술을 최고 roll 로 맞고 남는 HP(%)
+             */
+            remaining_percent: number;
+            /**
+             * Switch In
+             * @enum {string}
+             */
+            switch_in: "win" | "lose" | "contested";
+            /**
+             * Weakness
+             * @description 약점의 pokemon_id
+             */
+            weakness: string;
+        };
+        /**
          * DefenderIn
          * @description 상대 방어 측. **보정 전 순수 실수치**다 — 랭크·도구는 제약의 별도 필드로 받는다.
          */
@@ -599,6 +662,38 @@ export interface components {
             opponent_rank_stage: number;
         };
         /**
+         * MemberCheckOut
+         * @description 파티원 하나 대 상대 하나 — 그 파티원에게 가장 위협적인 샘플로 판정한다.
+         */
+        MemberCheckOut: {
+            /**
+             * Member
+             * @description 요청 members 의 순서 (0부터)
+             */
+            member: number;
+            /** @description 내가 가장 빨리 잡는 기술 */
+            mine: components["schemas"]["AttackOut"] | null;
+            /**
+             * Order
+             * @enum {string}
+             */
+            order: "faster" | "slower" | "tie";
+            /**
+             * Outcome
+             * @description win = 확실히 이김, contested = 난수·동속에 달림
+             * @enum {string}
+             */
+            outcome: "win" | "lose" | "contested";
+            sample: components["schemas"]["SampleOut"];
+            /** @description 상대가 가장 빨리 잡는 기술 */
+            theirs: components["schemas"]["AttackOut"] | null;
+            /**
+             * Walled
+             * @description 확정 3타 이상 걸린다(또는 못 잡는다)
+             */
+            walled: boolean;
+        };
+        /**
          * MetaOptionOut
          * @description 선택지 하나의 채용률.
          *
@@ -736,6 +831,48 @@ export interface components {
              */
             target_speed: number;
         };
+        /** PartyOut */
+        PartyOut: {
+            /** Assumptions */
+            assumptions: string[];
+            /** Attributions */
+            attributions: components["schemas"]["AttributionOut"][];
+            /** Opponents Checked */
+            opponents_checked: number;
+            snapshot: components["schemas"]["SnapshotOut"];
+            /**
+             * Targets
+             * @description 동료 후보를 판정한 약점 (메타 순위 상위)
+             */
+            targets: string[];
+            /**
+             * Teammates
+             * @description 받아주는 약점이 많은 순
+             */
+            teammates: components["schemas"]["TeammateOut"][];
+            /**
+             * Weaknesses
+             * @description 메타 순위 순
+             */
+            weaknesses: components["schemas"]["WeaknessOut"][];
+        };
+        /** PartyRequest */
+        PartyRequest: {
+            /**
+             * Format
+             * @default Singles
+             * @enum {string}
+             */
+            format: "Singles" | "Doubles";
+            /**
+             * Limit
+             * @description 약점을 찾을 메타 상위 포켓몬 수. 동료 후보도 이 범위에서 고른다.
+             * @default 30
+             */
+            limit: number;
+            /** Members */
+            members: components["schemas"]["BuildIn"][];
+        };
         /**
          * PokemonMetaOut
          * @description 포켓몬 하나의 채용률 상세.
@@ -831,7 +968,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "base" | "speed_tie_order" | "entry_off" | "later_on" | "blade_defense";
+            kind: "base" | "speed_tie_order" | "entry_off" | "later_on" | "blade_defense" | "switch_in";
             /**
              * Label
              * @description 화면에 띄우는 줄 이름 (예: '독폭주 발동 시')
@@ -975,6 +1112,30 @@ export interface components {
              */
             opponent_rank_stage: number;
         };
+        /** TeammateOut */
+        TeammateOut: {
+            /** @description 파티에 넣을 때 그대로 쓰는 샘플 */
+            build: components["schemas"]["BuildIn"];
+            /**
+             * Covered
+             * @description 대면이나 교체로 이기는 약점 수
+             */
+            covered: number;
+            /** Covers */
+            covers: components["schemas"]["CoverOut"][];
+            /** Face Wins */
+            face_wins: number;
+            /** Name Ko */
+            name_ko: string | null;
+            /** Pokemon Id */
+            pokemon_id: string;
+            /** Rank */
+            rank: number | null;
+            /** @description 이 포켓몬의 합성 샘플 중 가장 잘 받아주는 것 */
+            sample: components["schemas"]["SampleOut"];
+            /** Switch Wins */
+            switch_wins: number;
+        };
         /** ThreatDetailOut */
         ThreatDetailOut: {
             /** Assumptions */
@@ -1079,6 +1240,29 @@ export interface components {
             /** Error Type */
             type: string;
         };
+        /** WeaknessOut */
+        WeaknessOut: {
+            /** Checks */
+            checks: components["schemas"]["MemberCheckOut"][];
+            /**
+             * Face
+             * @description 대면 약점 — 확실히 이기는 파티원이 없다
+             */
+            face: boolean;
+            /** Name Ko */
+            name_ko: string | null;
+            /** Pokemon Id */
+            pokemon_id: string;
+            /** Rank */
+            rank: number | null;
+            /** @description 파티에 가장 위협적인 샘플. 동료를 이 샘플로 판정한다 */
+            sample: components["schemas"]["SampleOut"];
+            /**
+             * Wall
+             * @description 돌파 약점 — 모든 파티원이 확정 3타 이상 걸린다
+             */
+            wall: boolean;
+        };
     };
     responses: never;
     parameters: never;
@@ -1141,6 +1325,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["BuildDefaultOut"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    party_endpoint_api_v1_builder_party_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["PartyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PartyOut"];
                 };
             };
             /** @description Validation Error */

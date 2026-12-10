@@ -367,6 +367,22 @@ class _FirstTurnBuilder:
         self.events.append(AbilityEvent(side=side, ability=mega, action=EventAction.MEGA_EVOLVE))
         return True
 
+    def assume_evolved(self, side: int) -> None:
+        """이미 메가진화해 필드에 있던 쪽. 지난 일이라 이벤트는 남기지 않는다."""
+        mega = self._combatants[side].mega_ability
+        if mega is not None:
+            self._catalog.require(mega)
+            self.abilities[side] = mega
+
+    def restore_field(self, side: int, ability: str) -> None:
+        """이미 필드에 있던 쪽이 깔아 둔 날씨·필드. 랭크 변화는 이전 상대에게 쓴 것이라 없다."""
+        effect = self._catalog.require(ability)
+        if effect.kind in (AbilityEffectKind.ENTRY_WEATHER, AbilityEffectKind.ENTRY_TERRAIN):
+            saved = self.abilities[side]
+            self.abilities[side] = ability
+            self.trigger_entry(side)
+            self.abilities[side] = saved
+
     def trigger_entry(self, side: int) -> None:
         effect = self._catalog.require(self.abilities[side])
         opponent = 1 - side
@@ -509,6 +525,39 @@ def resolve_first_turn(
         if all(turn.outcome_key() != seen.outcome_key() for seen in results):
             results.append(turn)
     return tuple(results)
+
+
+#: `resolve_switch_in` 의 인덱스. 0 = 교체로 들어오는 쪽, 1 = 이미 필드에 있던 쪽.
+INCOMING: Final[int] = 0
+STANDING: Final[int] = 1
+
+
+def resolve_switch_in(
+    catalog: AbilityCatalog, incoming: Combatant, standing: Combatant
+) -> tuple[FirstTurn, FirstTurn]:
+    """교체로 들어오는 장면 — (교체 턴, 다음 턴) (ADR-029 B-3, 2026-12-10 사용자 확인).
+
+    1. 필드에 있던 쪽은 이미 메가진화했고, 기본 폼·메가 폼 특성이 깐 날씨·필드가 남아 있다
+       (나중에 발동한 것이 남는다). 위협 같은 랭크 변화는 이전 상대에게 쓴 것이라 없다.
+    2. 들어오는 쪽의 등장 특성이 상대 공격보다 먼저 발동한다 — 위협이 걸리고 날씨를 덮어쓴다.
+    3. 들어오는 쪽은 그 턴에 메가진화하지 못하고 기본 폼으로 맞는다 → **교체 턴**.
+    4. 다음 턴 시작에 메가진화하고, 메가 폼 특성이 그때 발동한다 → **다음 턴**.
+
+    인덱스는 `INCOMING` / `STANDING` 이다.
+    """
+    for combatant in (incoming, standing):
+        catalog.require(combatant.ability)
+    builder = _FirstTurnBuilder(catalog, (incoming, standing))
+    builder.restore_field(STANDING, standing.ability)
+    if standing.mega_ability is not None:
+        builder.restore_field(STANDING, standing.mega_ability)
+        builder.assume_evolved(STANDING)
+    order = (STANDING, INCOMING)
+    builder.trigger_entry(INCOMING)
+    switch_turn = builder.build(order)
+    if builder.mega_evolve(INCOMING):
+        builder.trigger_entry(INCOMING)
+    return switch_turn, builder.build(order)
 
 
 # ---------------------------------------------------------------------------

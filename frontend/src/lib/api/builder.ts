@@ -23,6 +23,14 @@ export type Candidates = components["schemas"]["CandidatesOut"];
 export type Candidate = components["schemas"]["CandidateOut"];
 export type Closest = components["schemas"]["ClosestOut"];
 export type Priority = NonNullable<CandidateRequest["priority"]>;
+export type PartyRequest = components["schemas"]["PartyRequest"];
+export type PartyReport = components["schemas"]["PartyOut"];
+export type Weakness = components["schemas"]["WeaknessOut"];
+export type MemberCheck = components["schemas"]["MemberCheckOut"];
+export type Teammate = components["schemas"]["TeammateOut"];
+export type Cover = components["schemas"]["CoverOut"];
+export type Outcome = Cover["face"];
+export type Order = Cover["face_order"];
 
 export class BuilderUnavailableError extends Error {}
 
@@ -81,6 +89,11 @@ export function postThreatDetail(build: BuildIn, opponentId: string): Promise<Th
 /** 목표를 만족하는 내 샘플 후보 (ADR-032). 브라우저에서 호출한다. */
 export function postCandidates(request: CandidateRequest): Promise<Candidates> {
   return postJson<Candidates>("/api/v1/builder/candidates", request);
+}
+
+/** 파티 약점과 동료 후보 (ADR-029 B-3). 브라우저에서 호출한다. */
+export function postParty(members: BuildIn[]): Promise<PartyReport> {
+  return postJson<PartyReport>("/api/v1/builder/party", { members, format: "Singles" });
 }
 
 /** HABCDS 표기 (CLAUDE.md 4장). 백엔드 `_notation` 과 같은 순서다. */

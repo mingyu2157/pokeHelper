@@ -1,6 +1,7 @@
 """대면 계산 테스트 (ADR-029 B-1b)."""
 
 import json
+import math
 from pathlib import Path
 
 import pytest
@@ -19,6 +20,7 @@ from app.domain.matchup import (
     best_hits,
     evaluate,
     evaluate_base,
+    evaluate_switch_in,
     knockout,
     threat_key,
 )
@@ -340,3 +342,80 @@ def test_sides_are_indexed(context, mega_salamence, garchomp):
     scenario = evaluate(context, mega_salamence, garchomp).base
     assert ME == 0 and THEM == 1
     assert len(scenario.mine) == 1 and len(scenario.theirs) == 2
+
+
+# ---------------------------------------------------------------------------
+# 교체로 들어오는 장면 (B-3)
+# ---------------------------------------------------------------------------
+
+
+def _damage(line, hp):
+    """퍼센트를 데미지로 되돌린다. 퍼센트는 roll / hp × 100 이라 정수로 돌아온다."""
+    return round(line.max_percent * hp / 100), round(line.min_percent * hp / 100)
+
+
+@pytest.fixture(scope="module")
+def weavile(build):
+    return build("weavile", "jolly", "pressure", ["knockoff", "icepunch"])
+
+
+class TestSwitchIn:
+    """교체로 받는 한 방과 그 뒤의 대면 (2026-12-10 사용자 확인)."""
+
+    def test_takes_the_hardest_move(self, context, garchomp, weavile):
+        """백투백 테스트 — 특성이 끼지 않는 대면에서 받는 한 방은 첫 턴 줄의 같은 기술과 같다.
+
+        위브의 기술 중 한카리아스에게 가장 아픈 냉동펀치(4배)를 맞고 쓰러진다.
+        """
+        switch = evaluate_switch_in(context, garchomp, weavile)
+        base = evaluate_base(context, garchomp, weavile)
+        assert switch.hit is not None and switch.hit.move_id == "icepunch"
+        assert switch.hit.max_percent == base.theirs[1].max_percent
+        assert switch.remaining == 0
+
+    def test_remaining_hp_uses_the_highest_roll(self, context, build, weavile):
+        """멀티스케일은 교체로 받는 한 방에만 걸린다 — 다음 턴부터는 남은 HP 를 그대로 센다."""
+        dragonite = build("dragonite", "adamant", "multiscale", ["extremespeed"])
+        switch = evaluate_switch_in(context, dragonite, weavile)
+        assert switch.hit is not None
+        highest, _ = _damage(switch.hit, switch.hp)
+        assert 0 < switch.remaining == switch.hp - highest
+        punch = switch.duel.theirs[1]
+        _, lowest = _damage(punch, switch.hp)
+        assert punch.knockout.hits_max == math.ceil(switch.remaining / lowest)
+        assert punch.max_percent > switch.hit.max_percent * 1.9  # 반감이 풀렸다
+
+    def test_without_multiscale_the_same_hit_knocks_out(self, context, build, weavile):
+        """차등 단정 — 같은 망나뇽이 정신력이면 교체로 받지 못한다."""
+        dragonite = build("dragonite", "adamant", "innerfocus", ["extremespeed"])
+        assert evaluate_switch_in(context, dragonite, weavile).remaining == 0
+
+    def test_focus_sash_leaves_one_hp(self, context, build, weavile):
+        chomp = build("garchomp", "jolly", "roughskin", ["earthquake"], item="focussash")
+        switch = evaluate_switch_in(context, chomp, weavile)
+        assert switch.remaining == 1
+        assert switch.duel.theirs[1].knockout.summary == "확정 1타"  # 띠는 이미 썼다
+
+    def test_mega_takes_the_hit_in_base_form(self, context, mega_salamence, garchomp):
+        """교체 턴은 기본 폼(방어 80)으로, 다음 턴은 메가 폼(방어 130)으로 맞는다.
+
+        백투백 테스트 — 다음 턴 줄의 퍼센트는 첫 턴 줄(메가 폼, 위협 −1)과 같다.
+        """
+        switch = evaluate_switch_in(context, mega_salamence, garchomp)
+        base = evaluate_base(context, mega_salamence, garchomp)
+        assert switch.hit is not None and switch.hit.move_id == "dragonclaw"
+        assert switch.hit.max_percent > base.theirs[1].max_percent
+        assert switch.duel.theirs[1].max_percent == base.theirs[1].max_percent
+        assert switch.duel.kind is ScenarioKind.SWITCH_IN
+
+    def test_standing_intimidate_does_not_weaken_incoming(self, context, garchomp, mega_salamence):
+        """첫 턴엔 메가보만다의 위협에 공격 −1, 교체로 들어오면 위협을 맞지 않는다."""
+        switch = evaluate_switch_in(context, garchomp, mega_salamence)
+        base = evaluate_base(context, garchomp, mega_salamence)
+        assert switch.duel.mine[1].max_percent > base.mine[1].max_percent
+
+    def test_no_damaging_move(self, context, garchomp, build):
+        idle = build("weavile", "jolly", "pressure", [])
+        switch = evaluate_switch_in(context, garchomp, idle)
+        assert switch.hit is None
+        assert switch.remaining == switch.hp

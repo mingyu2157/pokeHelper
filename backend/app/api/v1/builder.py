@@ -20,6 +20,8 @@ from app.schemas.builder import (
     BuildDefaultOut,
     CandidateRequest,
     CandidatesOut,
+    PartyOut,
+    PartyRequest,
     ThreatDetailOut,
     ThreatListOut,
     ThreatRequest,
@@ -107,5 +109,22 @@ async def threat_detail_endpoint(
 async def candidates_endpoint(request: CandidateRequest, session: SessionDep) -> CandidatesOut:
     try:
         return await builder.candidates(session, request)
+    except ServiceError as exc:
+        raise _http(exc) from exc
+
+
+@router.post(
+    "/party",
+    response_model=PartyOut,
+    summary="파티 약점과 동료 후보",
+    description=(
+        "파티원마다 메타 상위 포켓몬과 첫 턴 대면을 계산해, 확실히 이기는 파티원이 없거나 "
+        "(대면 약점) 모두 확정 3타 이상 걸리는(돌파 약점) 상대를 찾는다. 그 약점을 첫 턴 "
+        "대면이나 교체로 받아주는 동료 후보를 함께 낸다 (ADR-033)."
+    ),
+)
+async def party_endpoint(request: PartyRequest, session: SessionDep) -> PartyOut:
+    try:
+        return await builder.party_report(session, request)
     except ServiceError as exc:
         raise _http(exc) from exc

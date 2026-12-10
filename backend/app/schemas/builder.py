@@ -20,7 +20,9 @@ from app.schemas.meta import MAX_ENTRY_LIMIT, AttributionOut, BattleFormat, Snap
 DEFAULT_OPPONENT_LIMIT: Final[int] = 50
 MAX_MOVES: Final[int] = 4
 
-ScenarioKindOut = Literal["base", "speed_tie_order", "entry_off", "later_on", "blade_defense"]
+ScenarioKindOut = Literal[
+    "base", "speed_tie_order", "entry_off", "later_on", "blade_defense", "switch_in"
+]
 SideOut = Literal["me", "them"]
 OrderOut = Literal["faster", "slower", "tie"]
 
@@ -277,3 +279,86 @@ class CandidatesOut(BaseModel):
     rejected_by_verification: int = Field(
         description="목표별 계산은 통과했지만 최종 배분 재판정에서 떨어진 성격·도구 조합 수"
     )
+
+
+# ---------------------------------------------------------------------------
+# 파티 약점과 동료 후보 (ADR-029 B-3, ADR-033)
+# ---------------------------------------------------------------------------
+
+#: 파티 최대 인원.
+MAX_PARTY: Final[int] = 6
+#: 파티 약점을 찾을 때 기본으로 보는 메타 상위 수. 파티원 수에 비례해 계산이 늘어난다.
+DEFAULT_PARTY_OPPONENT_LIMIT: Final[int] = 30
+
+OutcomeOut = Literal["win", "lose", "contested"]
+
+
+class PartyRequest(BaseModel):
+    members: list[BuildIn] = Field(min_length=1, max_length=MAX_PARTY)
+    format: BattleFormat = "Singles"
+    limit: int = Field(
+        default=DEFAULT_PARTY_OPPONENT_LIMIT,
+        ge=1,
+        le=MAX_ENTRY_LIMIT,
+        description="약점을 찾을 메타 상위 포켓몬 수. 동료 후보도 이 범위에서 고른다.",
+    )
+
+
+class MemberCheckOut(BaseModel):
+    """파티원 하나 대 상대 하나 — 그 파티원에게 가장 위협적인 샘플로 판정한다."""
+
+    member: int = Field(description="요청 members 의 순서 (0부터)")
+    outcome: OutcomeOut = Field(description="win = 확실히 이김, contested = 난수·동속에 달림")
+    walled: bool = Field(description="확정 3타 이상 걸린다(또는 못 잡는다)")
+    order: OrderOut
+    sample: SampleOut
+    mine: AttackOut | None = Field(description="내가 가장 빨리 잡는 기술")
+    theirs: AttackOut | None = Field(description="상대가 가장 빨리 잡는 기술")
+
+
+class WeaknessOut(BaseModel):
+    pokemon_id: str
+    name_ko: str | None
+    rank: int | None
+    face: bool = Field(description="대면 약점 — 확실히 이기는 파티원이 없다")
+    wall: bool = Field(description="돌파 약점 — 모든 파티원이 확정 3타 이상 걸린다")
+    sample: SampleOut = Field(description="파티에 가장 위협적인 샘플. 동료를 이 샘플로 판정한다")
+    checks: list[MemberCheckOut]
+
+
+class CoverOut(BaseModel):
+    """동료 샘플 하나 대 약점 하나. 첫 턴 대면과 교체 후 대면을 따로 싣는다."""
+
+    weakness: str = Field(description="약점의 pokemon_id")
+    face: OutcomeOut
+    face_order: OrderOut
+    face_mine: AttackOut | None
+    face_theirs: AttackOut | None
+    switch_in: OutcomeOut
+    hit: AttackOut | None = Field(description="교체로 받는 기술 — 상대 기술 중 가장 아픈 것")
+    remaining_percent: float = Field(description="그 기술을 최고 roll 로 맞고 남는 HP(%)")
+    duel_order: OrderOut
+    duel_mine: AttackOut | None
+    duel_theirs: AttackOut | None = Field(description="확정타는 남은 HP 기준이다")
+
+
+class TeammateOut(BaseModel):
+    pokemon_id: str
+    name_ko: str | None
+    rank: int | None
+    sample: SampleOut = Field(description="이 포켓몬의 합성 샘플 중 가장 잘 받아주는 것")
+    build: BuildIn = Field(description="파티에 넣을 때 그대로 쓰는 샘플")
+    covered: int = Field(description="대면이나 교체로 이기는 약점 수")
+    switch_wins: int
+    face_wins: int
+    covers: list[CoverOut]
+
+
+class PartyOut(BaseModel):
+    snapshot: SnapshotOut
+    attributions: list[AttributionOut]
+    assumptions: list[str]
+    opponents_checked: int
+    weaknesses: list[WeaknessOut] = Field(description="메타 순위 순")
+    targets: list[str] = Field(description="동료 후보를 판정한 약점 (메타 순위 상위)")
+    teammates: list[TeammateOut] = Field(description="받아주는 약점이 많은 순")

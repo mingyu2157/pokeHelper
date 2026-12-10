@@ -94,3 +94,7 @@ class UnknownAbility(DomainError):
 
 class InvalidGoal(DomainError):
     """파티 빌더 후보 목표가 성립할 수 없는 형태다 (기술 없는 버티기, 0타 등)."""
+
+
+class InvalidParty(DomainError):
+    """파티 약점·동료 판정의 입력이 비었다 (파티원 0, 샘플 0)."""

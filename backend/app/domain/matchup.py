@@ -13,6 +13,8 @@
 - `SPEED_TIE_ORDER` : 동속이라 특성 발동 순서가 갈려 결과가 다른 줄
 - `BLADE_DEFENSE` : 킬가르도가 블레이드폼으로 맞는 줄 (2026-12-10 사용자 요청)
 
+교체로 들어오는 장면(`evaluate_switch_in`)은 따로 계산한다 (ADR-029 B-3).
+
 곱셈은 여기서 하지 않는다. 실수치 단계 보정은 `stats`, 데미지 배율은 `damage.calculate()` 가
 맡는다 (ADR-003, ADR-007). 이 모듈은 재료를 모아 넘기고 결과를 묶는다.
 """
@@ -20,7 +22,7 @@
 from __future__ import annotations
 
 import math
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from enum import Enum
 from typing import Final
 
@@ -39,6 +41,7 @@ from app.domain.abilities import (
     is_grounded,
     resolve_attack,
     resolve_first_turn,
+    resolve_switch_in,
     speed_effects,
 )
 from app.domain.damage import ROLL_COUNT, Weather, calculate
@@ -202,6 +205,7 @@ class ScenarioKind(Enum):
     ENTRY_OFF = "entry_off"
     LATER_ON = "later_on"
     BLADE_DEFENSE = "blade_defense"
+    SWITCH_IN = "switch_in"
 
 
 @dataclass(frozen=True)
@@ -337,6 +341,14 @@ def _combatant(build: BattleBuild) -> Combatant:
     )
 
 
+@dataclass(frozen=True)
+class _Hit:
+    """기술 하나의 결과와, 한 번 맞았을 때 깎일 수 있는 최대 HP(교체 판정용)."""
+
+    line: AttackLine
+    worst_dealt: int
+
+
 def _attack(
     context: MatchupContext,
     attacker: _Side,
@@ -348,7 +360,13 @@ def _attack(
     *,
     entry_effects: bool,
     active_later: frozenset[str],
-) -> AttackLine:
+    damaged_hp: int | None = None,
+) -> _Hit:
+    """`damaged_hp` 는 방어 측이 이미 한 번 맞아 남은 HP 다.
+
+    이미 맞았으니 첫 타 전용 효과(멀티스케일·옹골참·기합의띠·탈)는 없고, 확정타는 남은 HP 로
+    센다. 퍼센트는 최대 HP 기준 그대로다.
+    """
     catalog = context.abilities
     a_build, d_build = attacker.build, defender.build
     a_form, d_form = attacker.attack_form, defender.defense_form
@@ -386,7 +404,8 @@ def _attack(
             active_later=active_later,
         )
 
-    first_effects = effects_for(True)
+    fresh = damaged_hp is None
+    first_effects = effects_for(fresh)
     spec = first_effects.move
     hp = actual_stat(d_form, d_build.spread, d_build.nature, StatKey.HP)
     type_effect = effectiveness(context.chart, spec.move_type, d_form.types)
@@ -437,20 +456,24 @@ def _attack(
     later = first if later_effects == first_effects else rolls(later_effects)
 
     chip: int | None = None
-    if first_effects.first_hit_block:
+    if fresh and first_effects.first_hit_block:
         disguise = catalog.require(defender.ability)
         if disguise.chip_denominator:
             chip = hp // disguise.chip_denominator
-    sash = _item_kind(d_build.item, ItemEffectKind.KO_GUARD)
+    guard = fresh and (first_effects.ko_guard or _item_kind(d_build.item, ItemEffectKind.KO_GUARD))
+    current_hp = hp if damaged_hp is None else damaged_hp
 
     outcome = knockout(
         first,
         later,
-        hp,
-        survives_from_full=first_effects.ko_guard or sash,
+        current_hp,
+        survives_from_full=guard,
         first_hit_fixed=chip,
     )
-    return AttackLine(
+    worst = chip if chip is not None else first[-1]
+    if guard and worst >= current_hp:
+        worst = current_hp - 1
+    line = AttackLine(
         move_id=move.move_id,
         move_type=spec.move_type,
         min_percent=first[0] / hp * 100,
@@ -459,6 +482,7 @@ def _attack(
         applied=first_effects.applied,
         unmodeled=first_effects.unmodeled,
     )
+    return _Hit(line=line, worst_dealt=worst)
 
 
 def _scenario(
@@ -473,6 +497,7 @@ def _scenario(
     entry_effects: bool = True,
     active_later: frozenset[str] = frozenset(),
     blade_defense_side: int | None = None,
+    my_hp: int | None = None,
 ) -> Scenario:
     sides: list[_Side] = []
     for index, build in enumerate((me, them)):
@@ -487,7 +512,7 @@ def _scenario(
     their_speed = _speed(context, their_side, turn, active_later)
 
     def lines(
-        attacker: _Side, a_index: int, defender: _Side, d_index: int
+        attacker: _Side, a_index: int, defender: _Side, d_index: int, damaged_hp: int | None
     ) -> tuple[AttackLine, ...]:
         return tuple(
             _attack(
@@ -500,7 +525,8 @@ def _scenario(
                 turn,
                 entry_effects=entry_effects,
                 active_later=active_later,
-            )
+                damaged_hp=damaged_hp,
+            ).line
             for move in attacker.build.moves
         )
 
@@ -513,8 +539,8 @@ def _scenario(
         my_speed=my_speed,
         their_speed=their_speed,
         order=resolve_order(my_speed, their_speed),
-        mine=lines(mine_side, ME, their_side, THEM),
-        theirs=lines(their_side, THEM, mine_side, ME),
+        mine=lines(mine_side, ME, their_side, THEM, None),
+        theirs=lines(their_side, THEM, mine_side, ME, my_hp),
         events=turn.events,
     )
 
@@ -585,3 +611,80 @@ def evaluate(context: MatchupContext, me: BattleBuild, them: BattleBuild) -> Mat
                 )
             )
     return Matchup(scenarios=tuple(scenarios))
+
+
+# ---------------------------------------------------------------------------
+# 교체로 들어오는 장면 (ADR-029 B-3)
+# ---------------------------------------------------------------------------
+
+
+@dataclass(frozen=True)
+class SwitchIn:
+    """내가 교체로 들어와 상대 기술을 한 번 맞고, 다음 턴부터 대면하는 장면.
+
+    - `hit` : 교체 턴에 맞는 기술 — 상대 기술 중 내게 가장 아픈 것(최고 roll 기준).
+      상대에게 계산할 공격 기술이 없으면 None 이다.
+    - `remaining` : 그 기술을 최고 roll 로 맞고 남는 HP. 0 이면 교체로 받지 못한다.
+    - `duel` : 다음 턴 상태(메가진화 후). `theirs` 의 확정타는 `remaining` 에서 센다.
+      `remaining` 이 0 이면 대면이 성립하지 않는다 — `duel` 은 HP 1 로 계산한 참고값이다.
+    """
+
+    hit: AttackLine | None
+    hp: int
+    remaining: int
+    duel: Scenario
+
+
+def evaluate_switch_in(
+    context: MatchupContext, incoming: BattleBuild, standing: BattleBuild
+) -> SwitchIn:
+    """`incoming`(나) 이 `standing`(상대) 앞에 교체로 들어온다 (2026-12-10 사용자 확인).
+
+    교체 턴에는 메가진화하지 못하고 기본 폼으로 맞는다. 내 등장 특성은 맞기 전에 발동하고,
+    상대가 등장할 때 쓴 위협 등은 내게 걸리지 않는다 (`abilities.resolve_switch_in`).
+    """
+    entry_form = replace(incoming, mega=None)
+    switch_turn, next_turn = resolve_switch_in(
+        context.abilities,
+        _combatant(entry_form),
+        _combatant(standing),
+    )
+
+    def side(build: BattleBuild, index: int, turn: FirstTurn) -> _Side:
+        current = turn.abilities[index]
+        attack_form, defense_form = _forms(context, build, current, blade_defense=False)
+        return _Side(build, current, attack_form, defense_form)
+
+    mine = side(entry_form, ME, switch_turn)
+    theirs = side(standing, THEM, switch_turn)
+    hp = actual_stat(entry_form.entry, incoming.spread, incoming.nature, StatKey.HP)
+    hits = [
+        _attack(
+            context,
+            theirs,
+            THEM,
+            mine,
+            ME,
+            move,
+            switch_turn,
+            entry_effects=True,
+            active_later=frozenset(),
+        )
+        for move in standing.moves
+    ]
+    hardest = max(hits, key=lambda hit: hit.worst_dealt, default=None)
+    remaining = hp if hardest is None else max(0, hp - hardest.worst_dealt)
+    duel = _scenario(
+        context,
+        incoming,
+        standing,
+        next_turn,
+        ScenarioKind.SWITCH_IN,
+        my_hp=max(remaining, 1),
+    )
+    return SwitchIn(
+        hit=None if hardest is None else hardest.line,
+        hp=hp,
+        remaining=remaining,
+        duel=duel,
+    )
