@@ -82,3 +82,11 @@ class UnresolvedBattleForm(DomainError):
 
     "메가진화 안 함"으로 계산하면 조용히 틀린다. 모른다고 말한다 (ADR-031).
     """
+
+
+class UnknownAbilityEffect(DomainError):
+    """특성 데이터에 알 수 없는 효과 종류·값이 들어 있다."""
+
+
+class UnknownAbility(DomainError):
+    """특성 카탈로그에 없는 특성 id 다. 추측해서 효과 없음으로 넘기지 않는다."""

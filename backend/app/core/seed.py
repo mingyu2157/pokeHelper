@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Final
 
+from app.domain.abilities import AbilityCatalog
 from app.domain.battle_forms import BattleForms
 from app.domain.items import ItemCatalog
 from app.domain.learnset import Learnset
@@ -67,6 +68,30 @@ def item_records() -> dict[str, dict[str, Any]]:
 @lru_cache(maxsize=1)
 def item_catalog() -> ItemCatalog:
     return ItemCatalog.from_mapping(item_records())
+
+
+@lru_cache(maxsize=1)
+def ability_records() -> dict[str, dict[str, Any]]:
+    """특성 id → 효과 레코드. **이름이 있는 모든 특성**을 담는다 (도구와 같은 구조).
+
+    효과 시드(`abilities.json`)는 상위 메타에 나오는 특성만 담는다. 나머지는 `UNMODELED`
+    로 채운다 — 카탈로그에 없는 id 는 도메인이 실패시키므로(fail-closed), 이름만 있는
+    특성도 "아직 계산에 넣지 않았다"는 표지를 달고 들어가야 한다 (ADR-030).
+    """
+    effects: dict[str, dict[str, Any]] = _load("abilities.json")["abilities"]
+    names: dict[str, dict[str, Any]] = _load("name_map_abilities.json")["abilities"]
+    records = {key: dict(record) for key, record in effects.items()}
+    for key, name in names.items():
+        records.setdefault(
+            key,
+            {"name_en": name["en"], "kind": "UNMODELED", "source": UNMODELED_SOURCE},
+        )
+    return records
+
+
+@lru_cache(maxsize=1)
+def ability_catalog() -> AbilityCatalog:
+    return AbilityCatalog.from_mapping(ability_records(), _load("abilities.json")["terrains"])
 
 
 @lru_cache(maxsize=1)
