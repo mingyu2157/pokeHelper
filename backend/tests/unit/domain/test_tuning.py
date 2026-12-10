@@ -299,7 +299,7 @@ class TestSearch:
         )
 
     def test_every_candidate_passes_reverification(self, result):
-        """돌려준 후보 전부에 대해 — 최종 배분으로 다시 판정해도 목표를 만족한다 (검증 단계의 약속)."""
+        """돌려준 후보 전부에 대해 — 최종 배분으로 다시 판정해도 목표를 만족한다."""
         assert result.candidates
         for candidate in result.candidates:
             assert all(check.satisfied for check in candidate.checks)
