@@ -20,9 +20,11 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core import seed
 from app.domain import effort
-from app.domain.abilities import AbilityScene, Terrain, ability_id
+from app.domain.abilities import AbilityEffectKind, AbilityScene, Terrain, ability_id
+from app.domain.constants import MAX_TOTAL_POINTS
 from app.domain.damage import Weather
 from app.domain.effort import EffortSpread
+from app.domain.ev_solver import AllocationPriority, Justification
 from app.domain.exceptions import UnresolvedBattleForm
 from app.domain.items import ItemEffectKind
 from app.domain.matchup import (
@@ -39,25 +41,45 @@ from app.domain.movedex import MoveEntry
 from app.domain.names import NameMap
 from app.domain.nature import StatKey
 from app.domain.samples import (
+    DEFAULT_RULES,
     MetaDistribution,
     RatedOption,
     RatedSpread,
     Sample,
+    select_items,
     select_moves,
     synthesize,
 )
 from app.domain.speed import TurnOrder
+from app.domain.tuning import (
+    CandidateSearch,
+    ClosestOption,
+    Goal,
+    GoalKind,
+    ItemOption,
+    SampleCandidate,
+    search,
+)
 from app.ingestion import attribution as attribution_registry
 from app.repositories import meta as repo
 from app.schemas.builder import (
     AttackOut,
     BuildDefaultOut,
     BuildIn,
+    CandidateOut,
+    CandidateRequest,
+    CandidatesOut,
     ChoiceOut,
+    ClosestOut,
+    GoalCheckOut,
+    GoalIn,
+    GoalOut,
     MyBuildOut,
     NamedOptionOut,
+    OpponentIn,
     OpponentThreatOut,
     RatedOptionOut,
+    RowCheckOut,
     SampleOut,
     SampleThreatOut,
     ScenarioOut,
@@ -67,6 +89,7 @@ from app.schemas.builder import (
     ThreatListOut,
     ThreatRequest,
 )
+from app.schemas.ev_tune import JustificationOut
 from app.schemas.meta import AttributionOut
 from app.services.exceptions import (
     InvalidBuildError,
@@ -182,9 +205,10 @@ class _Notes:
     items: set[str] = field(default_factory=set)
     skipped_moves: set[str] = field(default_factory=set)
     unresolved: set[str] = field(default_factory=set)
+    excluded_items: set[str] = field(default_factory=set)
 
-    def sentences(self) -> list[str]:
-        out = list(BASE_ASSUMPTIONS)
+    def sentences(self, base: Iterable[str] = BASE_ASSUMPTIONS) -> list[str]:
+        out = list(base)
         if self.abilities:
             names = _names_of(seed.ability_name_map(), self.abilities)
             out.append(f"다음 특성의 효과는 계산에 반영하지 않았다: {names}")
@@ -194,6 +218,9 @@ class _Notes:
         if self.skipped_moves:
             names = _names_of(seed.move_name_map(), self.skipped_moves)
             out.append(f"위력이 상황에 따라 정해지거나 변화 기술이라 계산하지 않은 기술: {names}")
+        if self.excluded_items:
+            names = _names_of(seed.item_name_map(), self.excluded_items)
+            out.append(f"효과를 계산하지 못해 후보에서 뺀 도구: {names}")
         if self.unresolved:
             out.append(
                 "출처끼리 메가 폼이 맞지 않아 계산하지 않은 샘플이 있다: "
@@ -227,26 +254,48 @@ def _note_build(notes: _Notes, build: BattleBuild, item_id: str | None) -> None:
 
 def _my_build(request: BuildIn, notes: _Notes) -> BattleBuild:
     """요청을 검증해 도메인 샘플로 만든다. 불가능한 샘플은 계산하지 않는다."""
+    return _build_from(
+        pokemon_id=request.pokemon_id,
+        ability=request.ability,
+        nature=request.nature,
+        item_id=request.item,
+        spread_in=request.spread,
+        move_ids=request.moves,
+        notes=notes,
+    )
+
+
+def _build_from(
+    *,
+    pokemon_id: str,
+    ability: str,
+    nature: str,
+    item_id: str | None,
+    spread_in: SpreadIn,
+    move_ids: list[str],
+    notes: _Notes,
+) -> BattleBuild:
+    """내 샘플과 목표의 상대 샘플이 같은 검증을 거친다 (배틀 전용 폼·특성·배분·기술)."""
     pokedex = seed.pokedex()
-    spec = pokedex.get(request.pokemon_id)
+    spec = pokedex.get(pokemon_id)
     if spec.battle_only:
         raise InvalidBuildError(
-            f"{request.pokemon_id!r} 는 배틀 중에만 되는 폼이다. 기본 폼과 메가스톤으로 고른다."
+            f"{pokemon_id!r} 는 배틀 중에만 되는 폼이다. 기본 폼과 메가스톤으로 고른다."
         )
     allowed = {ability_id(name) for name in spec.abilities}
-    if request.ability not in allowed:
+    if ability not in allowed:
         raise InvalidBuildError(
-            f"{request.pokemon_id!r} 는 특성 {request.ability!r} 를 가질 수 없다: {sorted(allowed)}"
+            f"{pokemon_id!r} 는 특성 {ability!r} 를 가질 수 없다: {sorted(allowed)}"
         )
-    spread = EffortSpread(**request.spread.model_dump())
+    spread = EffortSpread(**spread_in.model_dump())
     effort.validate(spread)
-    unlearnable = seed.learnset().unlearnable(request.pokemon_id, tuple(request.moves))
+    unlearnable = seed.learnset().unlearnable(pokemon_id, tuple(move_ids))
     if unlearnable:
-        raise InvalidBuildError(f"{request.pokemon_id!r} 가 배울 수 없는 기술: {list(unlearnable)}")
+        raise InvalidBuildError(f"{pokemon_id!r} 가 배울 수 없는 기술: {list(unlearnable)}")
 
     dex = seed.move_dex()
     moves: list[MoveEntry] = []
-    for move_id in request.moves:
+    for move_id in move_ids:
         entry = dex.get(move_id)
         if entry.is_damaging and not entry.has_variable_power:
             moves.append(entry)
@@ -255,23 +304,23 @@ def _my_build(request: BuildIn, notes: _Notes) -> BattleBuild:
 
     item = None
     mega = None
-    if request.item is not None:
-        item = seed.item_catalog().get(request.item)
+    if item_id is not None:
+        item = seed.item_catalog().get(item_id)
         if item is None:
-            raise InvalidBuildError(f"모르는 도구: {request.item!r}")
-        mega_id = seed.battle_forms().mega_form(request.pokemon_id, request.item)
+            raise InvalidBuildError(f"모르는 도구: {item_id!r}")
+        mega_id = seed.battle_forms().mega_form(pokemon_id, item_id)
         mega = pokedex.get(mega_id) if mega_id is not None else None
 
     build = BattleBuild(
         entry=spec,
         spread=spread,
-        nature=seed.nature_catalog().get(request.nature),
-        ability=request.ability,
+        nature=seed.nature_catalog().get(nature),
+        ability=ability,
         moves=tuple(moves),
         item=item,
         mega=mega,
     )
-    _note_build(notes, build, request.item)
+    _note_build(notes, build, item_id)
     return build
 
 
@@ -352,18 +401,22 @@ def _attack_out(line: AttackLine) -> AttackOut:
     )
 
 
+def _row_label(kind: ScenarioKind, ability_key: str | None) -> str:
+    """줄 이름. 위협 목록과 후보 화면이 같은 이름을 쓴다."""
+    if kind is ScenarioKind.LATER_ON:
+        name = _name(seed.ability_name_map(), ability_key) if ability_key else None
+        return f"{name or ability_key} 발동 시"
+    if kind is ScenarioKind.BLADE_DEFENSE:
+        return "블레이드폼으로 맞을 때"
+    return _FIXED_LABELS[kind]
+
+
 def _scenario_out(scenario: Scenario) -> ScenarioOut:
     abilities = seed.ability_name_map()
     ability = _named(abilities, scenario.ability) if scenario.ability is not None else None
-    if scenario.kind is ScenarioKind.LATER_ON:
-        label = f"{(ability.name_ko if ability else None) or scenario.ability} 발동 시"
-    elif scenario.kind is ScenarioKind.BLADE_DEFENSE:
-        label = "블레이드폼으로 맞을 때"
-    else:
-        label = _FIXED_LABELS[scenario.kind]
     return ScenarioOut(
         kind=scenario.kind.value,
-        label=label,
+        label=_row_label(scenario.kind, scenario.ability),
         side=None if scenario.side is None else ("me" if scenario.side == 0 else "them"),
         ability=ability,
         weather=_WEATHER_KO[scenario.weather],
@@ -393,6 +446,7 @@ def _sample_out(sample: Sample, build: BattleBuild) -> SampleOut:
     }
     return SampleOut(
         notation=_notation(points),
+        points=SpreadIn(**points),
         spread_rate=sample.spread.rate,
         nature=_rated_out(seed.nature_name_map(), sample.nature),
         item=_rated_out(seed.item_name_map(), sample.item) if sample.item else None,
@@ -607,3 +661,237 @@ def _points(spread: EffortSpread) -> dict[str, int]:
         "sp_defense": spread.sp_defense,
         "speed": spread.speed,
     }
+
+
+# ---------------------------------------------------------------------------
+# 내 샘플 후보 (ADR-029 B-2, ADR-032)
+# ---------------------------------------------------------------------------
+
+#: 후보 화면에 붙는 전제. 첫 턴 기준·메가·미반영 항목은 위협 목록과 같다.
+CANDIDATE_ASSUMPTIONS: Final[tuple[str, ...]] = (
+    BASE_ASSUMPTIONS[0],
+    "목표는 기본 줄에서만 만족시킨다. 다른 줄에서도 성립하는지는 후보마다 따로 표시한다.",
+    "포켓몬·특성·기술은 고른 그대로 두고 성격·도구·노력치만 바꿔 찾았다.",
+    "후보 도구는 내 포켓몬의 메타 상위 도구와 지금 고른 도구다.",
+    "관련 능력치에 같은 보정을 주는 성격은 메타 채용률이 가장 높은 것 하나만 보여준다.",
+    "괄호 안 % 는 그 항목 하나의 채용률이다. 조합의 확률이 아니다.",
+    BASE_ASSUMPTIONS[3],
+    BASE_ASSUMPTIONS[4],
+    BASE_ASSUMPTIONS[5],
+)
+
+_PRIORITIES: Final[dict[str, AllocationPriority]] = {
+    "physical_offense": AllocationPriority.PHYSICAL_OFFENSE,
+    "special_offense": AllocationPriority.SPECIAL_OFFENSE,
+    "physical_bulk": AllocationPriority.PHYSICAL_BULK,
+    "special_bulk": AllocationPriority.SPECIAL_BULK,
+    "speed": AllocationPriority.SPEED,
+}
+_GOAL_KINDS: Final[dict[str, GoalKind]] = {kind.value: kind for kind in GoalKind}
+
+
+def _note_unmodeled_abilities(notes: _Notes, build: BattleBuild) -> None:
+    catalog = seed.ability_catalog()
+    for key in (build.ability, build.mega_ability):
+        if key is not None and catalog.require(key).kind is AbilityEffectKind.UNMODELED:
+            notes.abilities.add(key)
+
+
+def _goal_label(goal_in: GoalIn, opponent: BattleBuild) -> str:
+    """'A32S32 고집 메가보만다@보만다나이트 — 이판사판태클 1회 버팀' 처럼 샘플을 그대로 말한다."""
+    points = _points(opponent.spread)
+    form = opponent.battle_spec.showdown_id
+    desc = (
+        f"{_notation(points)} "
+        f"{_name(seed.nature_name_map(), goal_in.opponent.nature) or goal_in.opponent.nature} "
+        f"{_name(seed.pokemon_name_map(), form) or form}"
+    )
+    if goal_in.opponent.item is not None:
+        item = goal_in.opponent.item
+        desc += f"@{_name(seed.item_name_map(), item) or item}"
+    if goal_in.kind == "outspeed":
+        return f"{desc} — 추월"
+    move = goal_in.move or ""
+    move_ko = _name(seed.move_name_map(), move) or move
+    if goal_in.kind == "survive":
+        return f"{desc} — {move_ko} {goal_in.hits}회 버팀"
+    return f"{desc} — {move_ko} 확정 {goal_in.hits}타"
+
+
+def _goal(goal_in: GoalIn, me: BattleBuild, notes: _Notes, seen: set[str]) -> Goal:
+    opponent_in: OpponentIn = goal_in.opponent
+    kind = _GOAL_KINDS[goal_in.kind]
+    if kind is GoalKind.OUTSPEED:
+        if goal_in.move is not None:
+            raise InvalidBuildError("추월 목표에는 기술을 넣지 않는다")
+    elif goal_in.move is None:
+        raise InvalidBuildError("버티기·확정타 목표에는 기술이 필요하다")
+
+    opponent = _build_from(
+        pokemon_id=opponent_in.pokemon_id,
+        ability=opponent_in.ability,
+        nature=opponent_in.nature,
+        item_id=opponent_in.item,
+        spread_in=opponent_in.spread,
+        move_ids=[goal_in.move] if kind is GoalKind.SURVIVE and goal_in.move else [],
+        notes=notes,
+    )
+    _note_unmodeled_abilities(notes, opponent)
+
+    move: MoveEntry | None = None
+    if kind is GoalKind.SURVIVE:
+        if not opponent.moves:
+            raise InvalidBuildError(f"계산할 수 없는 기술이다: {goal_in.move!r}")
+        (move,) = opponent.moves
+    elif kind is GoalKind.KNOCKOUT:
+        move = next((m for m in me.moves if m.move_id == goal_in.move), None)
+        if move is None:
+            raise InvalidBuildError(
+                f"확정타 목표의 기술은 내 샘플의 계산 가능한 공격 기술이어야 한다: {goal_in.move!r}"
+            )
+
+    label = _goal_label(goal_in, opponent)
+    if label in seen:
+        label = f"{label} ({len([s for s in seen if s.startswith(label)]) + 1})"
+    seen.add(label)
+    return Goal(label=label, kind=kind, opponent=opponent, move=move, hits=goal_in.hits)
+
+
+def _item_options(
+    pokemon_id: str, distribution: MetaDistribution, current: str | None, notes: _Notes
+) -> list[ItemOption]:
+    """내 포켓몬의 메타 상위 도구(B-1 합성 규칙) + 지금 고른 도구 (2026-12-10 사용자 결정)."""
+    pokedex = seed.pokedex()
+    forms = seed.battle_forms()
+    catalog = seed.item_catalog()
+    chosen = select_items(
+        distribution.items, mega_capable=forms.is_mega_capable(pokemon_id), rules=DEFAULT_RULES
+    )
+    ids: list[str | None] = [option.option_id for option in chosen]
+    if current not in ids:
+        ids.append(current)
+
+    options: list[ItemOption] = []
+    for item_id in ids:
+        if item_id is None:
+            options.append(ItemOption(None, None))
+            continue
+        effect = catalog.get(item_id)
+        if effect is None:
+            continue
+        try:
+            mega_id = forms.mega_form(pokemon_id, item_id)
+        except UnresolvedBattleForm:
+            notes.unresolved.add(f"{pokemon_id}+{item_id}")
+            continue
+        mega = pokedex.get(mega_id) if mega_id is not None else None
+        if effect.kind is ItemEffectKind.UNMODELED and mega is None:
+            # 효과를 모르는 도구로 "이 배분이면 된다"고 말할 수 없다.
+            notes.excluded_items.add(item_id)
+            continue
+        options.append(ItemOption(item_id, effect, mega))
+    return options
+
+
+def _justification_out(justification: Justification) -> JustificationOut:
+    return JustificationOut(
+        stat=justification.stat.name,  # type: ignore[arg-type]
+        points=justification.points,
+        constraint=justification.constraint_label,
+        detail=justification.detail,
+    )
+
+
+def _item_rated(option: ItemOption, rates: dict[str, float]) -> RatedOptionOut | None:
+    if option.item_id is None:
+        return None
+    return RatedOptionOut(
+        option_id=option.item_id,
+        name_ko=_name(seed.item_name_map(), option.item_id),
+        rate=rates.get(option.item_id),
+    )
+
+
+def _nature_rated(key: str, rates: dict[str, float]) -> RatedOptionOut:
+    return RatedOptionOut(
+        option_id=key, name_ko=_name(seed.nature_name_map(), key), rate=rates.get(key)
+    )
+
+
+def _candidate_out(
+    candidate: SampleCandidate, natures: dict[str, float], items: dict[str, float]
+) -> CandidateOut:
+    points = _points(candidate.spread)
+    return CandidateOut(
+        nature=_nature_rated(candidate.nature.name, natures),
+        items=[_item_rated(option, items) for option in candidate.items],
+        spread=SpreadIn(**points),
+        notation=_notation(points),
+        required_points=candidate.required_points,
+        remaining_points=MAX_TOTAL_POINTS - candidate.spread.total,
+        justifications=[_justification_out(j) for j in candidate.justifications],
+        checks=[
+            GoalCheckOut(goal=c.goal_label, satisfied=c.satisfied, detail=c.detail)
+            for c in candidate.checks
+        ],
+        rows=[
+            RowCheckOut(
+                goal=r.goal_label, label=_row_label(r.kind, r.ability), satisfied=r.satisfied
+            )
+            for r in candidate.rows
+        ],
+    )
+
+
+def _closest_out(
+    closest: ClosestOption, natures: dict[str, float], items: dict[str, float]
+) -> ClosestOut:
+    return ClosestOut(
+        nature=_nature_rated(closest.nature.name, natures),
+        item=_item_rated(closest.item, items),
+        notation=_notation(_points(closest.option.spread)),
+        satisfied=list(closest.option.satisfied),
+        dropped=list(closest.option.dropped),
+    )
+
+
+async def candidates(session: AsyncSession, request: CandidateRequest) -> CandidatesOut:
+    """목표를 모두 만족하는 내 샘플 후보 (성격 × 도구 × 노력치)."""
+    snapshot = await _snapshot(session, request.format)
+    pokemon_id = request.build.pokemon_id
+    entry = await repo.entry_for(session, snapshot_id=snapshot.id, pokemon_id=pokemon_id)
+    if entry is None:
+        raise PokemonNotInSnapshotError(f"'{pokemon_id}' 는 활성 스냅샷에 없다")
+
+    notes = _Notes()
+    template = _my_build(request.build, notes)
+    _note_unmodeled_abilities(notes, template)
+    seen: set[str] = set()
+    goals = [_goal(goal_in, template, notes, seen) for goal_in in request.goals]
+
+    distribution = _distribution(entry.data)
+    nature_rates = {o.option_id: o.rate for o in distribution.natures}
+    item_rates = {o.option_id: o.rate for o in distribution.items}
+    catalog = seed.nature_catalog()
+    ordered = [o.option_id for o in distribution.natures if o.option_id in catalog.names()]
+    ordered += [key for key in catalog.names() if key not in ordered]
+    items = _item_options(pokemon_id, distribution, request.build.item, notes)
+
+    result: CandidateSearch = search(
+        _context(),
+        template,
+        goals,
+        natures=[catalog.get(key) for key in ordered],
+        items=items,
+        priority=_PRIORITIES[request.priority] if request.priority else None,
+    )
+    return CandidatesOut(
+        snapshot=_snapshot_out(snapshot),
+        attributions=_attributions(snapshot),
+        assumptions=notes.sentences(CANDIDATE_ASSUMPTIONS),
+        goals=[GoalOut(label=g.label, kind=g.kind.value) for g in goals],
+        candidates=[_candidate_out(c, nature_rates, item_rates) for c in result.candidates],
+        impossible=list(result.impossible),
+        closest=[_closest_out(c, nature_rates, item_rates) for c in result.closest],
+        rejected_by_verification=result.rejected_by_verification,
+    )
