@@ -293,9 +293,10 @@ class TestWeather:
     def test_both_mega_faster_evolves_first(
         self, catalog, charizard_speed, tyranitar_speed, expected
     ):
-        """양쪽 다 메가진화하면 빠른 쪽이 먼저 한다 (2026-12-10 사용자 확인) — 느린 쪽 날씨가 남는다.
+        """양쪽 다 메가진화하면 빠른 쪽이 먼저 한다 — 느린 쪽 날씨가 남는다.
 
         메가리자몽Y(가뭄)와 메가마기라스(모래날림). 둘 다 등장 특성에는 날씨가 없다.
+        사용자 확인 (2026-12-10).
         """
         (turn,) = resolve_first_turn(
             catalog,
