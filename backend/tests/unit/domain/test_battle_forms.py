@@ -97,6 +97,13 @@ class TestBasesAndForms:
         assert forms.forms_of("garchomp") == ("garchompmega", "garchompmegaz")
         assert forms.forms_of("pikachu") == ()
 
+    def test_mega_capable(self, forms):
+        """동등 분할 — 메가스톤 연결 있음 / 블레이드폼만 있음 / 지역 폼 / 보류 쌍만 있음."""
+        assert forms.is_mega_capable("salamence")
+        assert not forms.is_mega_capable("aegislash")
+        assert not forms.is_mega_capable("raichualola")
+        assert not forms.is_mega_capable("meowsticf")
+
     def test_bases_of_non_battle_form_fails_closed(self, forms):
         with pytest.raises(UnknownPokemon):
             forms.bases_of("salamence")

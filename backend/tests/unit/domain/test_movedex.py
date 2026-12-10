@@ -235,6 +235,12 @@ class TestLookup:
         with pytest.raises(UnknownMove):
             movedex.get("beak-blast")
 
+    def test_has_is_exact_match(self, movedex):
+        """동등 분할 — 있는 id / 대소문자만 다른 id / 없는 id."""
+        assert movedex.has("earthquake")
+        assert not movedex.has("Earthquake")
+        assert not movedex.has("hyperbeamofdoom")
+
     def test_lists_every_id_sorted(self, movedex, raw_data):
         ids = movedex.ids()
         assert set(ids) == set(raw_data["moves"])

@@ -151,6 +151,7 @@ class AbilityEffect:
     weather: Weather | None = None
     terrain: Terrain | None = None
     power_threshold: int | None = None
+    chip_denominator: int | None = None
     rank: int = 0
     field_wide: bool = False
     breakable: bool = False
@@ -250,6 +251,7 @@ def _lookup[V](table: Mapping[str, V], owner: str, field_name: str, raw: object)
 def _parse_effect(key: str, entry: Mapping[str, Any]) -> AbilityEffect:
     terrain_raw = entry.get("terrain")
     threshold = entry.get("power_threshold")
+    chip = entry.get("chip_denominator")
     return AbilityEffect(
         ability_id=key,
         name_en=str(entry.get("name_en", key)),
@@ -264,6 +266,7 @@ def _parse_effect(key: str, entry: Mapping[str, Any]) -> AbilityEffect:
         weather=_lookup(_WEATHER_BY_NAME, key, "weather", entry.get("weather")),
         terrain=None if terrain_raw is None else _parse_enum(Terrain, key, terrain_raw),
         power_threshold=None if threshold is None else int(threshold),
+        chip_denominator=None if chip is None else int(chip),
         rank=int(entry.get("rank", 0)),
         field_wide=bool(entry.get("field_wide", False)),
         breakable=bool(entry.get("breakable", False)),

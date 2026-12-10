@@ -146,6 +146,12 @@ class TestDataFile:
             "shellarmor",
         }
 
+    def test_disguise_chip_is_one_eighth(self, catalog):
+        """탈이 벗겨질 때 최대 HP 의 1/8 이 깎인다 (2026-12-10 사용자 확인)."""
+        effect = catalog.require("disguise")
+        assert effect.chip_denominator == 8
+        assert effect.source == "user-confirmed"
+
     def test_toxic_boost_is_marked_commonly_active(self, catalog):
         """쟝고 독폭주 — 기본은 끄고 켠 줄을 강조한다 (ADR-030, 2026-12-10 a안)."""
         effect = catalog.require("toxicboost")

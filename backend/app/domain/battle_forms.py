@@ -66,6 +66,13 @@ class BattleForms:
         except KeyError as error:
             raise UnknownPokemon(f"배틀 폼 목록에 없는 id: {form_id!r}") from error
 
+    def is_mega_capable(self, base_id: str) -> bool:
+        """이 기본 폼에 메가스톤 연결이 하나라도 있는가.
+
+        샘플 합성의 도구 개수 기준이다 (ADR-029).
+        """
+        return any(base == base_id for base, _ in self._links)
+
     def forms_of(self, base_id: str) -> tuple[str, ...]:
         """이 기본 폼이 될 수 있는 배틀 폼. 없으면 빈 튜플이다."""
         return tuple(sorted(form for form, bases in self._bases.items() if base_id in bases))

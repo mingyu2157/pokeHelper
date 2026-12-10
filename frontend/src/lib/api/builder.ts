@@ -1,0 +1,85 @@
+import type { components } from "@/types/api";
+import { API_BASE_URL, SERVER_API_BASE_URL } from "./config";
+
+/**
+ * 파티 빌더 API (ADR-029 B-1). 타입은 생성된 `src/types/api.ts` 만 참조한다 (CLAUDE.md 6장).
+ */
+export type BuildIn = components["schemas"]["BuildIn"];
+export type SpreadIn = components["schemas"]["SpreadIn"];
+export type BuildDefault = components["schemas"]["BuildDefaultOut"];
+export type Choice = components["schemas"]["ChoiceOut"];
+export type SpreadChoice = components["schemas"]["SpreadChoiceOut"];
+export type ThreatList = components["schemas"]["ThreatListOut"];
+export type ThreatDetail = components["schemas"]["ThreatDetailOut"];
+export type OpponentThreat = components["schemas"]["OpponentThreatOut"];
+export type SampleThreat = components["schemas"]["SampleThreatOut"];
+export type Scenario = components["schemas"]["ScenarioOut"];
+export type Attack = components["schemas"]["AttackOut"];
+export type Sample = components["schemas"]["SampleOut"];
+
+export class BuilderUnavailableError extends Error {}
+
+/** 백엔드가 돌려준 오류 문구. 422 는 "불가능한 샘플"이라 사용자에게 그대로 보여준다. */
+export class BuildRejectedError extends Error {}
+
+/** 서버 컴포넌트에서 호출한다 — 컨테이너 안 주소를 쓴다 (config.ts 머리말). */
+export async function fetchBuildDefault(pokemonId: string): Promise<BuildDefault> {
+  const response = await fetch(
+    `${SERVER_API_BASE_URL}/api/v1/builder/defaults/${encodeURIComponent(pokemonId)}`,
+    { cache: "no-store" },
+  );
+  // 404: 활성 스냅샷에 없음 / 422: 시드에 없는 id 이거나 배틀 전용 폼(메가 등).
+  // 어느 쪽이든 이 주소로는 빌더를 열 수 없으므로 페이지는 404 로 처리한다.
+  if (response.status === 404 || response.status === 422) {
+    throw new BuilderUnavailableError(`빌더를 열 수 없는 포켓몬이다 (HTTP ${response.status})`);
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return (await response.json()) as BuildDefault;
+}
+
+async function postJson<T>(path: string, body: unknown): Promise<T> {
+  const response = await fetch(`${API_BASE_URL}${path}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+  if (response.status === 422 || response.status === 404) {
+    const payload = (await response.json().catch(() => null)) as { detail?: unknown } | null;
+    const detail = typeof payload?.detail === "string" ? payload.detail : "요청을 처리할 수 없다";
+    throw new BuildRejectedError(detail);
+  }
+  if (response.status === 429) {
+    throw new BuildRejectedError("요청이 너무 많습니다. 잠시 뒤 다시 시도해 주세요.");
+  }
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  return (await response.json()) as T;
+}
+
+/** 브라우저에서 호출한다. */
+export function postThreats(build: BuildIn): Promise<ThreatList> {
+  return postJson<ThreatList>("/api/v1/builder/threats", { build });
+}
+
+export function postThreatDetail(build: BuildIn, opponentId: string): Promise<ThreatDetail> {
+  return postJson<ThreatDetail>(
+    `/api/v1/builder/threats/${encodeURIComponent(opponentId)}`,
+    { build },
+  );
+}
+
+/** HABCDS 표기 (CLAUDE.md 4장). 백엔드 `_notation` 과 같은 순서다. */
+export function notation(spread: SpreadIn): string {
+  const parts: [string, number | undefined][] = [
+    ["H", spread.hp],
+    ["A", spread.attack],
+    ["B", spread.defense],
+    ["C", spread.sp_attack],
+    ["D", spread.sp_defense],
+    ["S", spread.speed],
+  ];
+  return parts.map(([letter, value]) => (value ? `${letter}${value}` : "")).join("") || "-";
+}
