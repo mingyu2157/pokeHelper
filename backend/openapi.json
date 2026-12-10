@@ -630,6 +630,124 @@
         "title": "ClosestOut",
         "type": "object"
       },
+      "CoverOut": {
+        "description": "동료 샘플 하나 대 약점 하나. 첫 턴 대면과 교체 후 대면을 따로 싣는다.",
+        "properties": {
+          "duel_mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duel_order": {
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Duel Order",
+            "type": "string"
+          },
+          "duel_theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "확정타는 남은 HP 기준이다"
+          },
+          "face": {
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Face",
+            "type": "string"
+          },
+          "face_mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "face_order": {
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Face Order",
+            "type": "string"
+          },
+          "face_theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "교체로 받는 기술 — 상대 기술 중 가장 아픈 것"
+          },
+          "remaining_percent": {
+            "description": "그 기술을 최고 roll 로 맞고 남는 HP(%)",
+            "title": "Remaining Percent",
+            "type": "number"
+          },
+          "switch_in": {
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Switch In",
+            "type": "string"
+          },
+          "weakness": {
+            "description": "약점의 pokemon_id",
+            "title": "Weakness",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weakness",
+          "face",
+          "face_order",
+          "face_mine",
+          "face_theirs",
+          "switch_in",
+          "hit",
+          "remaining_percent",
+          "duel_order",
+          "duel_mine",
+          "duel_theirs"
+        ],
+        "title": "CoverOut",
+        "type": "object"
+      },
       "DefenderIn": {
         "description": "상대 방어 측. **보정 전 순수 실수치**다 — 랭크·도구는 제약의 별도 필드로 받는다.",
         "properties": {
@@ -1119,6 +1237,76 @@
         "title": "KnockoutIn",
         "type": "object"
       },
+      "MemberCheckOut": {
+        "description": "파티원 하나 대 상대 하나 — 그 파티원에게 가장 위협적인 샘플로 판정한다.",
+        "properties": {
+          "member": {
+            "description": "요청 members 의 순서 (0부터)",
+            "title": "Member",
+            "type": "integer"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "내가 가장 빨리 잡는 기술"
+          },
+          "order": {
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Order",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "win = 확실히 이김, contested = 난수·동속에 달림",
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut"
+          },
+          "theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "상대가 가장 빨리 잡는 기술"
+          },
+          "walled": {
+            "description": "확정 3타 이상 걸린다(또는 못 잡는다)",
+            "title": "Walled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "member",
+          "outcome",
+          "walled",
+          "order",
+          "sample",
+          "mine",
+          "theirs"
+        ],
+        "title": "MemberCheckOut",
+        "type": "object"
+      },
       "MetaOptionOut": {
         "description": "선택지 하나의 채용률.\n\n`rate` 가 null 인 경우가 있다 — 파트너는 순위만 주고 비율을 주지 않는다.\n0.0 으로 채우지 않는다.",
         "properties": {
@@ -1449,6 +1637,101 @@
         "title": "OutspeedIn",
         "type": "object"
       },
+      "PartyOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionOut"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "opponents_checked": {
+            "title": "Opponents Checked",
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          },
+          "targets": {
+            "description": "동료 후보를 판정한 약점 (메타 순위 상위)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "teammates": {
+            "description": "받아주는 약점이 많은 순",
+            "items": {
+              "$ref": "#/components/schemas/TeammateOut"
+            },
+            "title": "Teammates",
+            "type": "array"
+          },
+          "weaknesses": {
+            "description": "메타 순위 순",
+            "items": {
+              "$ref": "#/components/schemas/WeaknessOut"
+            },
+            "title": "Weaknesses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "snapshot",
+          "attributions",
+          "assumptions",
+          "opponents_checked",
+          "weaknesses",
+          "targets",
+          "teammates"
+        ],
+        "title": "PartyOut",
+        "type": "object"
+      },
+      "PartyRequest": {
+        "properties": {
+          "format": {
+            "default": "Singles",
+            "enum": [
+              "Singles",
+              "Doubles"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "약점을 찾을 메타 상위 포켓몬 수. 동료 후보도 이 범위에서 고른다.",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/BuildIn"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "title": "PartyRequest",
+        "type": "object"
+      },
       "PokemonMetaOut": {
         "description": "포켓몬 하나의 채용률 상세.",
         "properties": {
@@ -1716,7 +1999,8 @@
               "speed_tie_order",
               "entry_off",
               "later_on",
-              "blade_defense"
+              "blade_defense",
+              "switch_in"
             ],
             "title": "Kind",
             "type": "string"
@@ -2006,6 +2290,77 @@
         "title": "SurviveIn",
         "type": "object"
       },
+      "TeammateOut": {
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildIn",
+            "description": "파티에 넣을 때 그대로 쓰는 샘플"
+          },
+          "covered": {
+            "description": "대면이나 교체로 이기는 약점 수",
+            "title": "Covered",
+            "type": "integer"
+          },
+          "covers": {
+            "items": {
+              "$ref": "#/components/schemas/CoverOut"
+            },
+            "title": "Covers",
+            "type": "array"
+          },
+          "face_wins": {
+            "title": "Face Wins",
+            "type": "integer"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut",
+            "description": "이 포켓몬의 합성 샘플 중 가장 잘 받아주는 것"
+          },
+          "switch_wins": {
+            "title": "Switch Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "name_ko",
+          "rank",
+          "sample",
+          "build",
+          "covered",
+          "switch_wins",
+          "face_wins",
+          "covers"
+        ],
+        "title": "TeammateOut",
+        "type": "object"
+      },
       "ThreatDetailOut": {
         "properties": {
           "assumptions": {
@@ -2268,6 +2623,68 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WeaknessOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "face": {
+            "description": "대면 약점 — 확실히 이기는 파티원이 없다",
+            "title": "Face",
+            "type": "boolean"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut",
+            "description": "파티에 가장 위협적인 샘플. 동료를 이 샘플로 판정한다"
+          },
+          "wall": {
+            "description": "돌파 약점 — 모든 파티원이 확정 3타 이상 걸린다",
+            "title": "Wall",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "name_ko",
+          "rank",
+          "face",
+          "wall",
+          "sample",
+          "checks"
+        ],
+        "title": "WeaknessOut",
+        "type": "object"
       }
     }
   },
@@ -2372,6 +2789,48 @@
           }
         },
         "summary": "내 샘플 기본값",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
+    "/api/v1/builder/party": {
+      "post": {
+        "description": "파티원마다 메타 상위 포켓몬과 첫 턴 대면을 계산해, 확실히 이기는 파티원이 없거나 (대면 약점) 모두 확정 3타 이상 걸리는(돌파 약점) 상대를 찾는다. 그 약점을 첫 턴 대면이나 교체로 받아주는 동료 후보를 함께 낸다 (ADR-033).",
+        "operationId": "party_endpoint_api_v1_builder_party_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "파티 약점과 동료 후보",
         "tags": [
           "builder"
         ]
