@@ -30,6 +30,9 @@ class PokemonSpec:
     types: tuple[PokemonType, ...]
     base_stats: BaseStats
     abilities: tuple[str, ...]
+    # 배틀 중에만 되는 폼(메가진화·블레이드폼). 사용자가 직접 고르지 않는다 (ADR-031).
+    # 어느 기본 폼에서 변하는지는 여기 없다 — `battle_forms.BattleForms` 소관이다.
+    battle_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -50,6 +53,7 @@ class Pokedex:
                 types=tuple(_parse_type(showdown_id, t) for t in record["types"]),
                 base_stats=BaseStats(**record["base_stats"]),
                 abilities=tuple(record["abilities"]),
+                battle_only=bool(record.get("battle_only", False)),
             )
         return cls(_specs=specs)
 
@@ -62,6 +66,10 @@ class Pokedex:
 
     def ids(self) -> tuple[str, ...]:
         return tuple(sorted(self._specs))
+
+    def selectable_ids(self) -> tuple[str, ...]:
+        """사용자가 직접 고르는 폼만. 메가는 기본 폼 + 메가스톤으로 도달한다 (ADR-031)."""
+        return tuple(sorted(k for k, spec in self._specs.items() if not spec.battle_only))
 
 
 def _parse_type(showdown_id: str, raw: str) -> PokemonType:

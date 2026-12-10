@@ -104,6 +104,14 @@ class TestDataFile:
 REVIEWED_ALPHABET_NAMES: dict[str, str] = {
     # PokéAPI 공식 한국어 종 명칭. M-D 시즌에 처음 들어왔다 (사용자 확인 2026-12-05).
     "porygonz": "폴리곤Z",
+    # 메가진화 X/Y/Z. 메가 표기는 '메가+종명' 형식 (사용자 확인 2026-12-10, ADR-031).
+    "absolmegaz": "메가앱솔Z",
+    "charizardmegax": "메가리자몽X",
+    "charizardmegay": "메가리자몽Y",
+    "garchompmegaz": "메가한카리아스Z",
+    "lucariomegaz": "메가루카리오Z",
+    "raichumegax": "메가라이츄X",
+    "raichumegay": "메가라이츄Y",
 }
 
 

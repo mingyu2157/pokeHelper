@@ -169,3 +169,57 @@ class TestConstruction:
                     }
                 }
             )
+
+
+class TestBattleForms:
+    """데이터 불변식 + 골든 케이스 — 메가진화·블레이드폼 (ADR-031).
+
+    처음 생성기는 엔트리당 primary 폼만 받아 이 폼들이 통째로 빠졌다. 다시 빠지면
+    "메가보만다에게 확정 1타" 같은 위협을 계산할 수 없으므로 존재와 값을 고정한다.
+    종족값은 PokéAPI·Showdown 과 대조해 일치를 확인한 값이다 (2026-12-10).
+    어느 기본 폼에서 되는지는 `test_battle_forms.py` 소관이다.
+    """
+
+    @pytest.mark.parametrize(
+        ("showdown_id", "expected_stats", "expected_types"),
+        [
+            ("salamencemega", (95, 145, 130, 120, 90, 120), ("dragon", "flying")),
+            # 레전즈 Z-A 기원 메가. 타입도 바뀐다 (드래곤/땅 -> 드래곤).
+            ("garchompmegaz", (108, 130, 85, 141, 85, 151), ("dragon",)),
+            # 킬가르도는 실드폼이 기본이고, 공격하면 블레이드폼이 된다.
+            ("aegislashblade", (60, 140, 50, 140, 50, 60), ("steel", "ghost")),
+        ],
+    )
+    def test_known_battle_forms(self, pokedex, showdown_id, expected_stats, expected_types):
+        spec = pokedex.get(showdown_id)
+        stats = spec.base_stats
+        assert (
+            stats.hp,
+            stats.attack,
+            stats.defense,
+            stats.sp_attack,
+            stats.sp_defense,
+            stats.speed,
+        ) == expected_stats
+        assert tuple(t.value for t in spec.types) == expected_types
+        assert spec.battle_only
+
+    def test_battle_form_count(self, pokedex):
+        """메가 85 + 블레이드폼 1. 줄면 생성기가 다시 폼을 흘린 것이다."""
+        assert sum(pokedex.get(k).battle_only for k in pokedex.ids()) == 86
+
+
+class TestSelectable:
+    """동등 분할 — 고를 수 있는 폼 / 배틀 폼 두 클래스를 나눠 확인한다."""
+
+    def test_battle_forms_are_not_selectable(self, pokedex):
+        selectable = set(pokedex.selectable_ids())
+        assert "salamence" in selectable
+        assert "salamencemega" not in selectable
+        assert "aegislash" in selectable
+        assert "aegislashblade" not in selectable
+
+    def test_selectable_plus_battle_forms_is_everything(self, pokedex):
+        battle = {k for k in pokedex.ids() if pokedex.get(k).battle_only}
+        assert set(pokedex.selectable_ids()) | battle == set(pokedex.ids())
+        assert not set(pokedex.selectable_ids()) & battle

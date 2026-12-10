@@ -75,3 +75,10 @@ class NameNotMapped(DomainError):
 
 class DuplicateNameMapping(DomainError):
     """한 한글명이 두 개 이상의 id 에 걸려 있다. 양방향 유일성 위반이다."""
+
+
+class UnresolvedBattleForm(DomainError):
+    """메가스톤으로 무엇이 되는지 출처끼리 맞지 않아 연결을 보류한 (기본 폼, 메가스톤) 쌍이다.
+
+    "메가진화 안 함"으로 계산하면 조용히 틀린다. 모른다고 말한다 (ADR-031).
+    """
