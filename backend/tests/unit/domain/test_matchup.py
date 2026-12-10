@@ -1,0 +1,271 @@
+"""대면 계산 테스트 (ADR-029 B-1b)."""
+
+import json
+from pathlib import Path
+
+import pytest
+
+from app.domain.abilities import AbilityCatalog
+from app.domain.damage import calculate
+from app.domain.effort import EffortSpread
+from app.domain.items import ItemCatalog
+from app.domain.matchup import (
+    ME,
+    THEM,
+    UNREACHABLE_HITS,
+    BattleBuild,
+    MatchupContext,
+    ScenarioKind,
+    best_hits,
+    evaluate,
+    knockout,
+    threat_key,
+)
+from app.domain.models import Attacker, Defender, MoveCategory, MoveSpec
+from app.domain.movedex import MoveDex
+from app.domain.nature import NatureCatalog
+from app.domain.pokedex import Pokedex
+from app.domain.speed import TurnOrder
+from app.domain.typechart import PokemonType as T
+from app.domain.typechart import TypeChart
+
+DATA = Path(__file__).resolve().parents[3] / "data"
+
+
+def _load(name):
+    with (DATA / name).open(encoding="utf-8") as file:
+        return json.load(file)
+
+
+@pytest.fixture(scope="module")
+def context():
+    abilities = _load("abilities.json")
+    return MatchupContext(
+        chart=TypeChart.from_mapping(_load("typechart.json")["chart"]),
+        abilities=AbilityCatalog.from_mapping(abilities["abilities"], abilities["terrains"]),
+        pokedex=Pokedex.from_mapping(_load("pokemon.json")["pokemon"]),
+    )
+
+
+@pytest.fixture(scope="module")
+def moves():
+    return MoveDex.from_mapping(_load("moves.json")["moves"])
+
+
+@pytest.fixture(scope="module")
+def natures():
+    return NatureCatalog.from_mapping(_load("natures.json")["natures"])
+
+
+@pytest.fixture(scope="module")
+def items():
+    return ItemCatalog.from_mapping(_load("items.json")["items"])
+
+
+PHYSICAL = EffortSpread(hp=2, attack=32, speed=32)
+
+
+@pytest.fixture(scope="module")
+def build(context, moves, natures, items):
+    def make(pokemon, nature, ability, move_ids, *, mega=None, item=None, spread=PHYSICAL):
+        return BattleBuild(
+            entry=context.pokedex.get(pokemon),
+            spread=spread,
+            nature=natures.get(nature),
+            ability=ability,
+            moves=tuple(moves.get(m) for m in move_ids),
+            item=items.get(item) if item else None,
+            mega=context.pokedex.get(mega) if mega else None,
+        )
+
+    return make
+
+
+@pytest.fixture(scope="module")
+def mega_salamence(build):
+    return build("salamence", "adamant", "intimidate", ["doubleedge"], mega="salamencemega")
+
+
+@pytest.fixture(scope="module")
+def garchomp(build):
+    return build("garchomp", "jolly", "roughskin", ["earthquake", "dragonclaw"])
+
+
+# ---------------------------------------------------------------------------
+# 확정타
+# ---------------------------------------------------------------------------
+
+
+class TestKnockout:
+    def test_matches_damage_summary_without_special_rules(self, context):
+        """백투백 테스트 — 특수 규칙이 없으면 `damage.calculate()` 의 판정과 같다."""
+        result = calculate(
+            context.chart,
+            Attacker(attack_stat=150, special_attack_stat=150, types=(T.NORMAL,)),
+            Defender(defense_stat=100, special_defense_stat=100, hp_stat=150, types=(T.NORMAL,)),
+            MoveSpec(power=90, move_type=T.NORMAL, category=MoveCategory.PHYSICAL),
+        )
+        ours = knockout(result.rolls, result.rolls, 150)
+        assert ours.summary == result.ko_summary
+        assert (ours.hits_min, ours.hits_max) == (result.hits_to_ko_min, result.hits_to_ko_max)
+        assert ours.ohko_chance == result.ohko_chance
+
+    def test_first_hit_reduction(self):
+        """멀티스케일 — 첫 타 50, 이후 100. HP 100 이면 2타 (첫 타도 100 이면 1타)."""
+        assert knockout((50,) * 16, (100,) * 16, 100).summary == "확정 2타"
+        assert knockout((100,) * 16, (100,) * 16, 100).summary == "확정 1타"
+
+    @pytest.mark.parametrize(("roll", "expected"), [(100, "확정 2타"), (99, "확정 2타")])
+    def test_sturdy_boundary(self, roll, expected):
+        """경계값 분석 — 옹골참은 HP 이상이든 HP−1 이든 첫 타를 버틴다."""
+        outcome = knockout((roll,) * 16, (roll,) * 16, 100, survives_from_full=True)
+        assert outcome.summary == expected
+        assert outcome.ohko_chance == 0.0
+
+    def test_disguise_chip(self):
+        """탈 — 첫 공격은 1/8(20)만 깎이고 이후 70씩: 160 → 140 → 2타 더 = 3타."""
+        outcome = knockout((150,) * 16, (70,) * 16, 160, first_hit_fixed=20)
+        assert (outcome.hits_min, outcome.hits_max) == (3, 3)
+
+    def test_min_and_max_roll(self):
+        """최소·최대 roll 을 둘 다 본다 — 최고 roll 로 1타, 최저 roll 로 2타면 난수 1타.
+
+        roll 85~100 중 HP 95 이상은 95·96·97·98·99·100 의 6개 → 6/16 = 37.5%.
+        """
+        rolls = tuple(range(85, 101))
+        outcome = knockout(rolls, rolls, 95)
+        assert (outcome.hits_min, outcome.hits_max) == (1, 2)
+        assert outcome.summary == "난수 1타 (37.5%)"
+
+    def test_immune(self):
+        assert knockout((0,) * 16, (0,) * 16, 100).summary == "효과 없음"
+
+
+# ---------------------------------------------------------------------------
+# 대면
+# ---------------------------------------------------------------------------
+
+
+class TestMegaSalamenceVsGarchomp:
+    """손으로 검산한 대면. 기댓값의 근거를 독스트링에 남긴다.
+
+    - 메가보만다 고집 A32: 공격 floor((145+20+32)×1.1)=216, 스피드 120+20+32=172, 방어 150, HP 172
+    - 한카리아스 명랑 A32 S32: 공격 182, 스피드 floor(154×1.1)=169, 방어 115, HP 185
+    """
+
+    @pytest.fixture(scope="class")
+    def result(self, context, mega_salamence, garchomp):
+        return evaluate(context, mega_salamence, garchomp)
+
+    def test_speed(self, result):
+        assert (result.base.my_speed, result.base.their_speed) == (172, 169)
+        assert result.base.order is TurnOrder.FASTER
+
+    def test_aerilate_double_edge(self, result):
+        """기초 floor(floor(22×120×216/115)/50)+2 = 101, 자속 1.5 × 스카이스킨 1.2.
+
+        최저 floor(101×1.8×0.85)=154, 최고 floor(101×1.8)=181 → HP 185 에 확정 2타.
+        """
+        (line,) = result.base.mine
+        assert line.move_type is T.FLYING
+        assert "aerilate" in line.applied
+        assert (round(line.min_percent * 185 / 100), round(line.max_percent * 185 / 100)) == (
+            154,
+            181,
+        )
+        assert line.knockout.summary == "확정 2타"
+
+    def test_intimidate_lowers_garchomp(self, result):
+        """위협 −1: 공격 182 → 121. 기초 floor(floor(22×80×121/150)/50)+2 = 30, ×3.0.
+
+        최저 floor(30×3×0.85)=76, 최고 90.
+        """
+        earthquake, dragon_claw = result.base.theirs
+        assert earthquake.knockout.summary == "효과 없음"  # 메가보만다는 비행타입
+        assert (
+            round(dragon_claw.min_percent * 172 / 100),
+            round(dragon_claw.max_percent * 172 / 100),
+        ) == (76, 90)
+
+    def test_entry_off_row(self, result):
+        """위협이 꺼진 줄 — 공격 182, 기초 44, 최저 floor(44×3×0.85)=112, 최고 132."""
+        (off,) = [s for s in result.scenarios if s.kind is ScenarioKind.ENTRY_OFF]
+        _, dragon_claw = off.theirs
+        assert round(dragon_claw.max_percent * 172 / 100) == 132
+        assert round(dragon_claw.min_percent * 172 / 100) == 112
+
+    def test_base_row_first(self, result):
+        assert result.scenarios[0].kind is ScenarioKind.BASE
+
+
+class TestAlternateRows:
+    def test_toxic_boost_later_row(self, context, build, garchomp):
+        """메타모픽 관계 — 독폭주를 켠 줄의 데미지는 기본 줄보다 크다."""
+        zangoose = build("zangoose", "jolly", "toxicboost", ["facade"])
+        result = evaluate(context, garchomp, zangoose)
+        (later,) = [s for s in result.scenarios if s.kind is ScenarioKind.LATER_ON]
+        assert (later.side, later.ability) == (THEM, "toxicboost")
+        assert later.theirs[0].max_percent > result.base.theirs[0].max_percent * 1.9
+
+    def test_blade_defense_row(self, context, build, garchomp):
+        """킬가르도가 블레이드폼(방어 50)으로 맞으면 실드폼(방어 140)보다 많이 들어간다."""
+        aegislash = build(
+            "aegislash",
+            "quiet",
+            "stancechange",
+            ["shadowball"],
+            spread=EffortSpread(hp=32, sp_attack=32),
+        )
+        result = evaluate(context, garchomp, aegislash)
+        (blade,) = [s for s in result.scenarios if s.kind is ScenarioKind.BLADE_DEFENSE]
+        assert blade.side == THEM
+        assert blade.mine[0].max_percent > result.base.mine[0].max_percent * 2
+
+    def test_no_alternate_rows_without_triggers(self, context, build, garchomp):
+        other = build("garchomp", "adamant", "roughskin", ["dragonclaw"])
+        result = evaluate(context, garchomp, other)
+        assert [s.kind for s in result.scenarios] == [ScenarioKind.BASE]
+
+
+class TestDefenderRules:
+    def test_disguise_takes_an_extra_hit(self, context, build, garchomp):
+        mimikyu = build("mimikyu", "jolly", "disguise", ["playrough"])
+        result = evaluate(context, garchomp, mimikyu)
+        earthquake, dragon_claw = result.base.mine
+        assert dragon_claw.knockout.summary == "효과 없음"  # 페어리타입
+        assert earthquake.knockout.hits_min >= 2
+        assert earthquake.knockout.ohko_chance == 0.0
+
+    def test_multiscale_first_hit_only(self, context, build, garchomp):
+        """멀티스케일은 첫 타만 반감 — 퍼센트는 첫 타 기준이라 반감된 값이 보인다."""
+        dragonite = build("dragonite", "adamant", "multiscale", ["extremespeed"])
+        with_scale = evaluate(context, garchomp, dragonite).base.mine[1]
+        without = evaluate(
+            context, garchomp, build("dragonite", "adamant", "innerfocus", ["extremespeed"])
+        ).base.mine[1]
+        assert with_scale.max_percent < without.max_percent * 0.51
+
+
+class TestThreatKey:
+    def test_threat_order(self, context, mega_salamence, garchomp, build):
+        """한카리아스의 지진은 메가보만다에 무효지만 드래곤클로는 들어간다 — 타수는 유한하다."""
+        scenario = evaluate(context, mega_salamence, garchomp).base
+        their_hits, order_rank, my_hits = threat_key(scenario)
+        assert their_hits == best_hits(scenario.theirs) < UNREACHABLE_HITS
+        assert order_rank == 2  # 내가 빠르다
+        assert my_hits == -2
+
+    def test_unreachable_when_every_move_is_immune(self, context, build):
+        me = build(
+            "rotomwash", "modest", "levitate", ["thunderbolt"], spread=EffortSpread(sp_attack=32)
+        )
+        them = build("garchomp", "jolly", "roughskin", ["earthquake"])
+        scenario = evaluate(context, me, them).base
+        assert best_hits(scenario.theirs) == UNREACHABLE_HITS
+        assert scenario.mine[0].knockout.summary == "효과 없음"  # 전기 → 땅 무효
+
+
+def test_sides_are_indexed(context, mega_salamence, garchomp):
+    scenario = evaluate(context, mega_salamence, garchomp).base
+    assert ME == 0 and THEM == 1
+    assert len(scenario.mine) == 1 and len(scenario.theirs) == 2
