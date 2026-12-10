@@ -176,29 +176,21 @@ class TestBattleForms:
 
     처음 생성기는 엔트리당 primary 폼만 받아 이 폼들이 통째로 빠졌다. 다시 빠지면
     "메가보만다에게 확정 1타" 같은 위협을 계산할 수 없으므로 존재와 값을 고정한다.
-    종족값은 PokéAPI 와 대조해 일치를 확인한 값이다 (2026-12-10).
+    종족값은 PokéAPI·Showdown 과 대조해 일치를 확인한 값이다 (2026-12-10).
+    어느 기본 폼에서 되는지는 `test_battle_forms.py` 소관이다.
     """
 
     @pytest.mark.parametrize(
-        ("showdown_id", "expected_stats", "expected_types", "base_forms"),
+        ("showdown_id", "expected_stats", "expected_types"),
         [
-            ("salamencemega", (95, 145, 130, 120, 90, 120), ("dragon", "flying"), ("salamence",)),
+            ("salamencemega", (95, 145, 130, 120, 90, 120), ("dragon", "flying")),
             # 레전즈 Z-A 기원 메가. 타입도 바뀐다 (드래곤/땅 -> 드래곤).
-            ("garchompmegaz", (108, 130, 85, 141, 85, 151), ("dragon",), ("garchomp",)),
+            ("garchompmegaz", (108, 130, 85, 141, 85, 151), ("dragon",)),
             # 킬가르도는 실드폼이 기본이고, 공격하면 블레이드폼이 된다.
-            ("aegislashblade", (60, 140, 50, 140, 50, 60), ("steel", "ghost"), ("aegislash",)),
-            # 두 기본 폼이 같은 메가가 된다.
-            (
-                "greninjamega",
-                (72, 125, 77, 133, 81, 142),
-                ("water", "dark"),
-                ("greninja", "greninjabond"),
-            ),
+            ("aegislashblade", (60, 140, 50, 140, 50, 60), ("steel", "ghost")),
         ],
     )
-    def test_known_battle_forms(
-        self, pokedex, showdown_id, expected_stats, expected_types, base_forms
-    ):
+    def test_known_battle_forms(self, pokedex, showdown_id, expected_stats, expected_types):
         spec = pokedex.get(showdown_id)
         stats = spec.base_stats
         assert (
@@ -210,23 +202,11 @@ class TestBattleForms:
             stats.speed,
         ) == expected_stats
         assert tuple(t.value for t in spec.types) == expected_types
-        assert spec.base_forms == base_forms
-        assert spec.is_battle_form
+        assert spec.battle_only
 
-    def test_every_base_form_exists_and_is_selectable(self, pokedex):
-        for showdown_id in pokedex.ids():
-            for base_id in pokedex.get(showdown_id).base_forms:
-                assert not pokedex.get(base_id).is_battle_form, f"{showdown_id} -> {base_id}"
-
-    def test_mega_stats_total_is_base_plus_100(self, pokedex):
-        """메가진화는 종족값 합이 정확히 100 오른다. 다른 폼의 값을 잘못 집으면 깨진다."""
-        for showdown_id in pokedex.ids():
-            spec = pokedex.get(showdown_id)
-            if not spec.form_kind.startswith("Mega"):
-                continue
-            for base_id in spec.base_forms:
-                base = pokedex.get(base_id)
-                assert _total(spec) == _total(base) + 100, f"{showdown_id} vs {base_id}"
+    def test_battle_form_count(self, pokedex):
+        """메가 85 + 블레이드폼 1. 줄면 생성기가 다시 폼을 흘린 것이다."""
+        assert sum(pokedex.get(k).battle_only for k in pokedex.ids()) == 86
 
 
 class TestSelectable:
@@ -240,20 +220,6 @@ class TestSelectable:
         assert "aegislashblade" not in selectable
 
     def test_selectable_plus_battle_forms_is_everything(self, pokedex):
-        battle = {k for k in pokedex.ids() if pokedex.get(k).is_battle_form}
+        battle = {k for k in pokedex.ids() if pokedex.get(k).battle_only}
         assert set(pokedex.selectable_ids()) | battle == set(pokedex.ids())
         assert not set(pokedex.selectable_ids()) & battle
-
-    def test_battle_forms_of_lists_every_mega(self, pokedex):
-        assert pokedex.battle_forms_of("charizard") == ("charizardmegax", "charizardmegay")
-        assert pokedex.battle_forms_of("garchomp") == ("garchompmega", "garchompmegaz")
-        assert pokedex.battle_forms_of("pikachu") == ()
-
-    def test_battle_forms_of_unknown_fails_closed(self, pokedex):
-        with pytest.raises(UnknownPokemon):
-            pokedex.battle_forms_of("mystery")
-
-
-def _total(spec: PokemonSpec) -> int:
-    s = spec.base_stats
-    return s.hp + s.attack + s.defense + s.sp_attack + s.sp_defense + s.speed

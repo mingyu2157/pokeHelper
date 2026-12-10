@@ -1,7 +1,8 @@
-# ADR-031: 메가진화·블레이드폼을 마스터 시드에 넣고, 메가스톤 연결은 Showdown 에서 받는다
+# ADR-031: 메가진화·블레이드폼을 마스터 시드에 넣고, 기본 폼 관계와 메가스톤 연결은 Showdown 에서 받는다
 
 - 상태: 채택 (2026-12-10)
-- 관련: Phase 5 파티 빌더 B-0a, `scripts/generate_pokemon.py`, `domain/pokedex.py`
+- 관련: Phase 5 파티 빌더 B-0a, `scripts/generate_pokemon.py`, `scripts/generate_battle_forms.py`,
+  `domain/pokedex.py`, `domain/battle_forms.py`
 - 관련 결정: [ADR-005](005-name-mapping-defense.md) (이름 매핑 방어선), [ADR-009](009-move-data-source.md)
   (기술 수치는 Showdown 파생 금지), [ADR-029](029-builder-before-matchup.md) (상대 샘플 합성)
 
@@ -36,21 +37,26 @@
 - B안: 숨기고 "보만다 + 보만다나이트"로만 도달하게 한다. 게임에서 고르는 방식과 같다.
 
 ### 3. 메가스톤 연결 출처
-- A안: Showdown `items.js` 의 `megaStone` 필드. ZA 메가스톤까지 93개가 연결돼 있다
-  (예: `garchompitez → {Garchomp: "Garchomp-Mega-Z"}`).
+- A안: Showdown `items.js` 의 `megaStone` 필드. ZA 메가스톤까지 93개가 `{기본 폼: 메가 폼}` 짝으로
+  적혀 있다 (예: `garchompitez → {Garchomp: "Garchomp-Mega-Z"}`).
   - ADR-009 가 Showdown 을 막은 이유는 **기술 수치**가 챔피언스와 다르기 때문이었다.
     이건 "어느 돌이 어느 폼"이라는 신원 정보라 그 이유가 해당하지 않는다.
 - B안: 93개를 손으로 정리해 검수받는다.
 
 ## 결정
 
-- 범위: **B안.** 배틀 폼 86개를 전부 넣는다.
-  - 새 필드 `base_forms` 에 어느 기본 폼에서 변하는지 적는다.
-  - 같은 메가가 여러 엔트리에 실려 있으면 내용이 같은지 확인하고 `base_forms` 에 모은다.
-    예: 개굴닌자·유대변화 개굴닌자 → 메가개굴닌자.
-- 선택 목록: **B안.** `base_forms` 가 있는 항목은 선택 목록(`selectable_ids`)에서 뺀다.
-- 메가스톤 연결: **A안.** ID 정확 일치로만 조인하고, 어긋나면 보류한다.
-- 배틀 폼의 learnset: 기본 폼의 learnset 을 물려받는다. 기본 폼이 여럿이면 합집합을 쓴다.
+- 범위: **B안.** 배틀 폼 86개를 전부 `pokemon.json` 에 넣고 `battle_only: true` 로 표시한다.
+  종족값·타입·특성만 championsbattledata 에서 받는다.
+- 선택 목록: **B안.** `battle_only` 항목은 선택 목록(`selectable_ids`)에서 뺀다.
+- 메가스톤 연결: **A안.** 결과는 `battle_forms.json` 에 담고, 도메인 `BattleForms` 가 조회한다.
+  - **어느 기본 폼에서 되는지**도 Showdown 에서 받는다. 메가는 `items.js` 의 `megaStone`,
+    블레이드폼은 `pokedex.json` 의 `battleOnly` 를 쓴다.
+    championsbattledata 는 이 관계를 구분하지 않는다(아래 "결과").
+  - id 정확 일치로만 조인하고, 잇는 폼마다 **종족값·타입·특성을 우리 시드와 대조**한다.
+  - 예외는 싸리용 하나다. championsbattledata 가 세 모습의 메가를 하나로 묶어서, 별칭
+    `SHOWDOWN_FORM_ALIASES` 로 셋을 하나에 잇는다. 이것도 대조를 통과해야 한다.
+  - 잇지 못한 (기본 폼, 메가스톤) 쌍은 `unresolved` 에 남긴다. 도메인은 그 쌍을 조회하면 예외를 낸다.
+- 배틀 폼의 learnset: 위에서 정한 기본 폼의 learnset 을 물려받는다. 기본 폼이 여럿이면 합집합을 쓴다.
 - 한글명: **`메가+종명` 형식**(`메가보만다`, `메가리자몽X`)을 쓴다.
   - 기존 폼 형식 `종명(폼)` 을 쓰면 `눈설왕(메가눈설왕)` 이 되어 쓰지 않았다.
   - 블레이드폼은 기존 `킬가르도(실드폼)` 과 짝을 맞춰 `킬가르도(블레이드폼)` 으로 쓴다.
@@ -74,9 +80,10 @@
 
 - **검수 부담.** 86개를 한 번에 검수했다. 메타에 안 나오는 메가까지 포함한다.
 - **챔피언스 데이터가 Showdown 과 다른 곳은 연결하지 못한다.**
-  - 싸리용: championsbattledata 는 세 모습의 메가를 하나로 묶고, Showdown 은 셋으로 나눈다.
-  - 냐오닉스 암컷: championsbattledata 는 수컷 메가로, Showdown 은 암컷 메가로 연결한다.
-  - 둘 다 연결표에서 보류로 남는다(상위 50 밖).
+  - 냐오닉스 암컷: Showdown 은 암컷 전용 메가를 따로 두는데, championsbattledata 에는 메가냐오닉스가
+    하나뿐이다. 보류로 남는다(상위 50 밖).
+- **기본 폼 관계는 본가 기준 데이터(Showdown)를 따른다.** 챔피언스에서만 다르게 허용하는 조합이
+  있다면 이 데이터로는 알 수 없다.
 - **메가싸리용은 모습 구분이 없다.** 우리 데이터에서 세 모습이 같은 메가 하나로 간다.
   PokéAPI 대조는 `tatsugiri-curly-mega`(젖힌모습)와 했고 종족값·타입·특성이 같았다.
 
@@ -89,4 +96,17 @@
 
 ## 결과
 
-(B-1 위협 목록 구현 후 채운다)
+**구현 중 발견 (2026-12-10): 첫 구현이 기본 폼을 잘못 추론했다.**
+- 처음에는 "그 배틀 폼이 실린 championsbattledata 엔트리 = 기본 폼"으로 `pokemon.json` 에
+  `base_forms` 를 적었다. 그런데 `summary.forms` 는 같은 종의 **형제 폼을 엔트리마다 똑같이** 싣는다.
+- 그 결과 틀린 연결이 생겼다.
+  - 알로라 라이츄 → 메가라이츄X/Y
+  - 가라르 야도란 → 메가야도란
+  - 냐오닉스 암컷 → 메가냐오닉스
+- 이 연결로 메가 폼 learnset 에 지역 폼의 기술이 섞여 들어갔다.
+- 메가스톤 연결표 생성기가 Showdown 짝과 대조하다가 실패해 드러났다. 그 뒤 기본 폼 관계를 Showdown
+  에서 받도록 바꿨다(위 결정은 바꾼 뒤의 내용이다).
+- "메가 종족값 합 = 기본 폼 + 100" 불변식은 이 오류를 잡지 못했다. 알로라 라이츄와 라이츄는 합이 같다.
+  그래서 회귀 테스트를 따로 두었다.
+
+(B-1 위협 목록 구현 후 이어서 채운다)

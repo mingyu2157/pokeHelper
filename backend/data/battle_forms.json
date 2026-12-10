@@ -1,0 +1,808 @@
+{
+  "_meta": {
+    "source": [
+      "https://play.pokemonshowdown.com/data/items.js",
+      "https://play.pokemonshowdown.com/data/pokedex.json"
+    ],
+    "generated_by": "backend/scripts/generate_battle_forms.py",
+    "keys": {
+      "forms": "배틀 폼 id -> 기본 폼 id 목록",
+      "mega_stones": "메가스톤 id -> {기본 폼 id: 메가 폼 id}",
+      "unresolved": "'기본 폼|메가스톤' -> 연결을 보류한 사유"
+    },
+    "note": "id 정확 일치로만 조인하고 종족값·타입·특성을 대조했다 (CLAUDE.md 8-4). championsbattledata 는 기본 폼 관계를 구분하지 않아 Showdown 을 쓴다 (ADR-031). unresolved 쌍을 조회하면 도메인이 예외를 낸다 — '메가진화 안 함'으로 계산하면 조용히 틀린다.",
+    "forms": 86,
+    "stones": 85,
+    "pairs": 88,
+    "unresolved": 1
+  },
+  "forms": {
+    "abomasnowmega": {
+      "bases": [
+        "abomasnow"
+      ],
+      "kind": "mega"
+    },
+    "absolmega": {
+      "bases": [
+        "absol"
+      ],
+      "kind": "mega"
+    },
+    "absolmegaz": {
+      "bases": [
+        "absol"
+      ],
+      "kind": "mega"
+    },
+    "aegislashblade": {
+      "bases": [
+        "aegislash"
+      ],
+      "kind": "form_change"
+    },
+    "aerodactylmega": {
+      "bases": [
+        "aerodactyl"
+      ],
+      "kind": "mega"
+    },
+    "aggronmega": {
+      "bases": [
+        "aggron"
+      ],
+      "kind": "mega"
+    },
+    "alakazammega": {
+      "bases": [
+        "alakazam"
+      ],
+      "kind": "mega"
+    },
+    "altariamega": {
+      "bases": [
+        "altaria"
+      ],
+      "kind": "mega"
+    },
+    "ampharosmega": {
+      "bases": [
+        "ampharos"
+      ],
+      "kind": "mega"
+    },
+    "audinomega": {
+      "bases": [
+        "audino"
+      ],
+      "kind": "mega"
+    },
+    "banettemega": {
+      "bases": [
+        "banette"
+      ],
+      "kind": "mega"
+    },
+    "barbaraclemega": {
+      "bases": [
+        "barbaracle"
+      ],
+      "kind": "mega"
+    },
+    "baxcaliburmega": {
+      "bases": [
+        "baxcalibur"
+      ],
+      "kind": "mega"
+    },
+    "beedrillmega": {
+      "bases": [
+        "beedrill"
+      ],
+      "kind": "mega"
+    },
+    "blastoisemega": {
+      "bases": [
+        "blastoise"
+      ],
+      "kind": "mega"
+    },
+    "blazikenmega": {
+      "bases": [
+        "blaziken"
+      ],
+      "kind": "mega"
+    },
+    "cameruptmega": {
+      "bases": [
+        "camerupt"
+      ],
+      "kind": "mega"
+    },
+    "chandeluremega": {
+      "bases": [
+        "chandelure"
+      ],
+      "kind": "mega"
+    },
+    "charizardmegax": {
+      "bases": [
+        "charizard"
+      ],
+      "kind": "mega"
+    },
+    "charizardmegay": {
+      "bases": [
+        "charizard"
+      ],
+      "kind": "mega"
+    },
+    "chesnaughtmega": {
+      "bases": [
+        "chesnaught"
+      ],
+      "kind": "mega"
+    },
+    "chimechomega": {
+      "bases": [
+        "chimecho"
+      ],
+      "kind": "mega"
+    },
+    "clefablemega": {
+      "bases": [
+        "clefable"
+      ],
+      "kind": "mega"
+    },
+    "crabominablemega": {
+      "bases": [
+        "crabominable"
+      ],
+      "kind": "mega"
+    },
+    "delphoxmega": {
+      "bases": [
+        "delphox"
+      ],
+      "kind": "mega"
+    },
+    "dragalgemega": {
+      "bases": [
+        "dragalge"
+      ],
+      "kind": "mega"
+    },
+    "dragonitemega": {
+      "bases": [
+        "dragonite"
+      ],
+      "kind": "mega"
+    },
+    "drampamega": {
+      "bases": [
+        "drampa"
+      ],
+      "kind": "mega"
+    },
+    "eelektrossmega": {
+      "bases": [
+        "eelektross"
+      ],
+      "kind": "mega"
+    },
+    "emboarmega": {
+      "bases": [
+        "emboar"
+      ],
+      "kind": "mega"
+    },
+    "excadrillmega": {
+      "bases": [
+        "excadrill"
+      ],
+      "kind": "mega"
+    },
+    "falinksmega": {
+      "bases": [
+        "falinks"
+      ],
+      "kind": "mega"
+    },
+    "feraligatrmega": {
+      "bases": [
+        "feraligatr"
+      ],
+      "kind": "mega"
+    },
+    "floettemega": {
+      "bases": [
+        "floetteeternal"
+      ],
+      "kind": "mega"
+    },
+    "froslassmega": {
+      "bases": [
+        "froslass"
+      ],
+      "kind": "mega"
+    },
+    "gallademega": {
+      "bases": [
+        "gallade"
+      ],
+      "kind": "mega"
+    },
+    "garchompmega": {
+      "bases": [
+        "garchomp"
+      ],
+      "kind": "mega"
+    },
+    "garchompmegaz": {
+      "bases": [
+        "garchomp"
+      ],
+      "kind": "mega"
+    },
+    "gardevoirmega": {
+      "bases": [
+        "gardevoir"
+      ],
+      "kind": "mega"
+    },
+    "gengarmega": {
+      "bases": [
+        "gengar"
+      ],
+      "kind": "mega"
+    },
+    "glaliemega": {
+      "bases": [
+        "glalie"
+      ],
+      "kind": "mega"
+    },
+    "glimmoramega": {
+      "bases": [
+        "glimmora"
+      ],
+      "kind": "mega"
+    },
+    "golisopodmega": {
+      "bases": [
+        "golisopod"
+      ],
+      "kind": "mega"
+    },
+    "golurkmega": {
+      "bases": [
+        "golurk"
+      ],
+      "kind": "mega"
+    },
+    "greninjamega": {
+      "bases": [
+        "greninja",
+        "greninjabond"
+      ],
+      "kind": "mega"
+    },
+    "gyaradosmega": {
+      "bases": [
+        "gyarados"
+      ],
+      "kind": "mega"
+    },
+    "hawluchamega": {
+      "bases": [
+        "hawlucha"
+      ],
+      "kind": "mega"
+    },
+    "heatranmega": {
+      "bases": [
+        "heatran"
+      ],
+      "kind": "mega"
+    },
+    "heracrossmega": {
+      "bases": [
+        "heracross"
+      ],
+      "kind": "mega"
+    },
+    "houndoommega": {
+      "bases": [
+        "houndoom"
+      ],
+      "kind": "mega"
+    },
+    "kangaskhanmega": {
+      "bases": [
+        "kangaskhan"
+      ],
+      "kind": "mega"
+    },
+    "latiasmega": {
+      "bases": [
+        "latias"
+      ],
+      "kind": "mega"
+    },
+    "latiosmega": {
+      "bases": [
+        "latios"
+      ],
+      "kind": "mega"
+    },
+    "lopunnymega": {
+      "bases": [
+        "lopunny"
+      ],
+      "kind": "mega"
+    },
+    "lucariomega": {
+      "bases": [
+        "lucario"
+      ],
+      "kind": "mega"
+    },
+    "lucariomegaz": {
+      "bases": [
+        "lucario"
+      ],
+      "kind": "mega"
+    },
+    "malamarmega": {
+      "bases": [
+        "malamar"
+      ],
+      "kind": "mega"
+    },
+    "manectricmega": {
+      "bases": [
+        "manectric"
+      ],
+      "kind": "mega"
+    },
+    "mawilemega": {
+      "bases": [
+        "mawile"
+      ],
+      "kind": "mega"
+    },
+    "medichammega": {
+      "bases": [
+        "medicham"
+      ],
+      "kind": "mega"
+    },
+    "meganiummega": {
+      "bases": [
+        "meganium"
+      ],
+      "kind": "mega"
+    },
+    "megatatsugiri": {
+      "bases": [
+        "tatsugiri",
+        "tatsugiridroopy",
+        "tatsugiristretchy"
+      ],
+      "kind": "mega"
+    },
+    "meowsticmmega": {
+      "bases": [
+        "meowstic"
+      ],
+      "kind": "mega"
+    },
+    "metagrossmega": {
+      "bases": [
+        "metagross"
+      ],
+      "kind": "mega"
+    },
+    "pidgeotmega": {
+      "bases": [
+        "pidgeot"
+      ],
+      "kind": "mega"
+    },
+    "pinsirmega": {
+      "bases": [
+        "pinsir"
+      ],
+      "kind": "mega"
+    },
+    "pyroarmega": {
+      "bases": [
+        "pyroar"
+      ],
+      "kind": "mega"
+    },
+    "raichumegax": {
+      "bases": [
+        "raichu"
+      ],
+      "kind": "mega"
+    },
+    "raichumegay": {
+      "bases": [
+        "raichu"
+      ],
+      "kind": "mega"
+    },
+    "sableyemega": {
+      "bases": [
+        "sableye"
+      ],
+      "kind": "mega"
+    },
+    "salamencemega": {
+      "bases": [
+        "salamence"
+      ],
+      "kind": "mega"
+    },
+    "sceptilemega": {
+      "bases": [
+        "sceptile"
+      ],
+      "kind": "mega"
+    },
+    "scizormega": {
+      "bases": [
+        "scizor"
+      ],
+      "kind": "mega"
+    },
+    "scolipedemega": {
+      "bases": [
+        "scolipede"
+      ],
+      "kind": "mega"
+    },
+    "scovillainmega": {
+      "bases": [
+        "scovillain"
+      ],
+      "kind": "mega"
+    },
+    "scraftymega": {
+      "bases": [
+        "scrafty"
+      ],
+      "kind": "mega"
+    },
+    "sharpedomega": {
+      "bases": [
+        "sharpedo"
+      ],
+      "kind": "mega"
+    },
+    "skarmorymega": {
+      "bases": [
+        "skarmory"
+      ],
+      "kind": "mega"
+    },
+    "slowbromega": {
+      "bases": [
+        "slowbro"
+      ],
+      "kind": "mega"
+    },
+    "staraptormega": {
+      "bases": [
+        "staraptor"
+      ],
+      "kind": "mega"
+    },
+    "starmiemega": {
+      "bases": [
+        "starmie"
+      ],
+      "kind": "mega"
+    },
+    "steelixmega": {
+      "bases": [
+        "steelix"
+      ],
+      "kind": "mega"
+    },
+    "swampertmega": {
+      "bases": [
+        "swampert"
+      ],
+      "kind": "mega"
+    },
+    "tyranitarmega": {
+      "bases": [
+        "tyranitar"
+      ],
+      "kind": "mega"
+    },
+    "venusaurmega": {
+      "bases": [
+        "venusaur"
+      ],
+      "kind": "mega"
+    },
+    "victreebelmega": {
+      "bases": [
+        "victreebel"
+      ],
+      "kind": "mega"
+    }
+  },
+  "mega_stones": {
+    "abomasite": {
+      "abomasnow": "abomasnowmega"
+    },
+    "absolite": {
+      "absol": "absolmega"
+    },
+    "absolitez": {
+      "absol": "absolmegaz"
+    },
+    "aerodactylite": {
+      "aerodactyl": "aerodactylmega"
+    },
+    "aggronite": {
+      "aggron": "aggronmega"
+    },
+    "alakazite": {
+      "alakazam": "alakazammega"
+    },
+    "altarianite": {
+      "altaria": "altariamega"
+    },
+    "ampharosite": {
+      "ampharos": "ampharosmega"
+    },
+    "audinite": {
+      "audino": "audinomega"
+    },
+    "banettite": {
+      "banette": "banettemega"
+    },
+    "barbaracite": {
+      "barbaracle": "barbaraclemega"
+    },
+    "baxcalibrite": {
+      "baxcalibur": "baxcaliburmega"
+    },
+    "beedrillite": {
+      "beedrill": "beedrillmega"
+    },
+    "blastoisinite": {
+      "blastoise": "blastoisemega"
+    },
+    "blazikenite": {
+      "blaziken": "blazikenmega"
+    },
+    "cameruptite": {
+      "camerupt": "cameruptmega"
+    },
+    "chandelurite": {
+      "chandelure": "chandeluremega"
+    },
+    "charizarditex": {
+      "charizard": "charizardmegax"
+    },
+    "charizarditey": {
+      "charizard": "charizardmegay"
+    },
+    "chesnaughtite": {
+      "chesnaught": "chesnaughtmega"
+    },
+    "chimechite": {
+      "chimecho": "chimechomega"
+    },
+    "clefablite": {
+      "clefable": "clefablemega"
+    },
+    "crabominite": {
+      "crabominable": "crabominablemega"
+    },
+    "delphoxite": {
+      "delphox": "delphoxmega"
+    },
+    "dragalgite": {
+      "dragalge": "dragalgemega"
+    },
+    "dragoninite": {
+      "dragonite": "dragonitemega"
+    },
+    "drampanite": {
+      "drampa": "drampamega"
+    },
+    "eelektrossite": {
+      "eelektross": "eelektrossmega"
+    },
+    "emboarite": {
+      "emboar": "emboarmega"
+    },
+    "excadrite": {
+      "excadrill": "excadrillmega"
+    },
+    "falinksite": {
+      "falinks": "falinksmega"
+    },
+    "feraligite": {
+      "feraligatr": "feraligatrmega"
+    },
+    "floettite": {
+      "floetteeternal": "floettemega"
+    },
+    "froslassite": {
+      "froslass": "froslassmega"
+    },
+    "galladite": {
+      "gallade": "gallademega"
+    },
+    "garchompite": {
+      "garchomp": "garchompmega"
+    },
+    "garchompitez": {
+      "garchomp": "garchompmegaz"
+    },
+    "gardevoirite": {
+      "gardevoir": "gardevoirmega"
+    },
+    "gengarite": {
+      "gengar": "gengarmega"
+    },
+    "glalitite": {
+      "glalie": "glaliemega"
+    },
+    "glimmoranite": {
+      "glimmora": "glimmoramega"
+    },
+    "golisopite": {
+      "golisopod": "golisopodmega"
+    },
+    "golurkite": {
+      "golurk": "golurkmega"
+    },
+    "greninjite": {
+      "greninja": "greninjamega",
+      "greninjabond": "greninjamega"
+    },
+    "gyaradosite": {
+      "gyarados": "gyaradosmega"
+    },
+    "hawluchanite": {
+      "hawlucha": "hawluchamega"
+    },
+    "heatranite": {
+      "heatran": "heatranmega"
+    },
+    "heracronite": {
+      "heracross": "heracrossmega"
+    },
+    "houndoominite": {
+      "houndoom": "houndoommega"
+    },
+    "kangaskhanite": {
+      "kangaskhan": "kangaskhanmega"
+    },
+    "latiasite": {
+      "latias": "latiasmega"
+    },
+    "latiosite": {
+      "latios": "latiosmega"
+    },
+    "lopunnite": {
+      "lopunny": "lopunnymega"
+    },
+    "lucarionite": {
+      "lucario": "lucariomega"
+    },
+    "lucarionitez": {
+      "lucario": "lucariomegaz"
+    },
+    "malamarite": {
+      "malamar": "malamarmega"
+    },
+    "manectite": {
+      "manectric": "manectricmega"
+    },
+    "mawilite": {
+      "mawile": "mawilemega"
+    },
+    "medichamite": {
+      "medicham": "medichammega"
+    },
+    "meganiumite": {
+      "meganium": "meganiummega"
+    },
+    "meowsticite": {
+      "meowstic": "meowsticmmega"
+    },
+    "metagrossite": {
+      "metagross": "metagrossmega"
+    },
+    "pidgeotite": {
+      "pidgeot": "pidgeotmega"
+    },
+    "pinsirite": {
+      "pinsir": "pinsirmega"
+    },
+    "pyroarite": {
+      "pyroar": "pyroarmega"
+    },
+    "raichunitex": {
+      "raichu": "raichumegax"
+    },
+    "raichunitey": {
+      "raichu": "raichumegay"
+    },
+    "sablenite": {
+      "sableye": "sableyemega"
+    },
+    "salamencite": {
+      "salamence": "salamencemega"
+    },
+    "sceptilite": {
+      "sceptile": "sceptilemega"
+    },
+    "scizorite": {
+      "scizor": "scizormega"
+    },
+    "scolipite": {
+      "scolipede": "scolipedemega"
+    },
+    "scovillainite": {
+      "scovillain": "scovillainmega"
+    },
+    "scraftinite": {
+      "scrafty": "scraftymega"
+    },
+    "sharpedonite": {
+      "sharpedo": "sharpedomega"
+    },
+    "skarmorite": {
+      "skarmory": "skarmorymega"
+    },
+    "slowbronite": {
+      "slowbro": "slowbromega"
+    },
+    "staraptite": {
+      "staraptor": "staraptormega"
+    },
+    "starminite": {
+      "starmie": "starmiemega"
+    },
+    "steelixite": {
+      "steelix": "steelixmega"
+    },
+    "swampertite": {
+      "swampert": "swampertmega"
+    },
+    "tatsugirinite": {
+      "tatsugiri": "megatatsugiri",
+      "tatsugiridroopy": "megatatsugiri",
+      "tatsugiristretchy": "megatatsugiri"
+    },
+    "tyranitarite": {
+      "tyranitar": "tyranitarmega"
+    },
+    "venusaurite": {
+      "venusaur": "venusaurmega"
+    },
+    "victreebelite": {
+      "victreebel": "victreebelmega"
+    }
+  },
+  "unresolved": {
+    "meowsticf|meowsticite": {
+      "base": "meowsticf",
+      "stone": "meowsticite",
+      "showdown_form": "meowsticfmega",
+      "reason": "Showdown 의 메가 폼이 우리 시드에 없다 (같은 id 도, 지정한 별칭도 없다)"
+    }
+  }
+}

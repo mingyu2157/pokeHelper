@@ -2696,7 +2696,36 @@
   메가가 없다는 것이 다른 기능에서 드러나지 않았다.
 - 해결: 배틀 폼(`Mega`, `Mega X/Y/Z`, `Blade Forme`)만 `summary.forms` 에서 추가로 받는다. 같은 폼이 여러
   엔트리에 있으면 내용이 같은지 확인하고 `base_forms` 에 모은다 (ADR-031). 375종, 기존 289종은 값 변화 없음.
+  → `base_forms` 를 모으는 부분은 틀렸다. 바로 다음 항목.
   "메가 종족값 합 = 기본 폼 + 100" 불변식을 테스트로 고정해 85종 전부 통과했다.
 - 배운 것: 중복을 피하려고 한 필드만 고르는 결정은 그 필드에 **안 실리는 것**까지 함께 버린다. 출처를 줄여
   받을 때는 무엇이 빠지는지 세어 본다 (`summary.forms` 의 form_kind 분포를 그때 셌다면 Mega 83건이 보였다).
 - 소요: 발견부터 원인 확인까지 약 20분, 수정·검수 반영은 이 커밋
+
+## 2026-12-10 — 형제 폼 목록에서 기본 폼을 추론해 알로라 라이츄가 메가진화하게 됐다
+
+- 증상: 메가스톤 연결표 생성기(Showdown `megaStone` 짝과 대조)가 4건으로 실패했다.
+  `raichumegax: 기본 폼 'raichualola' 의 메가스톤을 Showdown 에서 찾지 못했다` 외 3건.
+  바로 앞 커밋의 `pokemon.json` 이 알로라 라이츄·가라르 야도란·유대변화 개굴닌자를 메가의 기본 폼으로
+  적고 있었다.
+- 기대 동작: 메가라이츄X 의 기본 폼은 라이츄뿐이어야 한다. 알로라 라이츄는 라이츄나이트X 를 들어도
+  메가진화하지 않는다 (Showdown `raichunitex: {Raichu: "Raichu-Mega-X"}`).
+- 재현 절차:
+  ```bash
+  curl -s https://championsbattledata.com/api | python -c "import json,sys; d={p['showdownId']:p for p in json.load(sys.stdin)['pokemon']}; print([f['saved_name'] for f in d['raichu']['summary']['forms']] == [f['saved_name'] for f in d['raichualola']['summary']['forms']])"
+  # True — 두 엔트리의 형제 폼 목록이 같다
+  git show 7f4ef01:backend/data/pokemon.json | grep -A12 '"raichumegax"' | grep -A3 base_forms
+  ```
+- 원인: 설계 결정이었다. "배틀 폼이 실린 엔트리 = 그 폼의 기본 폼"으로 추론했다. `summary.forms` 는
+  같은 종의 형제 폼을 **엔트리마다 똑같이** 싣는다는 것을 확인하지 않았다. "메가 종족값 합 = 기본 폼 + 100"
+  불변식은 통과했다 — 지역 폼은 종족값 합이 같아서 이 검사로는 구분되지 않는다. 그 결과 메가라이츄X 의
+  learnset 에 알로라 라이츄의 기술이 섞여 들어갔다.
+- 해결: `pokemon.json` 에는 `battle_only: true` 만 표시하고, 기본 폼 관계는 `battle_forms.json` 이
+  Showdown 에서 받는다 (`items.js` megaStone, 블레이드폼은 `pokedex.json` battleOnly). 잇는 폼마다
+  종족값·타입·특성을 대조한다. 지역 폼이 메가진화하지 않는 것을 회귀 테스트로 고정했다
+  (`TestRegressionSiblingInference`). 바뀐 learnset 은 정확히 틀렸던 4개(메가라이츄X/Y, 메가야도란,
+  메가냐오닉스)뿐이었다.
+- 배운 것: 출처가 주는 목록이 **무엇을 기준으로 모은 목록인지**를 확인하지 않고 관계를 추론했다.
+  불변식 하나가 통과했다고 관계가 맞다고 볼 수 없다 — 그 불변식이 구분하지 못하는 경우를 따로 세어야 한다.
+  두 번째 출처와 대조하는 단계가 없었다면 이 오류는 위협 계산에서 조용히 틀린 learnset 으로 남았다.
+- 소요: 약 30분 (실패 확인부터 재설계·회귀 테스트까지)

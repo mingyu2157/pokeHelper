@@ -2,7 +2,7 @@
   "_meta": {
     "source": "https://championsbattledata.com/api",
     "generated_by": "backend/scripts/generate_pokemon.py",
-    "note": "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. HP 는 -75, 나머지는 -20 하여 종족값으로 환원해 저장했다. 한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관). base_forms 는 배틀 중에만 되는 폼(메가진화·블레이드폼)에만 있고, 어느 기본 폼에서 변하는지 적는다. 이 필드가 있는 항목은 사용자가 직접 고르지 않는다 (ADR-031).",
+    "note": "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. HP 는 -75, 나머지는 -20 하여 종족값으로 환원해 저장했다. 한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관). battle_only 는 배틀 중에만 되는 폼(메가진화·블레이드폼)에만 있고, 이 항목은 사용자가 직접 고르지 않는다. 어느 기본 폼에서 변하는지는 battle_forms.json 소관이다 (ADR-031).",
     "key": "showdownId (CLAUDE.md 8-1 의 조인 키)",
     "count": 375
   },
@@ -47,9 +47,7 @@
       "abilities": [
         "Snow Warning"
       ],
-      "base_forms": [
-        "abomasnow"
-      ]
+      "battle_only": true
     },
     "absol": {
       "name": "Absol",
@@ -90,9 +88,7 @@
       "abilities": [
         "Magic Bounce"
       ],
-      "base_forms": [
-        "absol"
-      ]
+      "battle_only": true
     },
     "absolmegaz": {
       "name": "Absol",
@@ -113,9 +109,7 @@
       "abilities": [
         "Sharpness"
       ],
-      "base_forms": [
-        "absol"
-      ]
+      "battle_only": true
     },
     "aegislash": {
       "name": "Aegislash",
@@ -156,9 +150,7 @@
       "abilities": [
         "Stance Change"
       ],
-      "base_forms": [
-        "aegislash"
-      ]
+      "battle_only": true
     },
     "aerodactyl": {
       "name": "Aerodactyl",
@@ -201,9 +193,7 @@
       "abilities": [
         "Tough Claws"
       ],
-      "base_forms": [
-        "aerodactyl"
-      ]
+      "battle_only": true
     },
     "aggron": {
       "name": "Aggron",
@@ -245,9 +235,7 @@
       "abilities": [
         "Filter"
       ],
-      "base_forms": [
-        "aggron"
-      ]
+      "battle_only": true
     },
     "alakazam": {
       "name": "Alakazam",
@@ -288,9 +276,7 @@
       "abilities": [
         "Trace"
       ],
-      "base_forms": [
-        "alakazam"
-      ]
+      "battle_only": true
     },
     "alcremie": {
       "name": "Alcremie",
@@ -352,9 +338,7 @@
       "abilities": [
         "Pixilate"
       ],
-      "base_forms": [
-        "altaria"
-      ]
+      "battle_only": true
     },
     "ampharos": {
       "name": "Ampharos",
@@ -395,9 +379,7 @@
       "abilities": [
         "Mold Breaker"
       ],
-      "base_forms": [
-        "ampharos"
-      ]
+      "battle_only": true
     },
     "annihilape": {
       "name": "Annihilape",
@@ -674,9 +656,7 @@
       "abilities": [
         "Healer"
       ],
-      "base_forms": [
-        "audino"
-      ]
+      "battle_only": true
     },
     "aurorus": {
       "name": "Aurorus",
@@ -803,9 +783,7 @@
       "abilities": [
         "Prankster"
       ],
-      "base_forms": [
-        "banette"
-      ]
+      "battle_only": true
     },
     "barbaracle": {
       "name": "Barbaracle",
@@ -848,9 +826,7 @@
       "abilities": [
         "Tough Claws"
       ],
-      "base_forms": [
-        "barbaracle"
-      ]
+      "battle_only": true
     },
     "basculegion": {
       "name": "Basculegion",
@@ -957,9 +933,7 @@
       "abilities": [
         "Thermal Exchange"
       ],
-      "base_forms": [
-        "baxcalibur"
-      ]
+      "battle_only": true
     },
     "beartic": {
       "name": "Beartic",
@@ -1022,9 +996,7 @@
       "abilities": [
         "Adaptability"
       ],
-      "base_forms": [
-        "beedrill"
-      ]
+      "battle_only": true
     },
     "bellibolt": {
       "name": "Bellibolt",
@@ -1085,9 +1057,7 @@
       "abilities": [
         "Mega Launcher"
       ],
-      "base_forms": [
-        "blastoise"
-      ]
+      "battle_only": true
     },
     "blaziken": {
       "name": "Blaziken",
@@ -1129,9 +1099,7 @@
       "abilities": [
         "Speed Boost"
       ],
-      "base_forms": [
-        "blaziken"
-      ]
+      "battle_only": true
     },
     "camerupt": {
       "name": "Camerupt",
@@ -1174,9 +1142,7 @@
       "abilities": [
         "Sheer Force"
       ],
-      "base_forms": [
-        "camerupt"
-      ]
+      "battle_only": true
     },
     "castform": {
       "name": "Castform",
@@ -1259,9 +1225,7 @@
       "abilities": [
         "Infiltrator"
       ],
-      "base_forms": [
-        "chandelure"
-      ]
+      "battle_only": true
     },
     "charizard": {
       "name": "Charizard",
@@ -1303,9 +1267,7 @@
       "abilities": [
         "Tough Claws"
       ],
-      "base_forms": [
-        "charizard"
-      ]
+      "battle_only": true
     },
     "charizardmegay": {
       "name": "Charizard",
@@ -1326,9 +1288,7 @@
       "abilities": [
         "Drought"
       ],
-      "base_forms": [
-        "charizard"
-      ]
+      "battle_only": true
     },
     "chesnaught": {
       "name": "Chesnaught",
@@ -1370,9 +1330,7 @@
       "abilities": [
         "Bulletproof"
       ],
-      "base_forms": [
-        "chesnaught"
-      ]
+      "battle_only": true
     },
     "chimecho": {
       "name": "Chimecho",
@@ -1412,9 +1370,7 @@
       "abilities": [
         "Levitate"
       ],
-      "base_forms": [
-        "chimecho"
-      ]
+      "battle_only": true
     },
     "cinderace": {
       "name": "Cinderace",
@@ -1495,9 +1451,7 @@
       "abilities": [
         "Magic Bounce"
       ],
-      "base_forms": [
-        "clefable"
-      ]
+      "battle_only": true
     },
     "cobalion": {
       "name": "Cobalion",
@@ -1622,9 +1576,7 @@
       "abilities": [
         "Iron Fist"
       ],
-      "base_forms": [
-        "crabominable"
-      ]
+      "battle_only": true
     },
     "cryogonal": {
       "name": "Cryogonal",
@@ -1749,9 +1701,7 @@
       "abilities": [
         "Levitate"
       ],
-      "base_forms": [
-        "delphox"
-      ]
+      "battle_only": true
     },
     "diggersby": {
       "name": "Diggersby",
@@ -1857,9 +1807,7 @@
       "abilities": [
         "Regenerator"
       ],
-      "base_forms": [
-        "dragalge"
-      ]
+      "battle_only": true
     },
     "dragapult": {
       "name": "Dragapult",
@@ -1923,9 +1871,7 @@
       "abilities": [
         "Multiscale"
       ],
-      "base_forms": [
-        "dragonite"
-      ]
+      "battle_only": true
     },
     "drampa": {
       "name": "Drampa",
@@ -1968,9 +1914,7 @@
       "abilities": [
         "Berserk"
       ],
-      "base_forms": [
-        "drampa"
-      ]
+      "battle_only": true
     },
     "eelektross": {
       "name": "Eelektross",
@@ -2009,9 +1953,7 @@
       "abilities": [
         "Eelevate"
       ],
-      "base_forms": [
-        "eelektross"
-      ]
+      "battle_only": true
     },
     "emboar": {
       "name": "Emboar",
@@ -2053,9 +1995,7 @@
       "abilities": [
         "Mold Breaker"
       ],
-      "base_forms": [
-        "emboar"
-      ]
+      "battle_only": true
     },
     "emolga": {
       "name": "Emolga",
@@ -2181,9 +2121,7 @@
       "abilities": [
         "Piercing Drill"
       ],
-      "base_forms": [
-        "excadrill"
-      ]
+      "battle_only": true
     },
     "falinks": {
       "name": "Falinks",
@@ -2223,9 +2161,7 @@
       "abilities": [
         "Defiant"
       ],
-      "base_forms": [
-        "falinks"
-      ]
+      "battle_only": true
     },
     "farfetchd": {
       "name": "Farfetch’d",
@@ -2310,9 +2246,7 @@
       "abilities": [
         "Dragonize"
       ],
-      "base_forms": [
-        "feraligatr"
-      ]
+      "battle_only": true
     },
     "flamigo": {
       "name": "Flamigo",
@@ -2399,7 +2333,7 @@
       ]
     },
     "floettemega": {
-      "name": "Floette-Eternal",
+      "name": "Floette",
       "display_name": "Mega Floette",
       "form_kind": "Mega",
       "types": [
@@ -2416,9 +2350,7 @@
       "abilities": [
         "Fairy Aura"
       ],
-      "base_forms": [
-        "floetteeternal"
-      ]
+      "battle_only": true
     },
     "florges": {
       "name": "Florges",
@@ -2521,9 +2453,7 @@
       "abilities": [
         "Snow Warning"
       ],
-      "base_forms": [
-        "froslass"
-      ]
+      "battle_only": true
     },
     "furfrou": {
       "name": "Furfrou",
@@ -2585,9 +2515,7 @@
       "abilities": [
         "Inner Focus"
       ],
-      "base_forms": [
-        "gallade"
-      ]
+      "battle_only": true
     },
     "garbodor": {
       "name": "Garbodor",
@@ -2650,9 +2578,7 @@
       "abilities": [
         "Sand Force"
       ],
-      "base_forms": [
-        "garchomp"
-      ]
+      "battle_only": true
     },
     "garchompmegaz": {
       "name": "Garchomp",
@@ -2672,9 +2598,7 @@
       "abilities": [
         "Levitate"
       ],
-      "base_forms": [
-        "garchomp"
-      ]
+      "battle_only": true
     },
     "gardevoir": {
       "name": "Gardevoir",
@@ -2717,9 +2641,7 @@
       "abilities": [
         "Pixilate"
       ],
-      "base_forms": [
-        "gardevoir"
-      ]
+      "battle_only": true
     },
     "garganacl": {
       "name": "Garganacl",
@@ -2781,9 +2703,7 @@
       "abilities": [
         "Shadow Tag"
       ],
-      "base_forms": [
-        "gengar"
-      ]
+      "battle_only": true
     },
     "gholdengo": {
       "name": "Gholdengo",
@@ -2864,9 +2784,7 @@
       "abilities": [
         "Refrigerate"
       ],
-      "base_forms": [
-        "glalie"
-      ]
+      "battle_only": true
     },
     "glimmora": {
       "name": "Glimmora",
@@ -2908,9 +2826,7 @@
       "abilities": [
         "Adaptability"
       ],
-      "base_forms": [
-        "glimmora"
-      ]
+      "battle_only": true
     },
     "gliscor": {
       "name": "Gliscor",
@@ -2993,9 +2909,7 @@
       "abilities": [
         "Tough Claws"
       ],
-      "base_forms": [
-        "golisopod"
-      ]
+      "battle_only": true
     },
     "golurk": {
       "name": "Golurk",
@@ -3038,9 +2952,7 @@
       "abilities": [
         "Unseen Fist"
       ],
-      "base_forms": [
-        "golurk"
-      ]
+      "battle_only": true
     },
     "goodra": {
       "name": "Goodra",
@@ -3275,10 +3187,7 @@
       "abilities": [
         "Protean"
       ],
-      "base_forms": [
-        "greninja",
-        "greninjabond"
-      ]
+      "battle_only": true
     },
     "grimmsnarl": {
       "name": "Grimmsnarl",
@@ -3363,9 +3272,7 @@
       "abilities": [
         "Mold Breaker"
       ],
-      "base_forms": [
-        "gyarados"
-      ]
+      "battle_only": true
     },
     "hatterene": {
       "name": "Hatterene",
@@ -3430,9 +3337,7 @@
       "abilities": [
         "No Guard"
       ],
-      "base_forms": [
-        "hawlucha"
-      ]
+      "battle_only": true
     },
     "heatran": {
       "name": "Heatran",
@@ -3474,9 +3379,7 @@
       "abilities": [
         "Water Compaction"
       ],
-      "base_forms": [
-        "heatran"
-      ]
+      "battle_only": true
     },
     "heliolisk": {
       "name": "Heliolisk",
@@ -3541,9 +3444,7 @@
       "abilities": [
         "Skill Link"
       ],
-      "base_forms": [
-        "heracross"
-      ]
+      "battle_only": true
     },
     "hippowdon": {
       "name": "Hippowdon",
@@ -3606,9 +3507,7 @@
       "abilities": [
         "Solar Power"
       ],
-      "base_forms": [
-        "houndoom"
-      ]
+      "battle_only": true
     },
     "houndstone": {
       "name": "Houndstone",
@@ -3837,9 +3736,7 @@
       "abilities": [
         "Parental Bond"
       ],
-      "base_forms": [
-        "kangaskhan"
-      ]
+      "battle_only": true
     },
     "kecleon": {
       "name": "Kecleon",
@@ -4009,9 +3906,7 @@
       "abilities": [
         "Levitate"
       ],
-      "base_forms": [
-        "latias"
-      ]
+      "battle_only": true
     },
     "latios": {
       "name": "Latios",
@@ -4052,9 +3947,7 @@
       "abilities": [
         "Levitate"
       ],
-      "base_forms": [
-        "latios"
-      ]
+      "battle_only": true
     },
     "leafeon": {
       "name": "Leafeon",
@@ -4137,9 +4030,7 @@
       "abilities": [
         "Scrappy"
       ],
-      "base_forms": [
-        "lopunny"
-      ]
+      "battle_only": true
     },
     "lucario": {
       "name": "Lucario",
@@ -4182,9 +4073,7 @@
       "abilities": [
         "Adaptability"
       ],
-      "base_forms": [
-        "lucario"
-      ]
+      "battle_only": true
     },
     "lucariomegaz": {
       "name": "Lucario",
@@ -4205,9 +4094,7 @@
       "abilities": [
         "Aura Guard"
       ],
-      "base_forms": [
-        "lucario"
-      ]
+      "battle_only": true
     },
     "luxray": {
       "name": "Luxray",
@@ -4374,9 +4261,7 @@
       "abilities": [
         "Contrary"
       ],
-      "base_forms": [
-        "malamar"
-      ]
+      "battle_only": true
     },
     "mamoswine": {
       "name": "Mamoswine",
@@ -4439,9 +4324,7 @@
       "abilities": [
         "Intimidate"
       ],
-      "base_forms": [
-        "manectric"
-      ]
+      "battle_only": true
     },
     "maushold": {
       "name": "Maushold",
@@ -4526,9 +4409,7 @@
       "abilities": [
         "Huge Power"
       ],
-      "base_forms": [
-        "mawile"
-      ]
+      "battle_only": true
     },
     "medicham": {
       "name": "Medicham",
@@ -4570,9 +4451,7 @@
       "abilities": [
         "Pure Power"
       ],
-      "base_forms": [
-        "medicham"
-      ]
+      "battle_only": true
     },
     "meganium": {
       "name": "Meganium",
@@ -4613,9 +4492,7 @@
       "abilities": [
         "Mega Sol"
       ],
-      "base_forms": [
-        "meganium"
-      ]
+      "battle_only": true
     },
     "megatatsugiri": {
       "name": "Tatsugiri",
@@ -4636,11 +4513,7 @@
       "abilities": [
         "Special Order"
       ],
-      "base_forms": [
-        "tatsugiri",
-        "tatsugiridroopy",
-        "tatsugiristretchy"
-      ]
+      "battle_only": true
     },
     "meowscarada": {
       "name": "Meowscarada",
@@ -4723,10 +4596,7 @@
       "abilities": [
         "Trace"
       ],
-      "base_forms": [
-        "meowstic",
-        "meowsticf"
-      ]
+      "battle_only": true
     },
     "metagross": {
       "name": "Metagross",
@@ -4768,9 +4638,7 @@
       "abilities": [
         "Tough Claws"
       ],
-      "base_forms": [
-        "metagross"
-      ]
+      "battle_only": true
     },
     "milotic": {
       "name": "Milotic",
@@ -5255,9 +5123,7 @@
       "abilities": [
         "No Guard"
       ],
-      "base_forms": [
-        "pidgeot"
-      ]
+      "battle_only": true
     },
     "pikachu": {
       "name": "Pikachu",
@@ -5339,9 +5205,7 @@
       "abilities": [
         "Aerilate"
       ],
-      "base_forms": [
-        "pinsir"
-      ]
+      "battle_only": true
     },
     "politoed": {
       "name": "Politoed",
@@ -5467,9 +5331,7 @@
       "abilities": [
         "Fire Mane"
       ],
-      "base_forms": [
-        "pyroar"
-      ]
+      "battle_only": true
     },
     "quaquaval": {
       "name": "Quaquaval",
@@ -5572,10 +5434,7 @@
       "abilities": [
         "Electric Surge"
       ],
-      "base_forms": [
-        "raichu",
-        "raichualola"
-      ]
+      "battle_only": true
     },
     "raichumegay": {
       "name": "Raichu",
@@ -5595,10 +5454,7 @@
       "abilities": [
         "No Guard"
       ],
-      "base_forms": [
-        "raichu",
-        "raichualola"
-      ]
+      "battle_only": true
     },
     "rampardos": {
       "name": "Rampardos",
@@ -6003,9 +5859,7 @@
       "abilities": [
         "Magic Bounce"
       ],
-      "base_forms": [
-        "sableye"
-      ]
+      "battle_only": true
     },
     "salamence": {
       "name": "Salamence",
@@ -6047,9 +5901,7 @@
       "abilities": [
         "Aerilate"
       ],
-      "base_forms": [
-        "salamence"
-      ]
+      "battle_only": true
     },
     "salazzle": {
       "name": "Salazzle",
@@ -6173,9 +6025,7 @@
       "abilities": [
         "Lightning Rod"
       ],
-      "base_forms": [
-        "sceptile"
-      ]
+      "battle_only": true
     },
     "scizor": {
       "name": "Scizor",
@@ -6218,9 +6068,7 @@
       "abilities": [
         "Technician"
       ],
-      "base_forms": [
-        "scizor"
-      ]
+      "battle_only": true
     },
     "scolipede": {
       "name": "Scolipede",
@@ -6263,9 +6111,7 @@
       "abilities": [
         "Shell Armor"
       ],
-      "base_forms": [
-        "scolipede"
-      ]
+      "battle_only": true
     },
     "scovillain": {
       "name": "Scovillain",
@@ -6308,9 +6154,7 @@
       "abilities": [
         "Spicy Spray"
       ],
-      "base_forms": [
-        "scovillain"
-      ]
+      "battle_only": true
     },
     "scrafty": {
       "name": "Scrafty",
@@ -6353,9 +6197,7 @@
       "abilities": [
         "Intimidate"
       ],
-      "base_forms": [
-        "scrafty"
-      ]
+      "battle_only": true
     },
     "serperior": {
       "name": "Serperior",
@@ -6437,9 +6279,7 @@
       "abilities": [
         "Strong Jaw"
       ],
-      "base_forms": [
-        "sharpedo"
-      ]
+      "battle_only": true
     },
     "simipour": {
       "name": "Simipour",
@@ -6583,9 +6423,7 @@
       "abilities": [
         "Stalwart"
       ],
-      "base_forms": [
-        "skarmory"
-      ]
+      "battle_only": true
     },
     "skeledirge": {
       "name": "Skeledirge",
@@ -6671,10 +6509,7 @@
       "abilities": [
         "Shell Armor"
       ],
-      "base_forms": [
-        "slowbro",
-        "slowbrogalar"
-      ]
+      "battle_only": true
     },
     "slowking": {
       "name": "Slowking",
@@ -6890,9 +6725,7 @@
       "abilities": [
         "Contrary"
       ],
-      "base_forms": [
-        "staraptor"
-      ]
+      "battle_only": true
     },
     "starmie": {
       "name": "Starmie",
@@ -6935,9 +6768,7 @@
       "abilities": [
         "Huge Power"
       ],
-      "base_forms": [
-        "starmie"
-      ]
+      "battle_only": true
     },
     "steelix": {
       "name": "Steelix",
@@ -6980,9 +6811,7 @@
       "abilities": [
         "Sand Force"
       ],
-      "base_forms": [
-        "steelix"
-      ]
+      "battle_only": true
     },
     "stunfisk": {
       "name": "Stunfisk",
@@ -7087,9 +6916,7 @@
       "abilities": [
         "Swift Swim"
       ],
-      "base_forms": [
-        "swampert"
-      ]
+      "battle_only": true
     },
     "sylveon": {
       "name": "Sylveon",
@@ -7620,9 +7447,7 @@
       "abilities": [
         "Sand Stream"
       ],
-      "base_forms": [
-        "tyranitar"
-      ]
+      "battle_only": true
     },
     "tyrantrum": {
       "name": "Tyrantrum",
@@ -7746,9 +7571,7 @@
       "abilities": [
         "Thick Fat"
       ],
-      "base_forms": [
-        "venusaur"
-      ]
+      "battle_only": true
     },
     "victreebel": {
       "name": "Victreebel",
@@ -7790,9 +7613,7 @@
       "abilities": [
         "Innards Out"
       ],
-      "base_forms": [
-        "victreebel"
-      ]
+      "battle_only": true
     },
     "vileplume": {
       "name": "Vileplume",

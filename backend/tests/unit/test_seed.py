@@ -7,6 +7,7 @@
 
 from app.core.seed import (
     ability_name_map,
+    battle_forms,
     item_catalog,
     item_name_map,
     item_records,
@@ -44,6 +45,9 @@ class TestLoaders:
         dex = pokedex()
         assert dex.get("garchomp").base_stats.speed == 102
         assert len(dex.ids()) > 200
+
+    def test_battle_forms_load(self):
+        assert battle_forms().mega_form("salamence", "salamencite") == "salamencemega"
 
     def test_move_dex_loads(self):
         dex = move_dex()

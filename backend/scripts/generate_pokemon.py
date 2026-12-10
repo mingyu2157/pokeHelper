@@ -29,9 +29,15 @@ championsbattledata 가 `hp` / `attack` / ... 이라고 부르는 값은 **종�
 
 메가진화 폼과 킬가르도 블레이드폼은 인덱스 엔트리가 따로 없고 기본 폼 엔트리의
 `summary.forms` 안에만 있다. 처음에는 엔트리당 `primary` 하나만 받아서 이 폼들이
-통째로 빠졌다. 지금은 `BATTLE_FORM_KINDS` 에 해당하는 폼을 함께 받고,
-`base_forms` 에 어느 기본 폼에서 변하는지 적는다. `base_forms` 가 있는 항목은
-사용자가 직접 고르는 포켓몬이 아니다 — 기본 폼 + 메가스톤(또는 특성)으로 도달한다.
+통째로 빠졌다. 지금은 `BATTLE_FORM_KINDS` 에 해당하는 폼을 함께 받고
+`battle_only: true` 로 표시한다. 이 항목은 사용자가 직접 고르는 포켓몬이 아니다 —
+기본 폼 + 메가스톤(또는 특성)으로 도달한다.
+
+**어느 기본 폼에서 변하는지는 여기서 정하지 않는다.** `summary.forms` 는 같은 종의
+형제 폼을 엔트리마다 똑같이 싣는다(라이츄와 알로라 라이츄의 목록이 같다). 그래서
+"이 폼이 실린 엔트리 = 기본 폼"으로 추론하면 알로라 라이츄가 메가라이츄X 가 되는
+틀린 사실이 생긴다 (실제로 한 번 그렇게 만들었다, JOURNAL 2026-12-10).
+그 관계는 `generate_battle_forms.py` 가 Showdown 에서 받는다.
 """
 
 from __future__ import annotations
@@ -126,9 +132,10 @@ def build(index: dict[str, Any]) -> dict[str, dict[str, Any]]:
     `showdownId` 는 전부 유일하고 CLAUDE.md 8-1 이 지정한 조인 키이기도 하다.
 
     배틀 폼(`BATTLE_FORM_KINDS`)은 독립 엔트리가 없어 `summary.forms` 에서 꺼낸다.
-    키는 `showdown_name` 의 Showdown ID 다. 같은 배틀 폼이 여러 엔트리에 실려 있으면
-    (개굴닌자·유대변화 개굴닌자 -> 메가개굴닌자) 내용이 같은지 확인하고
-    `base_forms` 에 엔트리를 모은다. 내용이 다르면 출처가 모순된 것이라 실패시킨다.
+    키는 `showdown_name` 의 Showdown ID 다. 같은 배틀 폼이 형제 엔트리마다 실려 있으므로
+    내용이 같은지 확인하고 하나만 남긴다. 다르면 출처가 모순된 것이라 실패시킨다.
+    `name` 은 엔트리 이름(`Raichu-Alola`)이 아니라 폼의 종 이름(`pokemon_name`)을 쓴다 —
+    어느 엔트리에서 먼저 읽었느냐에 따라 값이 달라지면 안 된다.
     """
     table: dict[str, dict[str, Any]] = {}
     for entry in index["pokemon"]:
@@ -142,19 +149,11 @@ def build(index: dict[str, Any]) -> dict[str, dict[str, Any]]:
             key = to_id(form["showdown_name"])
             if key in table:
                 raise SystemExit(f"배틀 폼 키 {key!r} 가 일반 엔트리와 겹친다")
-            record = _record(entry["name"], form)
-            existing = battle_forms.get(key)
-            if existing is None:
-                battle_forms[key] = {**record, "base_forms": [entry["showdownId"]]}
-                continue
-            if {k: v for k, v in existing.items() if k not in ("base_forms", "name")} != {
-                k: v for k, v in record.items() if k != "name"
-            }:
+            record = {**_record(form["pokemon_name"], form), "battle_only": True}
+            existing = battle_forms.setdefault(key, record)
+            if existing != record:
                 raise SystemExit(f"배틀 폼 {key!r} 이 엔트리마다 내용이 다르다 — 출처 모순")
-            existing["base_forms"].append(entry["showdownId"])
 
-    for record in battle_forms.values():
-        record["base_forms"].sort()
     table.update(battle_forms)
     return table
 
@@ -197,13 +196,6 @@ def verify(table: dict[str, dict[str, Any]]) -> list[str]:
         if not record["abilities"]:
             errors.append(f"{showdown_id}: 특성이 하나도 없다")
 
-        for base_id in record.get("base_forms", []):
-            base = table.get(base_id)
-            if base is None:
-                errors.append(f"{showdown_id}: 기본 폼 {base_id!r} 이 시드에 없다")
-            elif "base_forms" in base:
-                errors.append(f"{showdown_id}: 기본 폼 {base_id!r} 도 배틀 폼이다")
-
     return errors
 
 
@@ -232,8 +224,9 @@ def main() -> None:
                 "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. "
                 f"HP 는 -{HP_OFFSET}, 나머지는 -{STAT_OFFSET} 하여 종족값으로 환원해 저장했다. "
                 "한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관). "
-                "base_forms 는 배틀 중에만 되는 폼(메가진화·블레이드폼)에만 있고, 어느 기본 폼에서 "
-                "변하는지 적는다. 이 필드가 있는 항목은 사용자가 직접 고르지 않는다 (ADR-031)."
+                "battle_only 는 배틀 중에만 되는 폼(메가진화·블레이드폼)에만 있고, 이 항목은 "
+                "사용자가 직접 고르지 않는다. "
+                "어느 기본 폼에서 변하는지는 battle_forms.json 소관이다 (ADR-031)."
             ),
             "key": "showdownId (CLAUDE.md 8-1 의 조인 키)",
             "count": len(table),

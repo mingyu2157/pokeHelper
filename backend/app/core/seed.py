@@ -14,6 +14,7 @@ from functools import lru_cache
 from pathlib import Path
 from typing import Any, Final
 
+from app.domain.battle_forms import BattleForms
 from app.domain.items import ItemCatalog
 from app.domain.learnset import Learnset
 from app.domain.movedex import MoveDex
@@ -76,6 +77,11 @@ def nature_catalog() -> NatureCatalog:
 @lru_cache(maxsize=1)
 def pokedex() -> Pokedex:
     return Pokedex.from_mapping(_load("pokemon.json")["pokemon"])
+
+
+@lru_cache(maxsize=1)
+def battle_forms() -> BattleForms:
+    return BattleForms.from_mapping(_load("battle_forms.json"))
 
 
 @lru_cache(maxsize=1)
