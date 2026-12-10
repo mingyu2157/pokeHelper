@@ -286,6 +286,24 @@ class TestWeather:
         )
         assert turn.weather is Weather.SUN
 
+    @pytest.mark.parametrize(
+        ("charizard_speed", "tyranitar_speed", "expected"),
+        [(120, 80, Weather.SAND), (80, 120, Weather.SUN)],
+    )
+    def test_both_mega_faster_evolves_first(
+        self, catalog, charizard_speed, tyranitar_speed, expected
+    ):
+        """양쪽 다 메가진화하면 빠른 쪽이 먼저 한다 (2026-12-10 사용자 확인) — 느린 쪽 날씨가 남는다.
+
+        메가리자몽Y(가뭄)와 메가마기라스(모래날림). 둘 다 등장 특성에는 날씨가 없다.
+        """
+        (turn,) = resolve_first_turn(
+            catalog,
+            fighter("blaze", charizard_speed, mega="drought"),
+            fighter("pressure", tyranitar_speed, mega="sandstream"),
+        )
+        assert turn.weather is expected
+
     def test_terrain(self, catalog):
         (turn,) = resolve_first_turn(catalog, fighter("grassysurge", 85), fighter("pressure", 90))
         assert turn.terrain is Terrain.GRASSY
