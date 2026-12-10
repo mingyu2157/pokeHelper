@@ -135,5 +135,10 @@ def ability_name_map() -> NameMap:
 
 
 @lru_cache(maxsize=1)
+def move_name_map() -> NameMap:
+    return NameMap.from_mapping(_load("name_map_moves.json")["moves"])
+
+
+@lru_cache(maxsize=1)
 def item_name_map() -> NameMap:
     return NameMap.from_mapping(_load("name_map_items.json")["items"])
