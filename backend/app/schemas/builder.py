@@ -13,6 +13,7 @@ from typing import Final, Literal
 
 from pydantic import BaseModel, Field
 
+from app.schemas.ev_tune import JustificationOut
 from app.schemas.meta import MAX_ENTRY_LIMIT, AttributionOut, BattleFormat, SnapshotOut
 
 #: 위협 목록이 기본으로 보는 상대 수. 활성 스냅샷이 주는 상위 50 전부다 (ADR-029).
@@ -72,6 +73,9 @@ class SampleOut(BaseModel):
     """상대 합성 샘플 하나. 각 항목의 채용률을 따로 싣는다."""
 
     notation: str = Field(description="HABCDS 표기 (예: A32S32)")
+    points: SpreadIn = Field(
+        description="같은 배분의 포인트. 이 샘플을 후보 목표로 되돌려 보낼 때 쓴다"
+    )
     spread_rate: float
     nature: RatedOptionOut
     item: RatedOptionOut | None
@@ -173,3 +177,103 @@ class BuildDefaultOut(BaseModel):
     natures: list[ChoiceOut]
     moves: list[ChoiceOut]
     spreads: list[SpreadChoiceOut] = Field(description="메타 노력치 배분 (채용률 순)")
+
+
+# ---------------------------------------------------------------------------
+# 내 샘플 후보 (ADR-029 B-2, ADR-032)
+# ---------------------------------------------------------------------------
+
+#: 한 번에 거는 목표 수 상한. 탐색은 성격 × 도구 × 목표에 비례한다 (ADR-032 "되돌리는 조건").
+MAX_GOALS: Final[int] = 6
+#: 버티기·확정타 타수 상한. 그 이상은 첫 턴 판단이 아니다.
+MAX_GOAL_HITS: Final[int] = 4
+
+GoalKindIn = Literal["survive", "knockout", "outspeed"]
+PriorityIn = Literal[
+    "physical_offense", "special_offense", "physical_bulk", "special_bulk", "speed"
+]
+
+
+class OpponentIn(BaseModel):
+    """목표의 상대 — 위협 목록의 **샘플 한 줄** (2026-12-10 사용자 결정)."""
+
+    pokemon_id: str
+    ability: str
+    nature: str
+    item: str | None = None
+    spread: SpreadIn
+
+
+class GoalIn(BaseModel):
+    kind: GoalKindIn
+    opponent: OpponentIn
+    move: str | None = Field(
+        default=None,
+        description="survive 면 상대 기술, knockout 이면 내 기술. outspeed 는 비운다",
+    )
+    hits: int = Field(default=1, ge=1, le=MAX_GOAL_HITS)
+
+
+class CandidateRequest(BaseModel):
+    build: BuildIn = Field(description="포켓몬·특성·기술은 그대로 쓰고 성격·도구·노력치를 바꿔본다")
+    goals: list[GoalIn] = Field(min_length=1, max_length=MAX_GOALS)
+    priority: PriorityIn | None = Field(
+        default=None, description="목표를 채우고 남은 포인트를 부을 곳. 없으면 남긴다"
+    )
+    format: BattleFormat = "Singles"
+
+
+class GoalOut(BaseModel):
+    label: str
+    kind: GoalKindIn
+
+
+class GoalCheckOut(BaseModel):
+    goal: str
+    satisfied: bool
+    detail: str = Field(description="기본 줄에서 다시 판정한 근거 (예: 최대 63.9% — 확정 2타)")
+
+
+class RowCheckOut(BaseModel):
+    """반대 상태 줄에서도 성립하는가. 후보의 조건은 아니다 (기본 줄만, ADR-032)."""
+
+    goal: str
+    label: str
+    satisfied: bool
+
+
+class CandidateOut(BaseModel):
+    nature: RatedOptionOut
+    items: list[RatedOptionOut | None] = Field(
+        description="결과가 같은 도구 묶음. null 은 도구 없음"
+    )
+    spread: SpreadIn
+    notation: str
+    required_points: int = Field(description="목표에 든 포인트 (잔여 배분 전)")
+    remaining_points: int
+    justifications: list[JustificationOut]
+    checks: list[GoalCheckOut]
+    rows: list[RowCheckOut]
+
+
+class ClosestOut(BaseModel):
+    """모든 목표를 함께 만족하는 후보가 없을 때 가장 많이 만족하는 안."""
+
+    nature: RatedOptionOut
+    item: RatedOptionOut | None
+    notation: str
+    satisfied: list[str]
+    dropped: list[str]
+
+
+class CandidatesOut(BaseModel):
+    snapshot: SnapshotOut
+    attributions: list[AttributionOut]
+    assumptions: list[str]
+    goals: list[GoalOut]
+    candidates: list[CandidateOut]
+    impossible: list[str] = Field(description="어떤 성격·도구로도 혼자서조차 만족할 수 없는 목표")
+    closest: list[ClosestOut]
+    rejected_by_verification: int = Field(
+        description="목표별 계산은 통과했지만 최종 배분 재판정에서 떨어진 성격·도구 조합 수"
+    )

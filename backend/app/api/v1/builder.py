@@ -16,7 +16,14 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.api.deps import RateLimit
 from app.db.session import get_session
-from app.schemas.builder import BuildDefaultOut, ThreatDetailOut, ThreatListOut, ThreatRequest
+from app.schemas.builder import (
+    BuildDefaultOut,
+    CandidateRequest,
+    CandidatesOut,
+    ThreatDetailOut,
+    ThreatListOut,
+    ThreatRequest,
+)
 from app.schemas.meta import BattleFormat
 from app.services import builder
 from app.services.exceptions import NotAvailableError, ServiceError
@@ -83,5 +90,22 @@ async def threat_detail_endpoint(
 ) -> ThreatDetailOut:
     try:
         return await builder.threat_detail(session, request, opponent_id)
+    except ServiceError as exc:
+        raise _http(exc) from exc
+
+
+@router.post(
+    "/candidates",
+    response_model=CandidatesOut,
+    summary="목표를 만족하는 내 샘플 후보",
+    description=(
+        "위협 목록에서 고른 목표(버티기·확정타·추월)를 기본 줄에서 모두 만족하는 성격·도구·노력치 "
+        "후보를 낸다. 판정은 위협 목록과 같은 대면 엔진이 하고, 최종 배분을 다시 판정해 "
+        "통과한 것만 돌려준다 (ADR-032)."
+    ),
+)
+async def candidates_endpoint(request: CandidateRequest, session: SessionDep) -> CandidatesOut:
+    try:
+        return await builder.candidates(session, request)
     except ServiceError as exc:
         raise _http(exc) from exc

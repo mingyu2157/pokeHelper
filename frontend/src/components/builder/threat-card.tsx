@@ -1,5 +1,7 @@
 import type { Attack, Sample, SampleThreat, Scenario } from "@/lib/api/builder";
 
+import { draftGoal, type GoalDraft } from "./goals";
+
 /**
  * 상대 샘플 하나와 그 대면 줄들 (ADR-030: 기본 줄 + 반대 상태 줄).
  *
@@ -50,7 +52,30 @@ export function SampleLine({ sample, speciesId }: { sample: Sample; speciesId: s
   );
 }
 
-function AttackList({ title, attacks }: { title: string; attacks: Attack[] }) {
+/** 목표로 고르기 버튼 — 기본 줄에서만 보인다 (목표는 기본 줄에서만 만족시킨다, ADR-032). */
+type GoalAction = { label: string; pick: (attack: Attack) => void };
+
+function GoalButton({ label, onClick }: { label: string; onClick: () => void }) {
+  return (
+    <button
+      type="button"
+      className="ml-1 rounded border border-sky-800 px-1 text-[10px] text-sky-300 hover:bg-sky-950"
+      onClick={onClick}
+    >
+      {label}
+    </button>
+  );
+}
+
+function AttackList({
+  title,
+  attacks,
+  action,
+}: {
+  title: string;
+  attacks: Attack[];
+  action?: GoalAction;
+}) {
   if (attacks.length === 0) {
     return (
       <div>
@@ -76,6 +101,9 @@ function AttackList({ title, attacks }: { title: string; attacks: Attack[] }) {
                 [{attack.abilities.map(name).join(", ")}]
               </span>
             )}
+            {action && attack.hits_min !== null && (
+              <GoalButton label={action.label} onClick={() => action.pick(attack)} />
+            )}
           </li>
         ))}
       </ul>
@@ -83,7 +111,15 @@ function AttackList({ title, attacks }: { title: string; attacks: Attack[] }) {
   );
 }
 
-function ScenarioRow({ scenario, emphasized }: { scenario: Scenario; emphasized: boolean }) {
+function ScenarioRow({
+  scenario,
+  emphasized,
+  goals,
+}: {
+  scenario: Scenario;
+  emphasized: boolean;
+  goals?: { theirs: GoalAction; mine: GoalAction; outspeed: () => void };
+}) {
   const field = [
     scenario.weather !== "없음" ? `날씨 ${scenario.weather}` : null,
     scenario.terrain !== "없음" ? `필드 ${scenario.terrain}` : null,
@@ -101,10 +137,11 @@ function ScenarioRow({ scenario, emphasized }: { scenario: Scenario; emphasized:
         </span>
         {field.length > 0 && <span className="text-slate-400">{field.join(" · ")}</span>}
         {emphasized && <span className="text-amber-300">실전에서 거의 항상 발동</span>}
+        {goals && <GoalButton label="추월 목표" onClick={goals.outspeed} />}
       </div>
       <div className="grid gap-3 sm:grid-cols-2">
-        <AttackList title="상대 → 나" attacks={scenario.theirs} />
-        <AttackList title="나 → 상대" attacks={scenario.mine} />
+        <AttackList title="상대 → 나" attacks={scenario.theirs} action={goals?.theirs} />
+        <AttackList title="나 → 상대" attacks={scenario.mine} action={goals?.mine} />
       </div>
     </div>
   );
@@ -114,17 +151,32 @@ export function SampleThreatView({
   threat,
   speciesId,
   expanded,
+  onGoal,
 }: {
   threat: SampleThreat;
   speciesId: string;
   expanded: boolean;
+  /** 주면 기본 줄에 '목표로 고르기' 버튼이 생긴다. */
+  onGoal?: (draft: GoalDraft) => void;
 }) {
   const commonly = new Set(threat.commonly_active.map((option) => option.option_id));
   const [base, ...others] = threat.scenarios;
+  const sample = threat.sample;
+  const goals = onGoal && {
+    theirs: {
+      label: "버티기 목표",
+      pick: (attack: Attack) => onGoal(draftGoal("survive", sample, speciesId, attack.move)),
+    },
+    mine: {
+      label: "확정타 목표",
+      pick: (attack: Attack) => onGoal(draftGoal("knockout", sample, speciesId, attack.move)),
+    },
+    outspeed: () => onGoal(draftGoal("outspeed", sample, speciesId, null)),
+  };
   return (
     <div className="space-y-2">
-      <SampleLine sample={threat.sample} speciesId={speciesId} />
-      {base && <ScenarioRow scenario={base} emphasized={false} />}
+      <SampleLine sample={sample} speciesId={speciesId} />
+      {base && <ScenarioRow scenario={base} emphasized={false} goals={goals} />}
       {expanded &&
         others.map((scenario) => (
           <ScenarioRow

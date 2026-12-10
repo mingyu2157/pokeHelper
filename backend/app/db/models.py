@@ -164,7 +164,7 @@ class Item(Base):
     # DAMAGE_FLAT / TYPE_IMMUNITY / NONE ... 도메인의 ItemEffectKind 와 같은 값
     kind: Mapped[str] = mapped_column(String(32), nullable=False)
     multiplier: Mapped[Any | None] = mapped_column(Numeric(5, 3), nullable=True)
-    # 어느 출처에서 온 수치인지 (champions-helper / mainline-assumed / verified)
+    # 어느 출처에서 온 수치인지 (champions-helper / mainline-assumed / user-confirmed / verified)
     source: Mapped[str] = mapped_column(String(32), nullable=False)
 
     __table_args__ = (Index("ix_items_name_ko", "name_ko"),)

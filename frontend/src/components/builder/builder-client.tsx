@@ -16,10 +16,12 @@ import {
   type ThreatList,
 } from "@/lib/api/builder";
 
+import { CandidatesPanel, GOAL_LIMIT } from "./candidates-panel";
+import type { GoalDraft } from "./goals";
 import { SampleThreatView } from "./threat-card";
 
 /**
- * 파티 빌더 — 내 샘플 편집 + 위협 목록 (ADR-029 B-1d).
+ * 파티 빌더 — 내 샘플 편집 + 위협 목록 (ADR-029 B-1d) + 목표 → 후보 (B-2, ADR-032).
  *
  * 기본값은 메타 1위 조합이다 (2026-12-10 사용자 결정). 이 화면은 입력을 모아 백엔드에
  * 보낼 뿐이고, 노력치 검증·데미지·스피드는 전부 백엔드 엔진이 한다 (CLAUDE.md 1-1).
@@ -66,6 +68,15 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
   const [list, setList] = useState<ListState>({ kind: "idle" });
   const [detail, setDetail] = useState<DetailState | null>(null);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
+  const [goals, setGoals] = useState<GoalDraft[]>([]);
+
+  function addGoal(draft: GoalDraft) {
+    setGoals((current) =>
+      current.some((d) => d.key === draft.key) || current.length >= GOAL_LIMIT
+        ? current
+        : [...current, draft],
+    );
+  }
 
   const spread = build.spread;
   const total = STATS.reduce((sum, { key }) => sum + (spread[key] ?? 0), 0);
@@ -271,6 +282,15 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
       {list.kind === "error" && <p className="text-sm text-rose-400">{list.message}</p>}
 
       {list.kind === "ok" && (
+        <CandidatesPanel
+          goals={goals}
+          build={list.build}
+          onChange={setGoals}
+          onApply={(patch) => update(patch)}
+        />
+      )}
+
+      {list.kind === "ok" && (
         <section className="space-y-4">
           <div className="space-y-1">
             <h2 className="text-lg font-semibold">
@@ -329,8 +349,15 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
                     threat={opponent.top}
                     speciesId={opponent.pokemon_id}
                     expanded={isOpen}
+                    onGoal={addGoal}
                   />
-                  {showingDetail && <DetailPanel detail={detail} speciesId={opponent.pokemon_id} />}
+                  {showingDetail && (
+                    <DetailPanel
+                      detail={detail}
+                      speciesId={opponent.pokemon_id}
+                      onGoal={addGoal}
+                    />
+                  )}
                 </li>
               );
             })}
@@ -356,7 +383,15 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
   );
 }
 
-function DetailPanel({ detail, speciesId }: { detail: DetailState; speciesId: string }) {
+function DetailPanel({
+  detail,
+  speciesId,
+  onGoal,
+}: {
+  detail: DetailState;
+  speciesId: string;
+  onGoal: (draft: GoalDraft) => void;
+}) {
   if (detail.kind === "loading") {
     return <p className="text-xs text-slate-400">샘플 전체 계산 중…</p>;
   }
@@ -369,7 +404,13 @@ function DetailPanel({ detail, speciesId }: { detail: DetailState; speciesId: st
         합성 샘플 {detail.data.samples.length}개 (위협 순)
       </p>
       {detail.data.samples.map((threat, index) => (
-        <SampleThreatView key={index} threat={threat} speciesId={speciesId} expanded />
+        <SampleThreatView
+          key={index}
+          threat={threat}
+          speciesId={speciesId}
+          expanded
+          onGoal={onGoal}
+        />
       ))}
       <Assumptions items={detail.data.assumptions} />
     </div>

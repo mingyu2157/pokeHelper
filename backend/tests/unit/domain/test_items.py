@@ -15,7 +15,9 @@ from app.domain.items import (
     defensive_multiplier,
     grants_immunity,
     offensive_multiplier,
+    stat_multiplier,
 )
+from app.domain.nature import StatKey
 from app.domain.typechart import PokemonType
 
 ITEMS_PATH = Path(__file__).resolve().parents[3] / "data" / "items.json"
@@ -39,7 +41,7 @@ class TestDataFile:
             assert entry["kind"] in known, f"{item_id}: {entry['kind']}"
 
     def test_every_item_records_a_source(self, raw_data):
-        allowed = {"champions-helper", "mainline-assumed", "verified"}
+        allowed = {"champions-helper", "mainline-assumed", "user-confirmed", "verified"}
         for item_id, entry in raw_data["items"].items():
             assert entry.get("source") in allowed, f"{item_id}"
 
@@ -50,6 +52,7 @@ class TestDataFile:
             "DAMAGE_SUPER_EFFECTIVE",
             "DEFENSIVE_TYPE_RESIST",
             "SPEED",
+            "STAT",
         }
         for item_id, entry in raw_data["items"].items():
             if entry["kind"] in needs_multiplier:
@@ -61,6 +64,29 @@ class TestDataFile:
             if entry["kind"] in needs_type:
                 assert "move_type" in entry, item_id
                 PokemonType(entry["move_type"])  # 알 수 없는 타입이면 예외
+
+    def test_stat_items_name_a_stat(self, raw_data):
+        for item_id, entry in raw_data["items"].items():
+            if entry["kind"] == "STAT":
+                assert entry.get("stat") in {"attack", "defense", "sp_attack", "sp_defense"}, (
+                    item_id
+                )
+
+    def test_user_confirmed_items_record_when(self, raw_data):
+        """user-confirmed 는 확인 날짜가 note 에 있어야 한다 (시드 _meta 규칙)."""
+        for item_id, entry in raw_data["items"].items():
+            if entry["source"] == "user-confirmed":
+                assert "사용자 확인" in entry.get("note", ""), item_id
+
+    @pytest.mark.parametrize(
+        ("item_id", "stat"),
+        [("choiceband", "attack"), ("choicespecs", "sp_attack"), ("assaultvest", "sp_defense")],
+    )
+    def test_confirmed_stat_items(self, raw_data, item_id, stat):
+        """2026-12-10 사용자 확인 — 챔피언스도 본가와 같은 1.5배."""
+        entry = raw_data["items"][item_id]
+        assert (entry["kind"], entry["stat"], entry["multiplier"]) == ("STAT", stat, 1.5)
+        assert entry["source"] == "user-confirmed"
 
     def test_life_orb_value_comes_from_champions_source(self, raw_data):
         """유일하게 챔피언스 자료로 확인된 수치다."""
@@ -130,6 +156,48 @@ class TestImmunity:
     def test_other_items_grant_no_immunity(self, catalog):
         assert grants_immunity(catalog.get("lifeorb"), PokemonType.GROUND) is False
         assert grants_immunity(None, PokemonType.GROUND) is False
+
+
+class TestStatMultiplier:
+    """동등 분할 — (도구 종류 × 스탯) 칸마다 대표값 하나. 실수치 도구는 자기 스탯에만 곱한다."""
+
+    @pytest.mark.parametrize(
+        ("item_id", "stat", "expected"),
+        [
+            ("choiceband", StatKey.ATTACK, 1.5),
+            ("choiceband", StatKey.SP_ATTACK, 1.0),
+            ("choiceband", StatKey.DEFENSE, 1.0),
+            ("choicespecs", StatKey.SP_ATTACK, 1.5),
+            ("choicespecs", StatKey.ATTACK, 1.0),
+            ("assaultvest", StatKey.SP_DEFENSE, 1.5),
+            ("assaultvest", StatKey.DEFENSE, 1.0),
+            # 스피드 도구는 speed.py 소관이다. 실수치 도구로 섞이지 않는다.
+            ("choicescarf", StatKey.SPEED, 1.0),
+            ("lifeorb", StatKey.ATTACK, 1.0),
+        ],
+    )
+    def test_multiplier(self, catalog, item_id, stat, expected):
+        assert stat_multiplier(catalog.get(item_id), stat) == expected
+
+    def test_no_item_is_neutral(self):
+        assert stat_multiplier(None, StatKey.ATTACK) == 1.0
+
+    def test_stat_items_are_not_damage_multipliers(self, catalog):
+        """구애머리띠를 데미지 배율로도 곱하면 1.5배가 두 번 걸린다."""
+        band = catalog.get("choiceband")
+        assert offensive_multiplier(band, PokemonType.NORMAL, 1.0) == 1.0
+        assert defensive_multiplier(catalog.get("assaultvest"), PokemonType.FIRE, 2.0) == 1.0
+
+    def test_stat_is_parsed(self, catalog):
+        assert catalog.get("assaultvest").stat is StatKey.SP_DEFENSE
+
+    @pytest.mark.parametrize("raw", ["hp", "mystery"])
+    def test_bad_stat_is_rejected(self, raw):
+        """HP 에 곱하는 도구는 없다. 오타를 조용히 무시하면 그 도구가 계산에서 빠진다."""
+        with pytest.raises(UnknownItemEffect):
+            ItemCatalog.from_mapping(
+                {"x": {"name_en": "X", "kind": "STAT", "stat": raw, "multiplier": 1.5}}
+            )
 
 
 class TestCatalog:

@@ -28,7 +28,7 @@ from app.ingestion.base import (
 )
 from app.main import app
 from app.schemas.meta import MAX_ENTRY_LIMIT
-from app.services.builder import BASE_ASSUMPTIONS
+from app.services.builder import BASE_ASSUMPTIONS, CANDIDATE_ASSUMPTIONS
 from app.services.ingest import ingest
 
 pytestmark = pytest.mark.db
@@ -215,9 +215,20 @@ class TestLicenseAndHonesty:
             assert sentence in threats["assumptions"]
 
     async def test_no_combination_probability(self, threats: dict) -> None:
-        """합성 샘플의 조합 확률은 존재하지 않는 숫자다 — 응답 어디에도 없다 (ADR-029)."""
+        """합성 샘플의 조합 확률은 존재하지 않는 숫자다 — 응답 어디에도 없다 (ADR-029).
+
+        `points` 는 B-2 에서 더했다 — 샘플을 후보 목표로 되돌려 보내는 배분 값이다.
+        """
         sample = threats["opponents"][0]["top"]["sample"]
-        assert set(sample) == {"notation", "spread_rate", "nature", "item", "ability", "form"}
+        assert set(sample) == {
+            "notation",
+            "points",
+            "spread_rate",
+            "nature",
+            "item",
+            "ability",
+            "form",
+        }
 
 
 class TestDetail:
@@ -262,5 +273,127 @@ class TestInvalidBuilds:
         response = await client.post(
             "/api/v1/builder/threats",
             json={"build": defaults["build"], "limit": MAX_ENTRY_LIMIT + 1},
+        )
+        assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# 내 샘플 후보 (ADR-029 B-2, ADR-032)
+# ---------------------------------------------------------------------------
+
+
+def _opponent(threats: dict, pokemon_id: str) -> dict:
+    """위협 목록의 대표 샘플 한 줄을 목표의 상대로 바꾼다 — 화면이 하는 일과 같다."""
+    (row,) = [o for o in threats["opponents"] if o["pokemon_id"] == pokemon_id]
+    sample = row["top"]["sample"]
+    return {
+        "pokemon_id": pokemon_id,
+        "ability": sample["ability"]["option_id"],
+        "nature": sample["nature"]["option_id"],
+        "item": sample["item"]["option_id"] if sample["item"] else None,
+        "spread": sample["points"],
+    }
+
+
+@pytest.fixture
+async def candidates(client: AsyncClient, defaults: dict, threats: dict) -> dict:
+    response = await client.post(
+        "/api/v1/builder/candidates",
+        json={
+            "build": defaults["build"],
+            "goals": [
+                {
+                    "kind": "survive",
+                    "opponent": _opponent(threats, "salamence"),
+                    "move": "doubleedge",
+                },
+                {"kind": "outspeed", "opponent": _opponent(threats, "dragonite")},
+            ],
+        },
+    )
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+class TestCandidates:
+    async def test_every_candidate_meets_every_goal(self, candidates: dict) -> None:
+        """돌려준 후보 전부에 대해 — 기본 줄 재판정이 모든 목표를 만족한다 (ADR-032)."""
+        assert candidates["candidates"]
+        labels = [goal["label"] for goal in candidates["goals"]]
+        for candidate in candidates["candidates"]:
+            assert [check["goal"] for check in candidate["checks"]] == labels
+            assert all(check["satisfied"] for check in candidate["checks"])
+            assert candidate["remaining_points"] == 66 - sum(candidate["spread"].values())
+
+    async def test_goal_labels_name_the_sample(self, candidates: dict) -> None:
+        """근거는 '어떤 포켓몬'이 아니라 구체적인 샘플을 말한다 (ADR-029 사용자 요구)."""
+        survive, outspeed = (goal["label"] for goal in candidates["goals"])
+        assert "메가보만다" in survive and "이판사판태클" in survive and "버팀" in survive
+        assert "망나뇽" in outspeed and outspeed.endswith("추월")
+
+    async def test_items_come_from_my_meta(self, candidates: dict) -> None:
+        """후보 도구 = 내 포켓몬의 메타 상위 도구 + 지금 고른 도구 (2026-12-10 사용자 결정)."""
+        used = {
+            item["option_id"] if item else None
+            for candidate in candidates["candidates"]
+            for item in candidate["items"]
+        }
+        assert used <= {"choicescarf", "lifeorb", "focussash"}
+
+    async def test_license_and_assumptions(self, candidates: dict) -> None:
+        urls = {a["url"] for a in candidates["attributions"]}
+        assert {"https://championsbattledata.com", "https://op.gg"} <= urls
+        for sentence in CANDIDATE_ASSUMPTIONS:
+            assert sentence in candidates["assumptions"]
+
+    async def test_priority_spends_remaining_points(
+        self, client: AsyncClient, defaults: dict, threats: dict
+    ) -> None:
+        response = await client.post(
+            "/api/v1/builder/candidates",
+            json={
+                "build": defaults["build"],
+                "goals": [{"kind": "outspeed", "opponent": _opponent(threats, "dragonite")}],
+                "priority": "physical_offense",
+            },
+        )
+        assert response.status_code == 200, response.text
+        for candidate in response.json()["candidates"]:
+            assert candidate["spread"]["attack"] == 32
+
+
+class TestInvalidGoals:
+    """부정 테스트 — 성립할 수 없는 목표는 계산하지 않는다."""
+
+    @pytest.mark.parametrize(
+        "goal",
+        [
+            # 추월 목표에 기술
+            {"kind": "outspeed", "move": "earthquake"},
+            # 버티기 목표에 기술 없음
+            {"kind": "survive"},
+            # 확정타 기술이 내 샘플에 없다
+            {"kind": "knockout", "move": "outrage"},
+            # 상대가 배울 수 없는 기술
+            {"kind": "survive", "move": "moonblast"},
+            # 변화 기술은 버틸 대상이 아니다
+            {"kind": "survive", "move": "dragondance"},
+            # 타수 상한
+            {"kind": "survive", "move": "doubleedge", "hits": 5},
+        ],
+    )
+    async def test_rejected(
+        self, client: AsyncClient, defaults: dict, threats: dict, goal: dict
+    ) -> None:
+        payload = {
+            "build": defaults["build"],
+            "goals": [{"opponent": _opponent(threats, "salamence"), **goal}],
+        }
+        response = await client.post("/api/v1/builder/candidates", json=payload)
+        assert response.status_code == 422, response.text
+
+    async def test_needs_a_goal(self, client: AsyncClient, defaults: dict) -> None:
+        response = await client.post(
+            "/api/v1/builder/candidates", json={"build": defaults["build"], "goals": []}
         )
         assert response.status_code == 422

@@ -5,6 +5,7 @@
     "rules": [
       "한국어 명칭은 여기 두지 않는다. 한영 매핑은 name_map.json 이 담당한다 (ADR-005).",
       "source 는 수치의 출처다. mainline-assumed 는 본가 값을 가정했을 뿐 챔피언스에서 확인되지 않았다는 뜻이다.",
+      "user-confirmed 는 사용자가 챔피언스에서 본가와 같은 값이라고 확인한 것이다. note 에 확인 날짜를 적는다.",
       "게임에서 확인한 항목은 source 를 verified 로 올리고 verified_at 을 적는다.",
       "reference 는 PokéAPI 의 공식 효과 설명 원문이다. 수치 근거를 되짚을 때 쓴다."
     ],
@@ -15,6 +16,7 @@
       "DEFENSIVE_TYPE_RESIST": "방어 측. 효과굉장인 move_type 기술의 데미지에 곱한다",
       "TYPE_IMMUNITY": "방어 측. move_type 기술을 무효화한다",
       "SPEED": "스피드 실수치에 곱한다 (speed.py 소관)",
+      "STAT": "stat 실수치에 곱한다 (실수치 단계, ADR-007). 특성·날씨의 실수치 배율과 한 곱으로 모아 한 번 내림한다",
       "KO_GUARD": "확정타 판정에 개입한다. 배율이 아니다",
       "NONE": "데미지 계산과 무관하다"
     }
@@ -32,8 +34,9 @@
       "name_en": "Expert Belt",
       "kind": "DAMAGE_SUPER_EFFECTIVE",
       "multiplier": 1.2,
-      "source": "mainline-assumed",
-      "reference": "Holder's Super Effective moves do 20% extra damage."
+      "source": "user-confirmed",
+      "reference": "Holder's Super Effective moves do 20% extra damage.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인)."
     },
     "magnet": {
       "name_en": "Magnet",
@@ -91,6 +94,33 @@
       "source": "mainline-assumed",
       "reference": "Increases Speed by 50%, but restricts the holder to only one move.",
       "note": "기술 고정 제약은 선출·행동 판단 소관이다."
+    },
+    "choiceband": {
+      "name_en": "Choice Band",
+      "kind": "STAT",
+      "stat": "attack",
+      "multiplier": 1.5,
+      "source": "user-confirmed",
+      "reference": "Increases Attack by 50%, but restricts the holder to only one move.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인). 기술 고정은 첫 턴 계산 범위 밖이다."
+    },
+    "choicespecs": {
+      "name_en": "Choice Specs",
+      "kind": "STAT",
+      "stat": "sp_attack",
+      "multiplier": 1.5,
+      "source": "user-confirmed",
+      "reference": "Increases Special Attack by 50%, but restricts the holder to only one move.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인). 기술 고정은 첫 턴 계산 범위 밖이다."
+    },
+    "assaultvest": {
+      "name_en": "Assault Vest",
+      "kind": "STAT",
+      "stat": "sp_defense",
+      "multiplier": 1.5,
+      "source": "user-confirmed",
+      "reference": "Raises the holder’s Special Defense to 1.5×.  Prevents the holder from selecting a status move.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인). 변화 기술 금지는 데미지 계산 범위 밖이다."
     },
     "focussash": {
       "name_en": "Focus Sash",
