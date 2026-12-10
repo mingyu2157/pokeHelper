@@ -161,9 +161,10 @@ run_ingest  →  cleanup_snapshots
 ```
 generate_typechart      타입 상성 (PokéAPI)
 generate_natures        성격 25 (PokéAPI)
-generate_pokemon        포켓몬 263 (championsbattledata)
+generate_pokemon        포켓몬 375 (championsbattledata, 메가·블레이드폼 86 포함)
+generate_battle_forms   배틀 폼의 기본 폼·메가스톤 연결 (Showdown) ← pokemon.json 이 먼저
 generate_moves          기술 516 (op.gg) ← learnset 으로 누락을 보완한다
-generate_learnsets      learnset 16,037쌍 ← moves.json 이 먼저 있어야 한다
+generate_learnsets      learnset 23,257쌍 ← moves.json·battle_forms.json 이 먼저 있어야 한다
 generate_name_map       포켓몬 한영 매핑 ← pokemon.json 이 먼저
 generate_name_map_extras 성격·특성 한영 매핑 ← name_map.json 이 먼저
 ```
