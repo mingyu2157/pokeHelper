@@ -140,6 +140,9 @@ class MoveDex:
         except KeyError as error:
             raise UnknownMove(f"마스터 시드에 없는 기술: {move_id!r}") from error
 
+    def has(self, move_id: str) -> bool:
+        return move_id in self._entries
+
     def ids(self) -> tuple[str, ...]:
         return tuple(sorted(self._entries))
 
