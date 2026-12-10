@@ -90,3 +90,7 @@ class UnknownAbilityEffect(DomainError):
 
 class UnknownAbility(DomainError):
     """특성 카탈로그에 없는 특성 id 다. 추측해서 효과 없음으로 넘기지 않는다."""
+
+
+class InvalidGoal(DomainError):
+    """파티 빌더 후보 목표가 성립할 수 없는 형태다 (기술 없는 버티기, 0타 등)."""
