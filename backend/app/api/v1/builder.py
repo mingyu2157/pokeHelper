@@ -22,6 +22,7 @@ from app.schemas.builder import (
     CandidatesOut,
     PartyOut,
     PartyRequest,
+    PokemonListOut,
     ThreatDetailOut,
     ThreatListOut,
     ThreatRequest,
@@ -48,11 +49,25 @@ def _http(exc: ServiceError) -> HTTPException:
 
 
 @router.get(
+    "/pokemon",
+    response_model=PokemonListOut,
+    summary="고를 수 있는 포켓몬",
+    description=(
+        "마스터 시드의 포켓몬 전부와 한글명. 메타 순위에 없어도 고를 수 있다. "
+        "메가는 기본 폼 + 메가스톤으로 고르므로 배틀 중에만 되는 폼은 뺀다 (ADR-031)."
+    ),
+)
+async def pokemon_endpoint() -> PokemonListOut:
+    return builder.pokemon_choices()
+
+
+@router.get(
     "/defaults/{pokemon_id}",
     response_model=BuildDefaultOut,
     summary="내 샘플 기본값",
     description=(
         "메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). "
+        "메타 순위에 없으면 무보정·노력치 0·도구 없음·기술 비움이다 (has_meta=false). "
         "고를 수 있는 선택지도 함께 준다."
     ),
 )

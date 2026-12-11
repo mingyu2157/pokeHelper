@@ -16,6 +16,7 @@ from httpx import ASGITransport, AsyncClient
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
 from sqlalchemy.pool import NullPool
 
+from app.core import seed
 from app.core.config import get_settings
 from app.db.models import Regulation
 from app.db.session import get_session
@@ -28,7 +29,12 @@ from app.ingestion.base import (
 )
 from app.main import app
 from app.schemas.meta import MAX_ENTRY_LIMIT
-from app.services.builder import BASE_ASSUMPTIONS, CANDIDATE_ASSUMPTIONS, PARTY_ASSUMPTIONS
+from app.services.builder import (
+    BASE_ASSUMPTIONS,
+    CANDIDATE_ASSUMPTIONS,
+    NO_META_ASSUMPTION,
+    PARTY_ASSUMPTIONS,
+)
 from app.services.ingest import ingest
 
 pytestmark = pytest.mark.db
@@ -512,3 +518,119 @@ class TestInvalidParty:
             "/api/v1/builder/party", json={"members": [defaults["build"], member]}
         )
         assert response.status_code == 422
+
+
+# ---------------------------------------------------------------------------
+# 메타 순위에 없는 포켓몬 (2026-12-12 사용자 결정)
+# ---------------------------------------------------------------------------
+
+#: 테스트 스냅샷(ENTRIES)에 없고 마스터 시드에는 있는 포켓몬.
+NO_META_ID = "pikachu"
+
+
+@pytest.fixture
+async def no_meta_defaults(client: AsyncClient) -> dict:
+    response = await client.get(f"/api/v1/builder/defaults/{NO_META_ID}")
+    assert response.status_code == 200, response.text
+    return response.json()
+
+
+def _with_move(defaults: dict, move: str) -> dict:
+    return {**defaults["build"], "moves": [move]}
+
+
+class TestNoMetaDefaults:
+    """동등 분할 — 메타에 있는 포켓몬 / 없는 포켓몬 / 시드에 없는 id / 배틀 전용 폼."""
+
+    async def test_neutral_empty_sample(self, no_meta_defaults: dict) -> None:
+        """추측한 배분을 넣지 않는다 — 무보정·노력치 0·도구 없음·기술 비움."""
+        build = no_meta_defaults["build"]
+        assert no_meta_defaults["has_meta"] is False
+        assert build["nature"] == "hardy"
+        assert set(build["spread"].values()) == {0}
+        assert build["item"] is None
+        assert build["moves"] == []
+        assert build["ability"] == "static"
+        assert no_meta_defaults["name_ko"] == "피카츄"
+
+    async def test_assumption_says_no_meta(self, no_meta_defaults: dict) -> None:
+        assert NO_META_ASSUMPTION in no_meta_defaults["assumptions"]
+
+    async def test_meta_pokemon_has_no_such_assumption(self, defaults: dict) -> None:
+        assert defaults["has_meta"] is True
+        assert defaults["assumptions"] == []
+
+    async def test_unknown_id_is_422(self, client: AsyncClient) -> None:
+        response = await client.get("/api/v1/builder/defaults/notapokemon")
+        assert response.status_code == 422
+
+    async def test_battle_only_form_is_422(self, client: AsyncClient) -> None:
+        response = await client.get("/api/v1/builder/defaults/absolmega")
+        assert response.status_code == 422
+
+    async def test_empty_moves_cannot_be_computed(
+        self, client: AsyncClient, no_meta_defaults: dict
+    ) -> None:
+        """기본값은 기술이 비어 있어도 되지만, 계산 요청은 1개 이상이어야 받는다."""
+        response = await client.post(
+            "/api/v1/builder/threats", json={"build": no_meta_defaults["build"]}
+        )
+        assert response.status_code == 422
+
+    async def test_threats_after_choosing_a_move(
+        self, client: AsyncClient, no_meta_defaults: dict
+    ) -> None:
+        response = await client.post(
+            "/api/v1/builder/threats",
+            json={"build": _with_move(no_meta_defaults, "thunderbolt")},
+        )
+        assert response.status_code == 200, response.text
+        assert response.json()["opponents"]
+
+    async def test_candidates_note_no_meta(
+        self, client: AsyncClient, no_meta_defaults: dict, threats: dict
+    ) -> None:
+        response = await client.post(
+            "/api/v1/builder/candidates",
+            json={
+                "build": _with_move(no_meta_defaults, "thunderbolt"),
+                "goals": [{"kind": "outspeed", "opponent": _opponent(threats, "dragonite")}],
+            },
+        )
+        assert response.status_code == 200, response.text
+        assert NO_META_ASSUMPTION in response.json()["assumptions"]
+
+
+class TestItemChoices:
+    """직접 샘플을 짜려면 메타 밖 도구도 골라야 한다 — 채용률 순 다음 이름 순."""
+
+    async def test_every_holdable_item_is_offered(self, no_meta_defaults: dict) -> None:
+        offered = {choice["option_id"] for choice in no_meta_defaults["items"]}
+        assert offered == set(seed.item_name_map().ids())
+        assert all(choice["rate"] is None for choice in no_meta_defaults["items"])
+
+    async def test_meta_items_first(self, defaults: dict) -> None:
+        rates = [choice["rate"] for choice in defaults["items"]]
+        assert defaults["items"][0]["option_id"] == "choicescarf"
+        first_unrated = rates.index(None)
+        assert all(rate is not None for rate in rates[:first_unrated])
+        assert all(rate is None for rate in rates[first_unrated:])
+
+
+class TestPokemonList:
+    """마스터 시드만 쓴다 — 수집 통계를 싣지 않는다 (CLAUDE.md 8-2)."""
+
+    async def test_lists_pokemon_outside_meta(self, client: AsyncClient) -> None:
+        response = await client.get("/api/v1/builder/pokemon")
+        assert response.status_code == 200, response.text
+        listed = {p["pokemon_id"]: p for p in response.json()["pokemon"]}
+        assert listed[NO_META_ID]["name_ko"] == "피카츄"
+        assert set(listed) == set(seed.pokedex().selectable_ids())
+
+    async def test_no_battle_only_forms(self, client: AsyncClient) -> None:
+        response = await client.get("/api/v1/builder/pokemon")
+        assert "absolmega" not in {p["pokemon_id"] for p in response.json()["pokemon"]}
+
+    async def test_carries_no_usage_numbers(self, client: AsyncClient) -> None:
+        response = await client.get("/api/v1/builder/pokemon")
+        assert set(response.json()["pokemon"][0]) == {"pokemon_id", "name_ko"}

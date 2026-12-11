@@ -52,6 +52,18 @@ class BuildIn(BaseModel):
     moves: list[str] = Field(min_length=1, max_length=MAX_MOVES)
 
 
+class BuildDraftOut(BaseModel):
+    """작성 중인 내 샘플. 메타에 없는 포켓몬은 기술이 비어 있을 수 있다 — 계산 요청(`BuildIn`)은
+    기술이 1개 이상이어야 받는다."""
+
+    pokemon_id: str
+    item: str | None = None
+    ability: str
+    nature: str
+    spread: SpreadIn
+    moves: list[str] = Field(max_length=MAX_MOVES)
+
+
 class ThreatRequest(BaseModel):
     build: BuildIn
     format: BattleFormat = "Singles"
@@ -188,18 +200,37 @@ class SpreadChoiceOut(BaseModel):
 
 
 class BuildDefaultOut(BaseModel):
-    """내 샘플의 기본값과 고를 수 있는 선택지 (2026-12-10 사용자 결정: 메타 1위 조합)."""
+    """내 샘플의 기본값과 고를 수 있는 선택지.
+
+    메타에 있으면 메타 1위 조합(2026-12-10 사용자 결정), 없으면 무보정·노력치 0·기술 비움이다
+    (2026-12-12 사용자 결정). 어느 쪽인지 `has_meta` 와 `assumptions` 가 말한다.
+    """
 
     snapshot: SnapshotOut
     attributions: list[AttributionOut]
     pokemon_id: str
     name_ko: str | None
-    build: BuildIn
+    has_meta: bool = Field(description="활성 스냅샷의 메타 순위에 있는가")
+    assumptions: list[str]
+    build: BuildDraftOut
     abilities: list[ChoiceOut]
-    items: list[ChoiceOut]
+    items: list[ChoiceOut] = Field(
+        description="지닐 수 있는 도구 전부. 메타 채용률 순, 채용률이 없으면 이름 순"
+    )
     natures: list[NatureChoiceOut]
     moves: list[MoveChoiceOut] = Field(description="배울 수 있는 기술 전부 (채용률 순)")
     spreads: list[SpreadChoiceOut] = Field(description="메타 노력치 배분 (채용률 순)")
+
+
+class PokemonChoiceOut(BaseModel):
+    """빌더에서 고를 수 있는 포켓몬. 마스터 시드에서 오고, 수집 통계는 싣지 않는다."""
+
+    pokemon_id: str
+    name_ko: str | None
+
+
+class PokemonListOut(BaseModel):
+    pokemon: list[PokemonChoiceOut]
 
 
 # ---------------------------------------------------------------------------
