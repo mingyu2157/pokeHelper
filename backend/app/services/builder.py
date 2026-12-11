@@ -38,6 +38,7 @@ from app.domain.matchup import (
     evaluate,
     threat_key,
 )
+from app.domain.models import MoveCategory
 from app.domain.movedex import MoveEntry
 from app.domain.names import NameMap
 from app.domain.nature import StatKey
@@ -59,6 +60,7 @@ from app.domain.teammates import (
     TeammateFit,
     assess_opponent,
     best_fit,
+    duel_outcome,
 )
 from app.domain.tuning import (
     CandidateSearch,
@@ -86,8 +88,10 @@ from app.schemas.builder import (
     GoalIn,
     GoalOut,
     MemberCheckOut,
+    MoveChoiceOut,
     MyBuildOut,
     NamedOptionOut,
+    NatureChoiceOut,
     OpponentIn,
     OpponentThreatOut,
     PartyOut,
@@ -441,6 +445,7 @@ def _scenario_out(scenario: Scenario) -> ScenarioOut:
         my_speed=scenario.my_speed,
         their_speed=scenario.their_speed,
         order=_ORDER_OUT[scenario.order],  # type: ignore[arg-type]
+        outcome=duel_outcome(scenario).value,
         mine=[_attack_out(line) for line in scenario.mine],
         theirs=[_attack_out(line) for line in scenario.theirs],
     )
@@ -591,7 +596,11 @@ async def threat_detail(
 async def default_build(
     session: AsyncSession, *, battle_format: str, pokemon_id: str
 ) -> BuildDefaultOut:
-    """메타 1위 조합 + 채용률 상위 공격 기술 4개 (2026-12-10 사용자 결정)."""
+    """메타 1위 조합 + 채용률 상위 기술 4개 (변화 기술 포함, 2026-12-11 사용자 결정).
+
+    2026-12-10 에는 공격 기술만 넣었다. 변화 기술이 파티 전술과 맞물리므로 고를 수 있게 하고,
+    기본값도 메타 그대로 둔다. 변화 기술·위력이 바뀌는 기술은 계산에서 빠지고 전제에 적힌다.
+    """
     snapshot = await _snapshot(session, battle_format)
     spec = seed.pokedex().get(pokemon_id)
     if spec.battle_only:
@@ -607,19 +616,15 @@ async def default_build(
         (o.option_id for o in distribution.abilities if o.option_id in species_abilities),
         species_abilities[0],
     )
-    moves, _ = select_moves(distribution.moves, seed.move_dex(), limit=MOVE_LIMIT)
     top_spread = distribution.spreads[0].spread if distribution.spreads else EffortSpread()
     nature_rates = {o.option_id: o.rate for o in distribution.natures}
     move_rates = {o.option_id: o.rate for o in distribution.moves}
     dex = seed.move_dex()
-    learnable = [
-        key
-        for key in sorted(seed.learnset().moves_of(pokemon_id))
-        if dex.has(key) and dex.get(key).is_damaging and not dex.get(key).has_variable_power
-    ]
+    learnable = [key for key in sorted(seed.learnset().moves_of(pokemon_id)) if dex.has(key)]
     learnable.sort(key=lambda key: -move_rates.get(key, -1.0))
+    allowed = set(learnable)
+    moves = [o.option_id for o in distribution.moves if o.option_id in allowed][:MOVE_LIMIT]
 
-    natures = seed.nature_name_map()
     abilities = seed.ability_name_map()
     items = seed.item_name_map()
     move_names = seed.move_name_map()
@@ -634,7 +639,7 @@ async def default_build(
             ability=top_ability,
             nature=distribution.natures[0].option_id if distribution.natures else "hardy",
             spread=SpreadIn(**_points(top_spread)),
-            moves=[m.move_id for m in moves] or learnable[:1],
+            moves=moves or learnable[:1],
         ),
         abilities=[
             ChoiceOut(option_id=key, name_ko=_name(abilities, key), rate=ability_rates.get(key))
@@ -642,14 +647,11 @@ async def default_build(
         ],
         items=[_choice(items, o) for o in distribution.items],
         natures=sorted(
-            (
-                ChoiceOut(option_id=key, name_ko=_name(natures, key), rate=nature_rates.get(key))
-                for key in seed.nature_catalog().names()
-            ),
+            (_nature_choice(key, nature_rates.get(key)) for key in seed.nature_catalog().names()),
             key=lambda choice: -(choice.rate or -1.0),
         ),
         moves=[
-            ChoiceOut(option_id=key, name_ko=_name(move_names, key), rate=move_rates.get(key))
+            _move_choice(dex.get(key), _name(move_names, key), move_rates.get(key))
             for key in learnable
         ],
         spreads=[
@@ -660,6 +662,43 @@ async def default_build(
             )
             for rated in distribution.spreads
         ],
+    )
+
+
+_STAT_OUT: Final[dict[StatKey, str]] = {
+    StatKey.HP: "hp",
+    StatKey.ATTACK: "attack",
+    StatKey.DEFENSE: "defense",
+    StatKey.SP_ATTACK: "sp_attack",
+    StatKey.SP_DEFENSE: "sp_defense",
+    StatKey.SPEED: "speed",
+}
+_CATEGORY_OUT: Final[dict[MoveCategory, str]] = {
+    MoveCategory.PHYSICAL: "physical",
+    MoveCategory.SPECIAL: "special",
+    MoveCategory.STATUS: "status",
+}
+
+
+def _nature_choice(key: str, rate: float | None) -> NatureChoiceOut:
+    spec = seed.nature_catalog().get(key)
+    return NatureChoiceOut(
+        option_id=key,
+        name_ko=_name(seed.nature_name_map(), key),
+        rate=rate,
+        raised=_STAT_OUT[spec.raised] if spec.raised else None,  # type: ignore[arg-type]
+        lowered=_STAT_OUT[spec.lowered] if spec.lowered else None,  # type: ignore[arg-type]
+    )
+
+
+def _move_choice(entry: MoveEntry, name_ko: str | None, rate: float | None) -> MoveChoiceOut:
+    return MoveChoiceOut(
+        option_id=entry.move_id,
+        name_ko=name_ko,
+        rate=rate,
+        category=_CATEGORY_OUT[entry.category],  # type: ignore[arg-type]
+        move_type=entry.move_type.value,
+        computed=entry.is_damaging and not entry.has_variable_power,
     )
 
 

@@ -25,6 +25,9 @@ ScenarioKindOut = Literal[
 ]
 SideOut = Literal["me", "them"]
 OrderOut = Literal["faster", "slower", "tie"]
+OutcomeOut = Literal["win", "lose", "contested"]
+StatKeyOut = Literal["hp", "attack", "defense", "sp_attack", "sp_defense", "speed"]
+MoveCategoryOut = Literal["physical", "special", "status"]
 
 
 class SpreadIn(BaseModel):
@@ -111,6 +114,9 @@ class ScenarioOut(BaseModel):
     my_speed: int
     their_speed: int
     order: OrderOut = Field(description="내 기준. faster = 내가 먼저 움직인다")
+    outcome: OutcomeOut = Field(
+        description="이 줄의 대면 판정 (ADR-033). win = 확실히 이김, contested = 난수·동속에 달림"
+    )
     mine: list[AttackOut]
     theirs: list[AttackOut]
 
@@ -160,6 +166,21 @@ class ChoiceOut(RatedOptionOut):
     """선택지. 메타에 없는 선택지는 rate 가 null 이다."""
 
 
+class NatureChoiceOut(ChoiceOut):
+    """성격 선택지. 올리고 내리는 능력치를 함께 싣는다 — 무보정이면 둘 다 null."""
+
+    raised: StatKeyOut | None
+    lowered: StatKeyOut | None
+
+
+class MoveChoiceOut(ChoiceOut):
+    """기술 선택지. 변화 기술·위력이 바뀌는 기술도 고를 수 있지만 데미지는 계산하지 않는다."""
+
+    category: MoveCategoryOut
+    move_type: str
+    computed: bool = Field(description="데미지를 계산하는 기술인가")
+
+
 class SpreadChoiceOut(BaseModel):
     notation: str
     points: SpreadIn
@@ -176,8 +197,8 @@ class BuildDefaultOut(BaseModel):
     build: BuildIn
     abilities: list[ChoiceOut]
     items: list[ChoiceOut]
-    natures: list[ChoiceOut]
-    moves: list[ChoiceOut]
+    natures: list[NatureChoiceOut]
+    moves: list[MoveChoiceOut] = Field(description="배울 수 있는 기술 전부 (채용률 순)")
     spreads: list[SpreadChoiceOut] = Field(description="메타 노력치 배분 (채용률 순)")
 
 
@@ -289,8 +310,6 @@ class CandidatesOut(BaseModel):
 MAX_PARTY: Final[int] = 6
 #: 파티 약점을 찾을 때 기본으로 보는 메타 상위 수. 파티원 수에 비례해 계산이 늘어난다.
 DEFAULT_PARTY_OPPONENT_LIMIT: Final[int] = 30
-
-OutcomeOut = Literal["win", "lose", "contested"]
 
 
 class PartyRequest(BaseModel):

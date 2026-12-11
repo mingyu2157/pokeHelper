@@ -156,7 +156,7 @@ async def threats(client: AsyncClient, defaults: dict) -> dict:
 
 
 class TestDefaults:
-    """기본값 = 메타 1위 조합 + 채용률 상위 공격 기술 (2026-12-10 사용자 결정)."""
+    """기본값 = 메타 1위 조합 + 채용률 상위 기술, 변화 기술 포함 (2026-12-11 사용자 결정)."""
 
     async def test_meta_top_combination(self, defaults: dict) -> None:
         build = defaults["build"]
@@ -165,9 +165,30 @@ class TestDefaults:
         assert build["nature"] == "adamant"
         assert build["spread"] == PHYSICAL
 
-    async def test_status_moves_are_not_defaults(self, defaults: dict) -> None:
-        """스텔스록은 채용률이 높아도 공격 기술이 아니라 기본 기술에 들어가지 않는다."""
-        assert defaults["build"]["moves"] == ["earthquake", "dragonclaw"]
+    async def test_status_moves_are_defaults_too(self, defaults: dict) -> None:
+        """스텔스록도 채용률 순서대로 기본 기술에 들어간다 (2026-12-10 결정을 12-11 에 바꿨다)."""
+        assert defaults["build"]["moves"] == ["earthquake", "dragonclaw", "stealthrock"]
+
+    async def test_move_choices_say_whether_computed(self, defaults: dict) -> None:
+        moves = {c["option_id"]: c for c in defaults["moves"]}
+        assert moves["stealthrock"]["category"] == "status"
+        assert moves["stealthrock"]["computed"] is False
+        assert moves["earthquake"]["computed"] is True
+        assert moves["earthquake"]["move_type"] == "ground"
+
+    async def test_nature_choices_carry_modifiers(self, defaults: dict) -> None:
+        natures = {c["option_id"]: c for c in defaults["natures"]}
+        assert (natures["adamant"]["raised"], natures["adamant"]["lowered"]) == (
+            "attack",
+            "sp_attack",
+        )
+        assert (natures["hardy"]["raised"], natures["hardy"]["lowered"]) == (None, None)
+
+    async def test_status_move_is_skipped_in_threats(self, threats: dict) -> None:
+        """변화 기술은 내 기술 줄에 나오지 않고 전제에 '계산하지 않은 기술'로 적힌다."""
+        mine = threats["opponents"][0]["top"]["scenarios"][0]["mine"]
+        assert "stealthrock" not in {a["move"]["option_id"] for a in mine}
+        assert any("계산하지 않은 기술" in sentence for sentence in threats["assumptions"])
 
     async def test_choices_have_korean_names(self, defaults: dict) -> None:
         assert all(choice["name_ko"] for choice in defaults["natures"])
@@ -181,6 +202,11 @@ class TestThreatList:
             "garchomp",
             "dragonite",
         }
+
+    async def test_every_row_has_an_outcome(self, threats: dict) -> None:
+        for opponent in threats["opponents"]:
+            for scenario in opponent["top"]["scenarios"]:
+                assert scenario["outcome"] in {"win", "lose", "contested"}
 
     async def test_base_row_comes_first(self, threats: dict) -> None:
         for opponent in threats["opponents"]:
