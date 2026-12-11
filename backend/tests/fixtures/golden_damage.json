@@ -33,14 +33,17 @@
       "move": {
         "power": "int",
         "move_type": "type id",
-        "category": "PHYSICAL | SPECIAL"
+        "category": "PHYSICAL | SPECIAL",
+        "move_id": "moves.json 의 id (선택). 있으면 특성·필드를 시드에서 resolve_attack() 으로 푼다"
       },
       "conditions": {
         "weather": "CLEAR|SUN|RAIN|SAND|SNOW",
         "is_critical": "bool",
         "screen": "float",
         "field": "float",
-        "item": "도구 id 목록 (공격 측 → 방어 측 순서). items.json 의 단계·4096 값을 쓴다"
+        "item": "도구 id 목록 (공격 측 → 방어 측 순서). items.json 의 단계·4096 값을 쓴다",
+        "ability": "공격 측 특성 id (move_id 가 있을 때만). 방어 측은 효과 없는 특성으로 둔다",
+        "terrain": "none|grassy|psychic|electric (move_id 가 있을 때만). 공격·방어 측 모두 땅에 붙어 있다고 본다"
       },
       "expected": {
         "rolls": [
@@ -265,6 +268,169 @@
           94
         ],
         "ko_summary": "확정 2타"
+      }
+    },
+    {
+      "name": "C161 사이코키네시스 사이코필드 → 메가메타그로스 H2 (4분의 1, 필드는 위력 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 1,
+        "special_attack_stat": 161,
+        "types": [
+          "psychic",
+          "normal"
+        ]
+      },
+      "defender": {
+        "defense_stat": 1,
+        "special_defense_stat": 130,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "hp_stat": 157
+      },
+      "move": {
+        "move_id": "psychic",
+        "power": 90,
+        "move_type": "psychic",
+        "category": "SPECIAL"
+      },
+      "conditions": {
+        "terrain": "psychic",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          20,
+          20,
+          21,
+          21,
+          21,
+          21,
+          22,
+          22,
+          22,
+          22,
+          22,
+          23,
+          23,
+          23,
+          24,
+          24
+        ],
+        "ko_summary": "난수 7타"
+      }
+    },
+    {
+      "name": "핫삼 A200 테크니션 불릿펀치 → 메가메타그로스 H2 B170 (테크니션은 위력 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 200,
+        "special_attack_stat": 1,
+        "types": [
+          "bug",
+          "steel"
+        ]
+      },
+      "defender": {
+        "defense_stat": 170,
+        "special_defense_stat": 1,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "hp_stat": 157
+      },
+      "move": {
+        "move_id": "bulletpunch",
+        "power": 40,
+        "move_type": "steel",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "technician",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          22,
+          22,
+          22,
+          23,
+          23,
+          23,
+          24,
+          24,
+          24,
+          24
+        ],
+        "ko_summary": "난수 7타"
+      }
+    },
+    {
+      "name": "핫삼 A200 테크니션 불릿펀치 급소 → 메가메타그로스 H2 B170",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 200,
+        "special_attack_stat": 1,
+        "types": [
+          "bug",
+          "steel"
+        ]
+      },
+      "defender": {
+        "defense_stat": 170,
+        "special_defense_stat": 1,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "hp_stat": 157
+      },
+      "move": {
+        "move_id": "bulletpunch",
+        "power": 40,
+        "move_type": "steel",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "technician",
+        "is_critical": true,
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          30,
+          31,
+          31,
+          32,
+          32,
+          33,
+          33,
+          33,
+          33,
+          34,
+          34,
+          35,
+          35,
+          36,
+          36,
+          36
+        ],
+        "ko_summary": "난수 5타"
       }
     }
   ]
