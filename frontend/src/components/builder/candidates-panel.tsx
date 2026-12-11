@@ -13,6 +13,7 @@ import {
 } from "@/lib/api/builder";
 
 import type { GoalDraft } from "./goals";
+import { Assumptions, NatureName, optionName, rateText, statLabel } from "./labels";
 
 /**
  * 목표 → 내 샘플 후보 (ADR-029 B-2, ADR-032).
@@ -34,24 +35,11 @@ const PRIORITIES: { value: Priority | ""; label: string }[] = [
   { value: "speed", label: "스피드" },
 ];
 
-const STAT_LETTER: Record<string, string> = {
-  HP: "H",
-  ATTACK: "A",
-  DEFENSE: "B",
-  SP_ATTACK: "C",
-  SP_DEFENSE: "D",
-  SPEED: "S",
-};
-
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
   | { kind: "ok"; data: Candidates }
   | { kind: "error"; message: string };
-
-function rateText(rate: number | null): string {
-  return rate === null ? "메타 외" : `${rate.toFixed(1)}%`;
-}
 
 export const GOAL_LIMIT = MAX_GOALS;
 
@@ -96,9 +84,9 @@ export function CandidatesPanel({
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-sky-900 bg-slate-900 p-5">
+    <section className="space-y-5 rounded-xl border border-sky-900 bg-slate-900 p-5">
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold text-slate-200">
+        <h2 className="text-base font-semibold text-slate-100">
           목표 {goals.length}/{MAX_GOALS}
         </h2>
         <p className="text-xs text-slate-500">
@@ -112,7 +100,7 @@ export function CandidatesPanel({
       ) : (
         <ul className="space-y-1">
           {goals.map((draft) => (
-            <li key={draft.key} className="flex flex-wrap items-center gap-2 text-xs">
+            <li key={draft.key} className="flex flex-wrap items-center gap-2 text-sm">
               <span className="text-slate-200">{draft.label}</span>
               {draft.goal.kind !== "outspeed" && (
                 <select
@@ -209,14 +197,7 @@ function Result({
         </p>
       )}
 
-      <div className="space-y-1 rounded border border-slate-800 p-3">
-        <p className="text-xs font-semibold text-slate-300">이 계산의 전제</p>
-        <ul className="list-disc space-y-0.5 pl-4 text-xs text-slate-400">
-          {data.assumptions.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
+      <Assumptions items={data.assumptions} />
       <Attributions
         attributions={data.attributions}
         collectedAt={data.snapshot.collected_at}
@@ -235,19 +216,19 @@ function CandidateCard({
 }) {
   const failing = candidate.rows.filter((row) => !row.satisfied);
   return (
-    <li className="space-y-2 rounded border border-slate-800 p-3">
+    <li className="space-y-3 rounded-lg border border-slate-800 bg-slate-950/40 p-4">
       <div className="flex flex-wrap items-baseline gap-x-3 text-sm">
-        <span className="font-mono text-slate-100">{candidate.notation}</span>
+        <span className="font-mono text-base text-sky-200">{candidate.notation}</span>
         <span>
-          {candidate.nature.name_ko ?? candidate.nature.option_id}{" "}
-          <span className="text-xs text-slate-500">({rateText(candidate.nature.rate)})</span>
+          <NatureName option={candidate.nature} />{" "}
+          <span className="text-xs text-slate-500">{rateText(candidate.nature.rate)}</span>
         </span>
         <span className="text-xs text-slate-400">
           목표에 {candidate.required_points}포인트 · 남은 포인트 {candidate.remaining_points}
         </span>
       </div>
 
-      <ul className="space-y-0.5 text-xs">
+      <ul className="space-y-1 text-sm">
         {candidate.checks.map((check) => (
           <li key={check.goal}>
             <span className="text-emerald-400">✓</span> {check.goal}{" "}
@@ -266,14 +247,13 @@ function CandidateCard({
         </ul>
       )}
 
-      <details className="text-xs text-slate-400">
+      <details className="text-sm text-slate-400">
         <summary className="cursor-pointer text-slate-500">포인트 근거</summary>
         <ul className="mt-1 space-y-0.5">
           {candidate.justifications.map((j, index) => (
             <li key={index}>
-              <span className="font-mono">
-                {STAT_LETTER[j.stat] ?? j.stat}
-                {j.points}
+              <span className="font-mono text-slate-200">
+                {statLabel(j.stat)} {j.points}
               </span>{" "}
               {j.constraint} — {j.detail}
             </li>
@@ -281,13 +261,13 @@ function CandidateCard({
         </ul>
       </details>
 
-      <div className="flex flex-wrap items-center gap-2 text-xs">
-        <span className="text-slate-400">도구</span>
+      <div className="flex flex-wrap items-center gap-2 text-sm">
+        <span className="text-slate-400">적용할 도구</span>
         {candidate.items.map((item) => (
           <button
             key={item?.option_id ?? "none"}
             type="button"
-            className="rounded border border-slate-700 px-2 py-1 hover:border-sky-600 hover:bg-sky-950"
+            className="rounded-md border border-slate-700 px-3 py-1 hover:border-sky-600 hover:bg-sky-950"
             onClick={() =>
               onApply({
                 nature: candidate.nature.option_id,
@@ -296,7 +276,7 @@ function CandidateCard({
               })
             }
           >
-            적용: {item ? `${item.name_ko ?? item.option_id} (${rateText(item.rate)})` : "도구 없음"}
+            적용: {item ? `${optionName(item)} (${rateText(item.rate)})` : "도구 없음"}
           </button>
         ))}
       </div>
@@ -318,7 +298,7 @@ function Closest({ data }: { data: Candidates }) {
           <li key={index} className="rounded border border-slate-800 p-2">
             <p>
               <span className="font-mono text-slate-100">{closest.notation}</span>{" "}
-              {closest.nature.name_ko ?? closest.nature.option_id} ·{" "}
+              <NatureName option={closest.nature} /> ·{" "}
               {closest.item ? (closest.item.name_ko ?? closest.item.option_id) : "도구 없음"}
             </p>
             <p className="text-emerald-400">만족: {closest.satisfied.join(" / ")}</p>

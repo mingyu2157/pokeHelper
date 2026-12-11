@@ -6,17 +6,23 @@ import { Attributions } from "@/components/attribution";
 import {
   BuildRejectedError,
   postParty,
-  type Attack,
   type Cover,
   type MemberCheck,
-  type Order,
-  type Outcome,
   type PartyReport,
   type Sample,
   type Teammate,
   type Weakness,
 } from "@/lib/api/builder";
 
+import {
+  Assumptions,
+  AttackSummary,
+  NatureName,
+  ORDER_STYLE,
+  ORDER_TEXT,
+  OutcomeBadge,
+  optionName,
+} from "./labels";
 import { PARTY_LIMIT, useParty, type PartyMember } from "./party";
 
 /**
@@ -32,35 +38,20 @@ type State =
   | { kind: "ok"; data: PartyReport; members: PartyMember[] }
   | { kind: "error"; message: string };
 
-const OUTCOME_TEXT: Record<Outcome, string> = { win: "이김", lose: "짐", contested: "갈림" };
-const OUTCOME_CLASS: Record<Outcome, string> = {
-  win: "text-emerald-400",
-  lose: "text-rose-400",
-  contested: "text-amber-300",
-};
-const ORDER_TEXT: Record<Order, string> = {
-  faster: "내가 먼저",
-  slower: "상대가 먼저",
-  tie: "동속",
-};
-
-function attackText(attack: Attack | null): string {
-  if (attack === null) return "공격 기술 없음";
-  return `${attack.move.name_ko ?? attack.move.option_id} ${attack.max_percent}% · ${attack.summary}`;
-}
-
+/** 파티 목록에 저장하는 요약 문자열. */
 function sampleText(sample: Sample): string {
-  const parts = [
-    sample.notation,
-    sample.nature.name_ko ?? sample.nature.option_id,
-    sample.form.name_ko ?? sample.form.option_id,
-  ];
-  const item = sample.item ? ` @${sample.item.name_ko ?? sample.item.option_id}` : "";
-  return `${parts.join(" ")}${item} (${sample.ability.name_ko ?? sample.ability.option_id})`;
+  const item = sample.item ? ` @${optionName(sample.item)}` : "";
+  return `${sample.notation} ${optionName(sample.nature)}${item} (${optionName(sample.ability)})`;
 }
 
-function OutcomeBadge({ outcome }: { outcome: Outcome }) {
-  return <span className={`font-semibold ${OUTCOME_CLASS[outcome]}`}>{OUTCOME_TEXT[outcome]}</span>;
+function SampleView({ sample }: { sample: Sample }) {
+  return (
+    <span className="text-slate-300">
+      <span className="font-mono text-sky-200">{sample.notation}</span>{" "}
+      <NatureName option={sample.nature} /> {optionName(sample.form)}
+      {sample.item ? ` @${optionName(sample.item)}` : ""} ({optionName(sample.ability)})
+    </span>
+  );
 }
 
 function Name({ name }: { name: string | null }) {
@@ -90,9 +81,9 @@ export function PartyPanel({ current }: { current: PartyMember }) {
   }
 
   return (
-    <section className="space-y-4 rounded-lg border border-violet-900 bg-slate-900 p-5">
+    <section className="space-y-5 rounded-xl border border-violet-900 bg-slate-900 p-5">
       <div className="space-y-1">
-        <h2 className="text-sm font-semibold text-slate-200">
+        <h2 className="text-base font-semibold text-slate-100">
           파티 {party.members.length}/{PARTY_LIMIT}
         </h2>
         <p className="text-xs text-slate-500">
@@ -173,7 +164,7 @@ function Report({
   return (
     <div className="space-y-5 border-t border-slate-800 pt-4">
       <div className="space-y-2">
-        <h3 className="text-sm font-semibold text-slate-200">
+        <h3 className="text-base font-semibold text-slate-100">
           약점 {data.weaknesses.length}종{" "}
           <span className="text-xs font-normal text-slate-500">
             (메타 상위 {data.opponents_checked}종 중)
@@ -200,7 +191,7 @@ function Report({
 
       {data.targets.length > 0 && (
         <div className="space-y-2">
-          <h3 className="text-sm font-semibold text-slate-200">
+          <h3 className="text-base font-semibold text-slate-100">
             동료 후보 {data.teammates.length}종
           </h3>
           <p className="text-xs text-slate-500">
@@ -229,14 +220,7 @@ function Report({
         </div>
       )}
 
-      <div className="space-y-1 rounded border border-slate-800 p-3">
-        <p className="text-xs font-semibold text-slate-300">이 계산의 전제</p>
-        <ul className="list-disc space-y-0.5 pl-4 text-xs text-slate-400">
-          {data.assumptions.map((item) => (
-            <li key={item}>{item}</li>
-          ))}
-        </ul>
-      </div>
+      <Assumptions items={data.assumptions} />
       <Attributions
         attributions={data.attributions}
         collectedAt={data.snapshot.collected_at}
@@ -256,7 +240,7 @@ function WeaknessCard({
   target: boolean;
 }) {
   return (
-    <li className="space-y-1 rounded border border-slate-800 p-3 text-xs">
+    <li className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/60 p-4 text-sm">
       <div className="flex flex-wrap items-baseline gap-2 text-sm">
         {target && <span className="text-violet-300">★</span>}
         <span className="font-semibold">
@@ -270,29 +254,49 @@ function WeaknessCard({
           <span className="rounded bg-amber-950 px-1.5 text-xs text-amber-300">돌파 약점</span>
         )}
       </div>
-      <p className="text-slate-500">대표 샘플: {sampleText(weakness.sample)}</p>
-      <ul className="space-y-0.5">
-        {weakness.checks.map((check) => (
-          <MemberRow key={check.member} check={check} member={members[check.member]} />
-        ))}
-      </ul>
+      <p className="text-slate-500">
+        대표 샘플: <SampleView sample={weakness.sample} />
+      </p>
+      <div className="overflow-x-auto">
+        <table className="w-full text-sm">
+          <thead>
+            <tr className="border-b border-slate-800 text-left text-xs text-slate-500">
+              <th className="py-1 font-normal">파티원</th>
+              <th className="py-1 font-normal">판정</th>
+              <th className="py-1 font-normal">순서</th>
+              <th className="py-1 font-normal">내 가장 빠른 확정타</th>
+              <th className="py-1 font-normal">상대 가장 빠른 확정타</th>
+            </tr>
+          </thead>
+          <tbody>
+            {weakness.checks.map((check) => (
+              <MemberRow key={check.member} check={check} member={members[check.member]} />
+            ))}
+          </tbody>
+        </table>
+      </div>
     </li>
   );
 }
 
 function MemberRow({ check, member }: { check: MemberCheck; member: PartyMember | undefined }) {
   return (
-    <li>
-      <span className="text-slate-300">
+    <tr className="border-b border-slate-900 align-top">
+      <td className="py-1.5 pr-3 font-semibold text-slate-200">
         <Name name={member?.name ?? null} />
-      </span>{" "}
-      <OutcomeBadge outcome={check.outcome} />
-      {check.walled && <span className="text-amber-300"> · 돌파 불가</span>}
-      <span className="text-slate-400">
-        {" "}
-        · {ORDER_TEXT[check.order]} · 내 {attackText(check.mine)} · 상대 {attackText(check.theirs)}
-      </span>
-    </li>
+      </td>
+      <td className="py-1.5 pr-3">
+        <OutcomeBadge outcome={check.outcome} />
+        {check.walled && <span className="ml-1 text-xs text-amber-300">돌파 불가</span>}
+      </td>
+      <td className={`py-1.5 pr-3 ${ORDER_STYLE[check.order]}`}>{ORDER_TEXT[check.order]}</td>
+      <td className="py-1.5 pr-3">
+        <AttackSummary attack={check.mine} />
+      </td>
+      <td className="py-1.5">
+        <AttackSummary attack={check.theirs} />
+      </td>
+    </tr>
   );
 }
 
@@ -310,7 +314,7 @@ function TeammateCard({
   onAdd: () => void;
 }) {
   return (
-    <li className="space-y-2 rounded border border-slate-800 p-3 text-xs">
+    <li className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/60 p-4 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
         <div className="flex flex-wrap items-baseline gap-2 text-sm">
           <span className="font-semibold">
@@ -330,8 +334,10 @@ function TeammateCard({
           파티에 넣기
         </button>
       </div>
-      <p className="text-slate-500">샘플: {sampleText(mate.sample)}</p>
-      <ul className="space-y-1">
+      <p className="text-slate-500">
+        샘플: <SampleView sample={mate.sample} />
+      </p>
+      <ul className="grid gap-2 md:grid-cols-2">
         {mate.covers.map((cover) => (
           <CoverRow key={cover.weakness} cover={cover} name={names.get(cover.weakness) ?? null} />
         ))}
@@ -342,22 +348,39 @@ function TeammateCard({
 
 function CoverRow({ cover, name }: { cover: Cover; name: string | null }) {
   return (
-    <li className="space-y-0.5 border-l border-slate-800 pl-2">
-      <p className="text-slate-300">
+    <li className="space-y-1.5 rounded-md border border-slate-800 bg-slate-950/40 p-3">
+      <p className="font-semibold text-slate-200">
         <Name name={name} />
       </p>
-      <p className="text-slate-400">
-        대면 <OutcomeBadge outcome={cover.face} /> · {ORDER_TEXT[cover.face_order]} · 내{" "}
-        {attackText(cover.face_mine)} · 상대 {attackText(cover.face_theirs)}
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="w-10 text-xs text-slate-500">대면</span>
+        <OutcomeBadge outcome={cover.face} />
+        <span className={`text-xs ${ORDER_STYLE[cover.face_order]}`}>
+          {ORDER_TEXT[cover.face_order]}
+        </span>
+      </div>
+      <p className="pl-12 text-slate-400">
+        내 <AttackSummary attack={cover.face_mine} />
+        <br />
+        상대 <AttackSummary attack={cover.face_theirs} />
       </p>
-      <p className="text-slate-400">
-        교체 <OutcomeBadge outcome={cover.switch_in} /> · 받는 기술 {attackText(cover.hit)} → 남은
-        HP {cover.remaining_percent}%
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="w-10 text-xs text-slate-500">교체</span>
+        <OutcomeBadge outcome={cover.switch_in} />
+        <span className="text-xs text-slate-400">
+          남은 체력 {cover.remaining_percent}%
+        </span>
+      </div>
+      <p className="pl-12 text-slate-400">
+        받는 기술 <AttackSummary attack={cover.hit} />
         {cover.remaining_percent > 0 && (
           <>
-            {" "}
-            · 다음 턴 {ORDER_TEXT[cover.duel_order]} · 내 {attackText(cover.duel_mine)} · 상대{" "}
-            {attackText(cover.duel_theirs)}
+            <br />
+            다음 턴 <span className={ORDER_STYLE[cover.duel_order]}>{ORDER_TEXT[cover.duel_order]}</span>{" "}
+            · 내 <AttackSummary attack={cover.duel_mine} />
+            <br />
+            상대 <AttackSummary attack={cover.duel_theirs} />{" "}
+            <span className="text-xs text-slate-500">(남은 체력 기준)</span>
           </>
         )}
       </p>

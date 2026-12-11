@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * 내 샘플 기본값
-         * @description 메타 1위 배분·성격·도구·특성과 채용률 상위 공격 기술 4개. 고를 수 있는 선택지도 함께 준다.
+         * @description 메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 고를 수 있는 선택지도 함께 준다.
          */
         get: operations["defaults_endpoint_api_v1_builder_defaults__pokemon_id__get"];
         put?: never;
@@ -303,12 +303,15 @@ export interface components {
             build: components["schemas"]["BuildIn"];
             /** Items */
             items: components["schemas"]["ChoiceOut"][];
-            /** Moves */
-            moves: components["schemas"]["ChoiceOut"][];
+            /**
+             * Moves
+             * @description 배울 수 있는 기술 전부 (채용률 순)
+             */
+            moves: components["schemas"]["MoveChoiceOut"][];
             /** Name Ko */
             name_ko: string | null;
             /** Natures */
-            natures: components["schemas"]["ChoiceOut"][];
+            natures: components["schemas"]["NatureChoiceOut"][];
             /** Pokemon Id */
             pokemon_id: string;
             snapshot: components["schemas"]["SnapshotOut"];
@@ -738,6 +741,33 @@ export interface components {
             /** Rate */
             rate: number | null;
         };
+        /**
+         * MoveChoiceOut
+         * @description 기술 선택지. 변화 기술·위력이 바뀌는 기술도 고를 수 있지만 데미지는 계산하지 않는다.
+         */
+        MoveChoiceOut: {
+            /**
+             * Category
+             * @enum {string}
+             */
+            category: "physical" | "special" | "status";
+            /**
+             * Computed
+             * @description 데미지를 계산하는 기술인가
+             */
+            computed: boolean;
+            /** Move Type */
+            move_type: string;
+            /** Name Ko */
+            name_ko: string | null;
+            /** Option Id */
+            option_id: string;
+            /**
+             * Rate
+             * @description 그 항목 하나의 채용률(%). 조합의 확률이 아니다.
+             */
+            rate: number | null;
+        };
         /** MoveIn */
         MoveIn: {
             /**
@@ -770,6 +800,25 @@ export interface components {
             name_ko: string | null;
             /** Option Id */
             option_id: string;
+        };
+        /**
+         * NatureChoiceOut
+         * @description 성격 선택지. 올리고 내리는 능력치를 함께 싣는다 — 무보정이면 둘 다 null.
+         */
+        NatureChoiceOut: {
+            /** Lowered */
+            lowered: ("hp" | "attack" | "defense" | "sp_attack" | "sp_defense" | "speed") | null;
+            /** Name Ko */
+            name_ko: string | null;
+            /** Option Id */
+            option_id: string;
+            /** Raised */
+            raised: ("hp" | "attack" | "defense" | "sp_attack" | "sp_defense" | "speed") | null;
+            /**
+             * Rate
+             * @description 그 항목 하나의 채용률(%). 조합의 확률이 아니다.
+             */
+            rate: number | null;
         };
         /**
          * OpponentIn
@@ -984,6 +1033,12 @@ export interface components {
              * @enum {string}
              */
             order: "faster" | "slower" | "tie";
+            /**
+             * Outcome
+             * @description 이 줄의 대면 판정 (ADR-033). win = 확실히 이김, contested = 난수·동속에 달림
+             * @enum {string}
+             */
+            outcome: "win" | "lose" | "contested";
             /** Side */
             side: ("me" | "them") | null;
             /** Terrain */

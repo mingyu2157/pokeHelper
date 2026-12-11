@@ -251,8 +251,9 @@
             "type": "array"
           },
           "moves": {
+            "description": "배울 수 있는 기술 전부 (채용률 순)",
             "items": {
-              "$ref": "#/components/schemas/ChoiceOut"
+              "$ref": "#/components/schemas/MoveChoiceOut"
             },
             "title": "Moves",
             "type": "array"
@@ -270,7 +271,7 @@
           },
           "natures": {
             "items": {
-              "$ref": "#/components/schemas/ChoiceOut"
+              "$ref": "#/components/schemas/NatureChoiceOut"
             },
             "title": "Natures",
             "type": "array"
@@ -1391,6 +1392,66 @@
         "title": "MetaSpreadOut",
         "type": "object"
       },
+      "MoveChoiceOut": {
+        "description": "기술 선택지. 변화 기술·위력이 바뀌는 기술도 고를 수 있지만 데미지는 계산하지 않는다.",
+        "properties": {
+          "category": {
+            "enum": [
+              "physical",
+              "special",
+              "status"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "computed": {
+            "description": "데미지를 계산하는 기술인가",
+            "title": "Computed",
+            "type": "boolean"
+          },
+          "move_type": {
+            "title": "Move Type",
+            "type": "string"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "그 항목 하나의 채용률(%). 조합의 확률이 아니다.",
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko",
+          "rate",
+          "category",
+          "move_type",
+          "computed"
+        ],
+        "title": "MoveChoiceOut",
+        "type": "object"
+      },
       "MoveIn": {
         "properties": {
           "category": {
@@ -1468,6 +1529,85 @@
           "name_ko"
         ],
         "title": "NamedOptionOut",
+        "type": "object"
+      },
+      "NatureChoiceOut": {
+        "description": "성격 선택지. 올리고 내리는 능력치를 함께 싣는다 — 무보정이면 둘 다 null.",
+        "properties": {
+          "lowered": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hp",
+                  "attack",
+                  "defense",
+                  "sp_attack",
+                  "sp_defense",
+                  "speed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowered"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          },
+          "raised": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hp",
+                  "attack",
+                  "defense",
+                  "sp_attack",
+                  "sp_defense",
+                  "speed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raised"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "그 항목 하나의 채용률(%). 조합의 확률이 아니다.",
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko",
+          "rate",
+          "raised",
+          "lowered"
+        ],
+        "title": "NatureChoiceOut",
         "type": "object"
       },
       "OpponentIn": {
@@ -2031,6 +2171,16 @@
             "title": "Order",
             "type": "string"
           },
+          "outcome": {
+            "description": "이 줄의 대면 판정 (ADR-033). win = 확실히 이김, contested = 난수·동속에 달림",
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
           "side": {
             "anyOf": [
               {
@@ -2076,6 +2226,7 @@
           "my_speed",
           "their_speed",
           "order",
+          "outcome",
           "mine",
           "theirs"
         ],
@@ -2739,7 +2890,7 @@
     },
     "/api/v1/builder/defaults/{pokemon_id}": {
       "get": {
-        "description": "메타 1위 배분·성격·도구·특성과 채용률 상위 공격 기술 4개. 고를 수 있는 선택지도 함께 준다.",
+        "description": "메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 고를 수 있는 선택지도 함께 준다.",
         "operationId": "defaults_endpoint_api_v1_builder_defaults__pokemon_id__get",
         "parameters": [
           {

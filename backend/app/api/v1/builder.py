@@ -52,7 +52,8 @@ def _http(exc: ServiceError) -> HTTPException:
     response_model=BuildDefaultOut,
     summary="내 샘플 기본값",
     description=(
-        "메타 1위 배분·성격·도구·특성과 채용률 상위 공격 기술 4개. 고를 수 있는 선택지도 함께 준다."
+        "메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). "
+        "고를 수 있는 선택지도 함께 준다."
     ),
 )
 async def defaults_endpoint(
