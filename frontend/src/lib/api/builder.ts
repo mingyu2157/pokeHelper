@@ -53,14 +53,23 @@ export function fetchBuildDefaultInBrowser(pokemonId: string): Promise<BuildDefa
 
 /**
  * 고를 수 있는 포켓몬 전부 (마스터 시드). 메타 순위에 없는 포켓몬도 들어 있다.
- * `server` 면 컨테이너 안 주소로, 아니면 브라우저 주소로 부른다.
+ *
+ * ★ 서버용과 브라우저용을 한 함수로 합치지 않는다 ★
+ * `SERVER_API_BASE_URL` 은 값이 없으면 `http://localhost:8000` 이다. 한 함수 안에서 두 주소를
+ * 고르게 하면, 브라우저 컴포넌트가 그 함수를 부르는 순간 서버 주소까지 브라우저 번들에 들어간다
+ * — CI 의 "브라우저 번들에 localhost 주소 없음" 검사가 2026-12-12 에 이것을 잡았다 (ADR-024).
+ * 서버용 함수는 브라우저 컴포넌트가 부르지 않으므로 번들에서 빠진다.
  */
-export async function fetchPokemonChoices({
-  server,
-}: {
-  server: boolean;
-}): Promise<PokemonChoice[]> {
-  const base = server ? SERVER_API_BASE_URL : API_BASE_URL;
+export function fetchPokemonChoices(): Promise<PokemonChoice[]> {
+  return getPokemonChoices(SERVER_API_BASE_URL);
+}
+
+/** 브라우저에서 호출한다 — 파티에 직접 추가할 포켓몬 목록. */
+export function fetchPokemonChoicesInBrowser(): Promise<PokemonChoice[]> {
+  return getPokemonChoices(API_BASE_URL);
+}
+
+async function getPokemonChoices(base: string): Promise<PokemonChoice[]> {
   const response = await fetch(`${base}/api/v1/builder/pokemon`, { cache: "no-store" });
   if (!response.ok) {
     throw new Error(`HTTP ${response.status}`);

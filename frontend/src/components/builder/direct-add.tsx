@@ -5,7 +5,7 @@ import { useState } from "react";
 import {
   BuilderUnavailableError,
   fetchBuildDefaultInBrowser,
-  fetchPokemonChoices,
+  fetchPokemonChoicesInBrowser,
   type BuildDefault,
   type BuildIn,
   type PokemonChoice,
@@ -47,7 +47,7 @@ export function DirectAdd({
   async function open() {
     setChoices({ kind: "loading" });
     try {
-      setChoices({ kind: "ok", choices: await fetchPokemonChoices({ server: false }) });
+      setChoices({ kind: "ok", choices: await fetchPokemonChoicesInBrowser() });
     } catch (error) {
       setChoices({
         kind: "error",

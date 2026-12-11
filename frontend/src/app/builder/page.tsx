@@ -24,7 +24,7 @@ export default async function BuilderPage() {
   try {
     [data, choices] = await Promise.all([
       fetchUsageList(50),
-      fetchPokemonChoices({ server: true }),
+      fetchPokemonChoices(),
     ]);
   } catch (error) {
     if (error instanceof MetaUnavailableError) {
