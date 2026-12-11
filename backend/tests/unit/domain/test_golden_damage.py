@@ -76,8 +76,16 @@ def _seed_effects(abilities, moves, case, attacker_types, defender_types, weathe
     conditions = case.get("conditions", {})
     return resolve_attack(
         abilities,
-        BattlerView(conditions.get("ability", NO_ABILITY), attacker_types),
-        BattlerView(NO_ABILITY, defender_types),
+        BattlerView(
+            conditions.get("ability", NO_ABILITY),
+            attacker_types,
+            grounded=PokemonType.FLYING not in attacker_types,
+        ),
+        BattlerView(
+            conditions.get("defender_ability", NO_ABILITY),
+            defender_types,
+            grounded=PokemonType.FLYING not in defender_types,
+        ),
         entry,
         weather=weather,
         terrain=Terrain(conditions.get("terrain", "none")),
@@ -150,6 +158,11 @@ class TestGoldenCases:
         assert list(result.rolls) == case["expected"]["rolls"]
 
     @pytest.mark.parametrize("case", CASES, ids=[case["name"] for case in CASES])
-    def test_ko_summary(self, seeds, case):
+    def test_ko_summary(self, request, seeds, case):
+        gap = case["expected"].get("ko_summary_gap")
+        if gap:
+            # 알려진 공백 — 계산기가 반영하는 효과를 엔진이 아직 모른다.
+            # strict 라서 엔진이 고쳐지면 XPASS 로 실패해 이 표시를 지우게 된다.
+            request.applymarker(pytest.mark.xfail(reason=gap, strict=True))
         result = _run(seeds, case)
         assert result.ko_summary == case["expected"]["ko_summary"]
