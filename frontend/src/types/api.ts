@@ -33,7 +33,7 @@ export interface paths {
         };
         /**
          * 내 샘플 기본값
-         * @description 메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 고를 수 있는 선택지도 함께 준다.
+         * @description 메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 메타 순위에 없으면 무보정·노력치 0·도구 없음·기술 비움이다 (has_meta=false). 고를 수 있는 선택지도 함께 준다.
          */
         get: operations["defaults_endpoint_api_v1_builder_defaults__pokemon_id__get"];
         put?: never;
@@ -58,6 +58,26 @@ export interface paths {
          * @description 파티원마다 메타 상위 포켓몬과 첫 턴 대면을 계산해, 확실히 이기는 파티원이 없거나 (대면 약점) 모두 확정 3타 이상 걸리는(돌파 약점) 상대를 찾는다. 그 약점을 첫 턴 대면이나 교체로 받아주는 동료 후보를 함께 낸다 (ADR-033).
          */
         post: operations["party_endpoint_api_v1_builder_party_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/builder/pokemon": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * 고를 수 있는 포켓몬
+         * @description 마스터 시드의 포켓몬 전부와 한글명. 메타 순위에 없어도 고를 수 있다. 메가는 기본 폼 + 메가스톤으로 고르므로 배틀 중에만 되는 폼은 뺀다 (ADR-031).
+         */
+        get: operations["pokemon_endpoint_api_v1_builder_pokemon_get"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -293,15 +313,28 @@ export interface components {
         };
         /**
          * BuildDefaultOut
-         * @description 내 샘플의 기본값과 고를 수 있는 선택지 (2026-12-10 사용자 결정: 메타 1위 조합).
+         * @description 내 샘플의 기본값과 고를 수 있는 선택지.
+         *
+         *     메타에 있으면 메타 1위 조합(2026-12-10 사용자 결정), 없으면 무보정·노력치 0·기술 비움이다
+         *     (2026-12-12 사용자 결정). 어느 쪽인지 `has_meta` 와 `assumptions` 가 말한다.
          */
         BuildDefaultOut: {
             /** Abilities */
             abilities: components["schemas"]["ChoiceOut"][];
+            /** Assumptions */
+            assumptions: string[];
             /** Attributions */
             attributions: components["schemas"]["AttributionOut"][];
-            build: components["schemas"]["BuildIn"];
-            /** Items */
+            build: components["schemas"]["BuildDraftOut"];
+            /**
+             * Has Meta
+             * @description 활성 스냅샷의 메타 순위에 있는가
+             */
+            has_meta: boolean;
+            /**
+             * Items
+             * @description 지닐 수 있는 도구 전부. 메타 채용률 순, 채용률이 없으면 이름 순
+             */
             items: components["schemas"]["ChoiceOut"][];
             /**
              * Moves
@@ -320,6 +353,24 @@ export interface components {
              * @description 메타 노력치 배분 (채용률 순)
              */
             spreads: components["schemas"]["SpreadChoiceOut"][];
+        };
+        /**
+         * BuildDraftOut
+         * @description 작성 중인 내 샘플. 메타에 없는 포켓몬은 기술이 비어 있을 수 있다 — 계산 요청(`BuildIn`)은
+         *     기술이 1개 이상이어야 받는다.
+         */
+        BuildDraftOut: {
+            /** Ability */
+            ability: string;
+            /** Item */
+            item?: string | null;
+            /** Moves */
+            moves: string[];
+            /** Nature */
+            nature: string;
+            /** Pokemon Id */
+            pokemon_id: string;
+            spread: components["schemas"]["SpreadIn"];
         };
         /**
          * BuildIn
@@ -923,6 +974,21 @@ export interface components {
             members: components["schemas"]["BuildIn"][];
         };
         /**
+         * PokemonChoiceOut
+         * @description 빌더에서 고를 수 있는 포켓몬. 마스터 시드에서 오고, 수집 통계는 싣지 않는다.
+         */
+        PokemonChoiceOut: {
+            /** Name Ko */
+            name_ko: string | null;
+            /** Pokemon Id */
+            pokemon_id: string;
+        };
+        /** PokemonListOut */
+        PokemonListOut: {
+            /** Pokemon */
+            pokemon: components["schemas"]["PokemonChoiceOut"][];
+        };
+        /**
          * PokemonMetaOut
          * @description 포켓몬 하나의 채용률 상세.
          */
@@ -1422,6 +1488,26 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    pokemon_endpoint_api_v1_builder_pokemon_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PokemonListOut"];
                 };
             };
         };

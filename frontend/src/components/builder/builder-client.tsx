@@ -5,7 +5,6 @@ import { useState } from "react";
 import { Attributions } from "@/components/attribution";
 import {
   BuildRejectedError,
-  notation,
   postThreatDetail,
   postThreats,
   type BuildDefault,
@@ -18,17 +17,17 @@ import {
 
 import { CandidatesPanel, GOAL_LIMIT } from "./candidates-panel";
 import type { GoalDraft } from "./goals";
-import { Assumptions, NatureProvider, natureEffect, optionName } from "./labels";
+import { Assumptions, NatureProvider, optionName } from "./labels";
 import { PARTY_LIMIT, useParty, type PartyMember } from "./party";
 import { PartyPanel } from "./party-panel";
-import { SampleEditor, SampleSummary, buildProblems } from "./sample-editor";
+import { SampleEditor, SampleSummary, buildProblems, memberSummary } from "./sample-editor";
 import { SampleLine, SampleThreatView, ThreatSummary } from "./threat-card";
 
 /**
  * 파티 빌더 — 내 샘플 편집 + 단계 탭 (2026-12-11 사용자 결정):
- * 위협 목록 (ADR-029 B-1) / 후보 찾기 (B-2, ADR-032) / 파티 (B-3, ADR-033).
+ * 약점 분석(코드는 threat, ADR-029 B-1) / 후보 찾기 (B-2, ADR-032) / 파티 (B-3, ADR-033).
  *
- * 기본값은 메타 1위 조합이다. 이 화면은 입력을 모아 백엔드에 보낼 뿐이고, 노력치 검증·데미지·
+ * 기본값은 메타 1위 조합이고, 메타에 없는 포켓몬은 무보정·노력치 0·기술 비움이다. 이 화면은 입력을 모아 백엔드에 보낼 뿐이고, 노력치 검증·데미지·
  * 스피드·판정은 전부 백엔드 엔진이 한다 (CLAUDE.md 1-1).
  */
 
@@ -105,24 +104,17 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
   }
 
   const problems = buildProblems(build);
-  const nature = defaults.natures.find((c) => c.option_id === build.nature);
-  const item = defaults.items.find((c) => c.option_id === build.item);
   const current: PartyMember = {
     build,
     name: defaults.name_ko,
-    summary: [
-      notation(build.spread),
-      nature ? `${optionName(nature)}(${natureEffect(nature)})` : build.nature,
-      item ? `@${optionName(item)}` : build.item ? `@${build.item}` : "도구 없음",
-    ]
-      .filter(Boolean)
-      .join(" "),
+    summary: memberSummary(build, defaults),
   };
 
+  // 화면 이름은 '약점 분석'이고 코드 식별자는 threat 그대로다 (2026-12-12 사용자 결정).
   const tabs: { key: Tab; label: string }[] = [
     {
       key: "threats",
-      label: list.kind === "ok" ? `위협 목록 ${list.data.opponents.length}종` : "위협 목록",
+      label: list.kind === "ok" ? `약점 분석 ${list.data.opponents.length}종` : "약점 분석",
     },
     { key: "candidates", label: `후보 찾기 · 목표 ${goals.length}` },
     { key: "party", label: `파티 ${party.members.length}/${PARTY_LIMIT}` },
@@ -152,6 +144,14 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
             </div>
           )}
 
+          {defaults.assumptions.length > 0 && (
+            <ul className="space-y-0.5 text-xs text-amber-300">
+              {defaults.assumptions.map((sentence) => (
+                <li key={sentence}>{sentence}</li>
+              ))}
+            </ul>
+          )}
+
           {problems.length > 0 && (
             <ul className="space-y-0.5 text-sm text-rose-400">
               {problems.map((problem) => (
@@ -167,14 +167,14 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
               disabled={problems.length > 0 || list.kind === "loading"}
               onClick={calculate}
             >
-              {list.kind === "loading" ? "계산 중…" : "위협 계산"}
+              {list.kind === "loading" ? "분석 중…" : "약점 분석"}
             </button>
             <button
               type="button"
               className="text-sm text-slate-500 hover:text-slate-300"
               onClick={() => setBuild(defaults.build)}
             >
-              메타 1위 조합으로 되돌리기
+              {defaults.has_meta ? "메타 1위 조합으로 되돌리기" : "처음 값으로 되돌리기"}
             </button>
             <span className="text-xs text-slate-500">
               % 는 그 항목 하나의 채용률입니다. 조합의 확률이 아닙니다.
@@ -227,7 +227,7 @@ export function BuilderClient({ defaults }: { defaults: BuildDefault }) {
             />
           ) : (
             <p className="text-sm text-slate-400">
-              먼저 &lsquo;위협 계산&rsquo;을 하고, 위협 카드의 &lsquo;자세히&rsquo;에서
+              먼저 &lsquo;약점 분석&rsquo;을 하고, 상대 카드의 &lsquo;자세히&rsquo;에서
               버티기·확정타·추월 목표를 고르세요.
             </p>
           ))}
@@ -266,8 +266,8 @@ function ThreatsTab({
   if (list.kind === "idle") {
     return (
       <p className="text-sm text-slate-400">
-        내 샘플을 정한 뒤 &lsquo;위협 계산&rsquo;을 누르면 메타 상위 포켓몬과의 첫 턴 대면을
-        위협 순으로 보여줍니다.
+        내 샘플을 정한 뒤 &lsquo;약점 분석&rsquo;을 누르면 메타 상위 포켓몬과의 첫 턴 대면을
+        위협적인 순서로 보여줍니다.
       </p>
     );
   }

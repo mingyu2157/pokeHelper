@@ -9,7 +9,7 @@ import {
   type SpreadIn,
 } from "@/lib/api/builder";
 
-import { NatureName, STATS, natureLabel, optionName } from "./labels";
+import { NatureName, STATS, natureEffect, natureLabel, optionName } from "./labels";
 
 /**
  * 내 샘플 편집 — 접으면 한 줄 요약, 펼치면 입력 폼.
@@ -47,6 +47,17 @@ export function buildProblems(build: BuildIn): string[] {
   if (build.moves.length === 0) problems.push("기술을 하나 이상 고르세요.");
   if (new Set(build.moves).size !== build.moves.length) problems.push("같은 기술을 두 번 골랐습니다.");
   return problems;
+}
+
+/** 파티 목록에 저장하는 한 줄 요약 (예: "A32S32 고집(공격+/특수공격−) @구애스카프"). */
+export function memberSummary(build: BuildIn, defaults: BuildDefault): string {
+  const nature = defaults.natures.find((c) => c.option_id === build.nature);
+  const item = defaults.items.find((c) => c.option_id === build.item);
+  return [
+    notation(build.spread),
+    nature ? `${optionName(nature)}(${natureEffect(nature)})` : build.nature,
+    item ? `@${optionName(item)}` : build.item ? `@${build.item}` : "도구 없음",
+  ].join(" ");
 }
 
 export function SampleSummary({ build, defaults }: { build: BuildIn; defaults: BuildDefault }) {

@@ -25,7 +25,7 @@ from app.domain.constants import MAX_TOTAL_POINTS
 from app.domain.damage import Weather
 from app.domain.effort import EffortSpread
 from app.domain.ev_solver import AllocationPriority, Justification
-from app.domain.exceptions import UnresolvedBattleForm
+from app.domain.exceptions import UnknownPokemon, UnresolvedBattleForm
 from app.domain.items import ItemEffectKind
 from app.domain.matchup import (
     UNREACHABLE_HITS,
@@ -77,6 +77,7 @@ from app.schemas.builder import (
     MAX_PARTY,
     AttackOut,
     BuildDefaultOut,
+    BuildDraftOut,
     BuildIn,
     CandidateOut,
     CandidateRequest,
@@ -96,6 +97,8 @@ from app.schemas.builder import (
     OpponentThreatOut,
     PartyOut,
     PartyRequest,
+    PokemonChoiceOut,
+    PokemonListOut,
     RatedOptionOut,
     RowCheckOut,
     SampleOut,
@@ -199,6 +202,18 @@ def _spread(points: dict[str, Any]) -> EffortSpread:
     )
 
 
+#: 메타 순위에 없는 포켓몬의 분포. 채용률이 하나도 없다 (2026-12-12 사용자 결정).
+_NO_META: Final[MetaDistribution] = MetaDistribution(
+    spreads=(), natures=(), items=(), abilities=(), moves=()
+)
+#: 메타가 없을 때 기본 성격. 무보정이다 (CLAUDE.md 8-5 의 무보정 가정과 같은 원칙).
+NO_META_NATURE: Final[str] = "hardy"
+NO_META_ASSUMPTION: Final[str] = (
+    "메타 순위에 없는 포켓몬이라 채용률이 없다. 기본 샘플은 무보정 성격·노력치 0·도구 없음이고, "
+    "기술은 직접 골라야 한다. 이 포켓몬의 결과는 입력한 샘플만을 근거로 한다."
+)
+
+
 def _distribution(data: dict[str, Any]) -> MetaDistribution:
     rates = data.get("option_rates") or {}
     return MetaDistribution(
@@ -227,9 +242,12 @@ class _Notes:
     skipped_moves: set[str] = field(default_factory=set)
     unresolved: set[str] = field(default_factory=set)
     excluded_items: set[str] = field(default_factory=set)
+    no_meta: bool = False
 
     def sentences(self, base: Iterable[str] = BASE_ASSUMPTIONS) -> list[str]:
         out = list(base)
+        if self.no_meta:
+            out.append(NO_META_ASSUMPTION)
         if self.abilities:
             names = _names_of(seed.ability_name_map(), self.abilities)
             out.append(f"다음 특성의 효과는 계산에 반영하지 않았다: {names}")
@@ -600,16 +618,20 @@ async def default_build(
 
     2026-12-10 에는 공격 기술만 넣었다. 변화 기술이 파티 전술과 맞물리므로 고를 수 있게 하고,
     기본값도 메타 그대로 둔다. 변화 기술·위력이 바뀌는 기술은 계산에서 빠지고 전제에 적힌다.
+
+    메타 순위에 없는 포켓몬도 고를 수 있다 (2026-12-12 사용자 결정). 그때는 무보정 성격·
+    노력치 0·첫 특성·도구 없음·기술 비움으로 채우고 전제에 적는다. 추측한 배분을 넣지 않는다.
     """
     snapshot = await _snapshot(session, battle_format)
-    spec = seed.pokedex().get(pokemon_id)
+    try:
+        spec = seed.pokedex().get(pokemon_id)
+    except UnknownPokemon as exc:
+        raise InvalidBuildError(str(exc)) from exc
     if spec.battle_only:
         raise InvalidBuildError(f"{pokemon_id!r} 는 배틀 중에만 되는 폼이다.")
     entry = await repo.entry_for(session, snapshot_id=snapshot.id, pokemon_id=pokemon_id)
-    if entry is None:
-        raise PokemonNotInSnapshotError(f"'{pokemon_id}' 는 활성 스냅샷에 없다")
-
-    distribution = _distribution(entry.data)
+    has_meta = entry is not None
+    distribution = _distribution(entry.data) if entry is not None else _NO_META
     species_abilities = [ability_id(name) for name in spec.abilities]
     ability_rates = {o.option_id: o.rate for o in distribution.abilities}
     top_ability = next(
@@ -624,28 +646,35 @@ async def default_build(
     learnable.sort(key=lambda key: -move_rates.get(key, -1.0))
     allowed = set(learnable)
     moves = [o.option_id for o in distribution.moves if o.option_id in allowed][:MOVE_LIMIT]
+    if has_meta and not moves:
+        moves = learnable[:1]
 
     abilities = seed.ability_name_map()
     items = seed.item_name_map()
     move_names = seed.move_name_map()
+    name_ko = (entry.name_ko if entry is not None else None) or _name(
+        seed.pokemon_name_map(), pokemon_id
+    )
     return BuildDefaultOut(
         snapshot=_snapshot_out(snapshot),
         attributions=_attributions(snapshot),
         pokemon_id=pokemon_id,
-        name_ko=entry.name_ko or None,
-        build=BuildIn(
+        name_ko=name_ko,
+        has_meta=has_meta,
+        assumptions=[] if has_meta else [NO_META_ASSUMPTION],
+        build=BuildDraftOut(
             pokemon_id=pokemon_id,
             item=distribution.items[0].option_id if distribution.items else None,
             ability=top_ability,
-            nature=distribution.natures[0].option_id if distribution.natures else "hardy",
+            nature=distribution.natures[0].option_id if distribution.natures else NO_META_NATURE,
             spread=SpreadIn(**_points(top_spread)),
-            moves=moves or learnable[:1],
+            moves=moves,
         ),
         abilities=[
             ChoiceOut(option_id=key, name_ko=_name(abilities, key), rate=ability_rates.get(key))
             for key in species_abilities
         ],
-        items=[_choice(items, o) for o in distribution.items],
+        items=_item_choices(items, distribution),
         natures=sorted(
             (_nature_choice(key, nature_rates.get(key)) for key in seed.nature_catalog().names()),
             key=lambda choice: -(choice.rate or -1.0),
@@ -700,6 +729,32 @@ def _move_choice(entry: MoveEntry, name_ko: str | None, rate: float | None) -> M
         move_type=entry.move_type.value,
         computed=entry.is_damaging and not entry.has_variable_power,
     )
+
+
+def _item_choices(names: NameMap, distribution: MetaDistribution) -> list[ChoiceOut]:
+    """지닐 수 있는 도구 전부 — 메타 채용 도구를 채용률 순으로 먼저, 나머지는 한글명 순.
+
+    직접 샘플을 짜려면 메타 밖의 도구도 골라야 한다 (2026-12-12 사용자 결정). 채용률이
+    없는 도구는 rate 를 비운다 — 0% 로 적으면 "아무도 안 쓴다"는 수집값처럼 읽힌다.
+    """
+    rated = [_choice(names, o) for o in distribution.items if names.has(o.option_id)]
+    seen = {choice.option_id for choice in rated}
+    rest = sorted((key for key in names.ids() if key not in seen), key=lambda key: names.ko(key))
+    return rated + [ChoiceOut(option_id=key, name_ko=names.ko(key), rate=None) for key in rest]
+
+
+def pokemon_choices() -> PokemonListOut:
+    """빌더에서 고를 수 있는 포켓몬 전부 (2026-12-12 사용자 결정).
+
+    마스터 시드만 쓴다 — 수집 통계(순위·사용률)는 싣지 않는다. 메가는 기본 폼 + 메가스톤으로
+    고르므로 배틀 중에만 되는 폼은 뺀다 (ADR-031). 한글명이 없으면 null 로 두고 영문 id 를
+    이름 대신 내보내지 않는다 (ADR-005).
+    """
+    names = seed.pokemon_name_map()
+    ids = seed.pokedex().selectable_ids()
+    choices = [PokemonChoiceOut(pokemon_id=key, name_ko=_name(names, key)) for key in ids]
+    choices.sort(key=lambda choice: (choice.name_ko is None, choice.name_ko or choice.pokemon_id))
+    return PokemonListOut(pokemon=choices)
 
 
 def _choice(names: NameMap, option: RatedOption) -> ChoiceOut:
@@ -916,16 +971,14 @@ async def candidates(session: AsyncSession, request: CandidateRequest) -> Candid
     snapshot = await _snapshot(session, request.format)
     pokemon_id = request.build.pokemon_id
     entry = await repo.entry_for(session, snapshot_id=snapshot.id, pokemon_id=pokemon_id)
-    if entry is None:
-        raise PokemonNotInSnapshotError(f"'{pokemon_id}' 는 활성 스냅샷에 없다")
 
-    notes = _Notes()
+    notes = _Notes(no_meta=entry is None)
     template = _my_build(request.build, notes)
     _note_unmodeled_abilities(notes, template)
     seen: set[str] = set()
     goals = [_goal(goal_in, template, notes, seen) for goal_in in request.goals]
 
-    distribution = _distribution(entry.data)
+    distribution = _distribution(entry.data) if entry is not None else _NO_META
     nature_rates = {o.option_id: o.rate for o in distribution.natures}
     item_rates = {o.option_id: o.rate for o in distribution.items}
     catalog = seed.nature_catalog()
