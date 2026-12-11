@@ -224,13 +224,20 @@
         "type": "object"
       },
       "BuildDefaultOut": {
-        "description": "내 샘플의 기본값과 고를 수 있는 선택지 (2026-12-10 사용자 결정: 메타 1위 조합).",
+        "description": "내 샘플의 기본값과 고를 수 있는 선택지.\n\n메타에 있으면 메타 1위 조합(2026-12-10 사용자 결정), 없으면 무보정·노력치 0·기술 비움이다\n(2026-12-12 사용자 결정). 어느 쪽인지 `has_meta` 와 `assumptions` 가 말한다.",
         "properties": {
           "abilities": {
             "items": {
               "$ref": "#/components/schemas/ChoiceOut"
             },
             "title": "Abilities",
+            "type": "array"
+          },
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
             "type": "array"
           },
           "attributions": {
@@ -241,9 +248,15 @@
             "type": "array"
           },
           "build": {
-            "$ref": "#/components/schemas/BuildIn"
+            "$ref": "#/components/schemas/BuildDraftOut"
+          },
+          "has_meta": {
+            "description": "활성 스냅샷의 메타 순위에 있는가",
+            "title": "Has Meta",
+            "type": "boolean"
           },
           "items": {
+            "description": "지닐 수 있는 도구 전부. 메타 채용률 순, 채용률이 없으면 이름 순",
             "items": {
               "$ref": "#/components/schemas/ChoiceOut"
             },
@@ -297,6 +310,8 @@
           "attributions",
           "pokemon_id",
           "name_ko",
+          "has_meta",
+          "assumptions",
           "build",
           "abilities",
           "items",
@@ -305,6 +320,54 @@
           "spreads"
         ],
         "title": "BuildDefaultOut",
+        "type": "object"
+      },
+      "BuildDraftOut": {
+        "description": "작성 중인 내 샘플. 메타에 없는 포켓몬은 기술이 비어 있을 수 있다 — 계산 요청(`BuildIn`)은\n기술이 1개 이상이어야 받는다.",
+        "properties": {
+          "ability": {
+            "title": "Ability",
+            "type": "string"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "title": "Moves",
+            "type": "array"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadIn"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "ability",
+          "nature",
+          "spread",
+          "moves"
+        ],
+        "title": "BuildDraftOut",
         "type": "object"
       },
       "BuildIn": {
@@ -1872,6 +1935,48 @@
         "title": "PartyRequest",
         "type": "object"
       },
+      "PokemonChoiceOut": {
+        "description": "빌더에서 고를 수 있는 포켓몬. 마스터 시드에서 오고, 수집 통계는 싣지 않는다.",
+        "properties": {
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "name_ko"
+        ],
+        "title": "PokemonChoiceOut",
+        "type": "object"
+      },
+      "PokemonListOut": {
+        "properties": {
+          "pokemon": {
+            "items": {
+              "$ref": "#/components/schemas/PokemonChoiceOut"
+            },
+            "title": "Pokemon",
+            "type": "array"
+          }
+        },
+        "required": [
+          "pokemon"
+        ],
+        "title": "PokemonListOut",
+        "type": "object"
+      },
       "PokemonMetaOut": {
         "description": "포켓몬 하나의 채용률 상세.",
         "properties": {
@@ -2890,7 +2995,7 @@
     },
     "/api/v1/builder/defaults/{pokemon_id}": {
       "get": {
-        "description": "메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 고를 수 있는 선택지도 함께 준다.",
+        "description": "메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 메타 순위에 없으면 무보정·노력치 0·도구 없음·기술 비움이다 (has_meta=false). 고를 수 있는 선택지도 함께 준다.",
         "operationId": "defaults_endpoint_api_v1_builder_defaults__pokemon_id__get",
         "parameters": [
           {
@@ -2982,6 +3087,28 @@
           }
         },
         "summary": "파티 약점과 동료 후보",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
+    "/api/v1/builder/pokemon": {
+      "get": {
+        "description": "마스터 시드의 포켓몬 전부와 한글명. 메타 순위에 없어도 고를 수 있다. 메가는 기본 폼 + 메가스톤으로 고르므로 배틀 중에만 되는 폼은 뺀다 (ADR-031).",
+        "operationId": "pokemon_endpoint_api_v1_builder_pokemon_get",
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PokemonListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          }
+        },
+        "summary": "고를 수 있는 포켓몬",
         "tags": [
           "builder"
         ]
