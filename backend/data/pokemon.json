@@ -2,9 +2,9 @@
   "_meta": {
     "source": "https://championsbattledata.com/api",
     "generated_by": "backend/scripts/generate_pokemon.py",
-    "note": "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. HP 는 -75, 나머지는 -20 하여 종족값으로 환원해 저장했다. 한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관).",
+    "note": "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. HP 는 -75, 나머지는 -20 하여 종족값으로 환원해 저장했다. 한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관). battle_only 는 배틀 중에만 되는 폼(메가진화·블레이드폼)에만 있고, 이 항목은 사용자가 직접 고르지 않는다. 어느 기본 폼에서 변하는지는 battle_forms.json 소관이다 (ADR-031).",
     "key": "showdownId (CLAUDE.md 8-1 의 조인 키)",
-    "count": 289
+    "count": 375
   },
   "pokemon": {
     "abomasnow": {
@@ -28,6 +28,27 @@
         "Soundproof"
       ]
     },
+    "abomasnowmega": {
+      "name": "Abomasnow",
+      "display_name": "Mega Abomasnow",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "ice"
+      ],
+      "base_stats": {
+        "hp": 90,
+        "attack": 132,
+        "defense": 105,
+        "sp_attack": 132,
+        "sp_defense": 105,
+        "speed": 30
+      },
+      "abilities": [
+        "Snow Warning"
+      ],
+      "battle_only": true
+    },
     "absol": {
       "name": "Absol",
       "display_name": "Absol",
@@ -49,6 +70,47 @@
         "Justified"
       ]
     },
+    "absolmega": {
+      "name": "Absol",
+      "display_name": "Mega Absol",
+      "form_kind": "Mega",
+      "types": [
+        "dark"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 150,
+        "defense": 60,
+        "sp_attack": 115,
+        "sp_defense": 60,
+        "speed": 115
+      },
+      "abilities": [
+        "Magic Bounce"
+      ],
+      "battle_only": true
+    },
+    "absolmegaz": {
+      "name": "Absol",
+      "display_name": "Mega Absol Z",
+      "form_kind": "Mega Z",
+      "types": [
+        "dark",
+        "ghost"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 154,
+        "defense": 60,
+        "sp_attack": 75,
+        "sp_defense": 60,
+        "speed": 151
+      },
+      "abilities": [
+        "Sharpness"
+      ],
+      "battle_only": true
+    },
     "aegislash": {
       "name": "Aegislash",
       "display_name": "Aegislash Shield Forme",
@@ -68,6 +130,27 @@
       "abilities": [
         "Stance Change"
       ]
+    },
+    "aegislashblade": {
+      "name": "Aegislash",
+      "display_name": "Aegislash Blade Forme",
+      "form_kind": "Blade Forme",
+      "types": [
+        "steel",
+        "ghost"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 140,
+        "defense": 50,
+        "sp_attack": 140,
+        "sp_defense": 50,
+        "speed": 60
+      },
+      "abilities": [
+        "Stance Change"
+      ],
+      "battle_only": true
     },
     "aerodactyl": {
       "name": "Aerodactyl",
@@ -91,6 +174,27 @@
         "Unnerve"
       ]
     },
+    "aerodactylmega": {
+      "name": "Aerodactyl",
+      "display_name": "Mega Aerodactyl",
+      "form_kind": "Mega",
+      "types": [
+        "rock",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 135,
+        "defense": 85,
+        "sp_attack": 70,
+        "sp_defense": 95,
+        "speed": 150
+      },
+      "abilities": [
+        "Tough Claws"
+      ],
+      "battle_only": true
+    },
     "aggron": {
       "name": "Aggron",
       "display_name": "Aggron",
@@ -113,6 +217,26 @@
         "Heavy Metal"
       ]
     },
+    "aggronmega": {
+      "name": "Aggron",
+      "display_name": "Mega Aggron",
+      "form_kind": "Mega",
+      "types": [
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 140,
+        "defense": 230,
+        "sp_attack": 60,
+        "sp_defense": 80,
+        "speed": 50
+      },
+      "abilities": [
+        "Filter"
+      ],
+      "battle_only": true
+    },
     "alakazam": {
       "name": "Alakazam",
       "display_name": "Alakazam",
@@ -133,6 +257,26 @@
         "Inner Focus",
         "Magic Guard"
       ]
+    },
+    "alakazammega": {
+      "name": "Alakazam",
+      "display_name": "Mega Alakazam",
+      "form_kind": "Mega",
+      "types": [
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 55,
+        "attack": 50,
+        "defense": 65,
+        "sp_attack": 175,
+        "sp_defense": 105,
+        "speed": 150
+      },
+      "abilities": [
+        "Trace"
+      ],
+      "battle_only": true
     },
     "alcremie": {
       "name": "Alcremie",
@@ -175,6 +319,27 @@
         "Cloud Nine"
       ]
     },
+    "altariamega": {
+      "name": "Altaria",
+      "display_name": "Mega Altaria",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "fairy"
+      ],
+      "base_stats": {
+        "hp": 75,
+        "attack": 110,
+        "defense": 110,
+        "sp_attack": 110,
+        "sp_defense": 105,
+        "speed": 80
+      },
+      "abilities": [
+        "Pixilate"
+      ],
+      "battle_only": true
+    },
     "ampharos": {
       "name": "Ampharos",
       "display_name": "Ampharos",
@@ -194,6 +359,27 @@
         "Static",
         "Plus"
       ]
+    },
+    "ampharosmega": {
+      "name": "Ampharos",
+      "display_name": "Mega Ampharos",
+      "form_kind": "Mega",
+      "types": [
+        "electric",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 90,
+        "attack": 95,
+        "defense": 105,
+        "sp_attack": 165,
+        "sp_defense": 110,
+        "speed": 45
+      },
+      "abilities": [
+        "Mold Breaker"
+      ],
+      "battle_only": true
     },
     "annihilape": {
       "name": "Annihilape",
@@ -451,6 +637,27 @@
         "Klutz"
       ]
     },
+    "audinomega": {
+      "name": "Audino",
+      "display_name": "Mega Audino",
+      "form_kind": "Mega",
+      "types": [
+        "normal",
+        "fairy"
+      ],
+      "base_stats": {
+        "hp": 103,
+        "attack": 60,
+        "defense": 126,
+        "sp_attack": 80,
+        "sp_defense": 126,
+        "speed": 50
+      },
+      "abilities": [
+        "Healer"
+      ],
+      "battle_only": true
+    },
     "aurorus": {
       "name": "Aurorus",
       "display_name": "Aurorus",
@@ -558,6 +765,26 @@
         "Cursed Body"
       ]
     },
+    "banettemega": {
+      "name": "Banette",
+      "display_name": "Mega Banette",
+      "form_kind": "Mega",
+      "types": [
+        "ghost"
+      ],
+      "base_stats": {
+        "hp": 64,
+        "attack": 165,
+        "defense": 75,
+        "sp_attack": 93,
+        "sp_defense": 83,
+        "speed": 75
+      },
+      "abilities": [
+        "Prankster"
+      ],
+      "battle_only": true
+    },
     "barbaracle": {
       "name": "Barbaracle",
       "display_name": "Barbaracle",
@@ -579,6 +806,27 @@
         "Sniper",
         "Pickpocket"
       ]
+    },
+    "barbaraclemega": {
+      "name": "Barbaracle",
+      "display_name": "Mega Barbaracle",
+      "form_kind": "Mega",
+      "types": [
+        "rock",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 72,
+        "attack": 140,
+        "defense": 130,
+        "sp_attack": 64,
+        "sp_defense": 106,
+        "speed": 88
+      },
+      "abilities": [
+        "Tough Claws"
+      ],
+      "battle_only": true
     },
     "basculegion": {
       "name": "Basculegion",
@@ -666,6 +914,27 @@
         "Ice Body"
       ]
     },
+    "baxcaliburmega": {
+      "name": "Baxcalibur",
+      "display_name": "Mega Baxcalibur",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "ice"
+      ],
+      "base_stats": {
+        "hp": 115,
+        "attack": 175,
+        "defense": 117,
+        "sp_attack": 105,
+        "sp_defense": 101,
+        "speed": 87
+      },
+      "abilities": [
+        "Thermal Exchange"
+      ],
+      "battle_only": true
+    },
     "beartic": {
       "name": "Beartic",
       "display_name": "Beartic",
@@ -708,6 +977,27 @@
         "Sniper"
       ]
     },
+    "beedrillmega": {
+      "name": "Beedrill",
+      "display_name": "Mega Beedrill",
+      "form_kind": "Mega",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 150,
+        "defense": 40,
+        "sp_attack": 15,
+        "sp_defense": 80,
+        "speed": 145
+      },
+      "abilities": [
+        "Adaptability"
+      ],
+      "battle_only": true
+    },
     "bellibolt": {
       "name": "Bellibolt",
       "display_name": "Bellibolt",
@@ -749,6 +1039,26 @@
         "Rain Dish"
       ]
     },
+    "blastoisemega": {
+      "name": "Blastoise",
+      "display_name": "Mega Blastoise",
+      "form_kind": "Mega",
+      "types": [
+        "water"
+      ],
+      "base_stats": {
+        "hp": 79,
+        "attack": 103,
+        "defense": 120,
+        "sp_attack": 135,
+        "sp_defense": 115,
+        "speed": 78
+      },
+      "abilities": [
+        "Mega Launcher"
+      ],
+      "battle_only": true
+    },
     "blaziken": {
       "name": "Blaziken",
       "display_name": "Blaziken",
@@ -769,6 +1079,27 @@
         "Blaze",
         "Speed Boost"
       ]
+    },
+    "blazikenmega": {
+      "name": "Blaziken",
+      "display_name": "Mega Blaziken",
+      "form_kind": "Mega",
+      "types": [
+        "fire",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 160,
+        "defense": 80,
+        "sp_attack": 130,
+        "sp_defense": 80,
+        "speed": 100
+      },
+      "abilities": [
+        "Speed Boost"
+      ],
+      "battle_only": true
     },
     "camerupt": {
       "name": "Camerupt",
@@ -791,6 +1122,27 @@
         "Solid Rock",
         "Anger Point"
       ]
+    },
+    "cameruptmega": {
+      "name": "Camerupt",
+      "display_name": "Mega Camerupt",
+      "form_kind": "Mega",
+      "types": [
+        "fire",
+        "ground"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 120,
+        "defense": 100,
+        "sp_attack": 145,
+        "sp_defense": 105,
+        "speed": 20
+      },
+      "abilities": [
+        "Sheer Force"
+      ],
+      "battle_only": true
     },
     "castform": {
       "name": "Castform",
@@ -854,6 +1206,27 @@
         "Infiltrator"
       ]
     },
+    "chandeluremega": {
+      "name": "Chandelure",
+      "display_name": "Mega Chandelure",
+      "form_kind": "Mega",
+      "types": [
+        "ghost",
+        "fire"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 75,
+        "defense": 110,
+        "sp_attack": 175,
+        "sp_defense": 110,
+        "speed": 90
+      },
+      "abilities": [
+        "Infiltrator"
+      ],
+      "battle_only": true
+    },
     "charizard": {
       "name": "Charizard",
       "display_name": "Charizard",
@@ -874,6 +1247,48 @@
         "Blaze",
         "Solar Power"
       ]
+    },
+    "charizardmegax": {
+      "name": "Charizard",
+      "display_name": "Mega Charizard X",
+      "form_kind": "Mega X",
+      "types": [
+        "fire",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 78,
+        "attack": 130,
+        "defense": 111,
+        "sp_attack": 130,
+        "sp_defense": 85,
+        "speed": 100
+      },
+      "abilities": [
+        "Tough Claws"
+      ],
+      "battle_only": true
+    },
+    "charizardmegay": {
+      "name": "Charizard",
+      "display_name": "Mega Charizard Y",
+      "form_kind": "Mega Y",
+      "types": [
+        "fire",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 78,
+        "attack": 104,
+        "defense": 78,
+        "sp_attack": 159,
+        "sp_defense": 115,
+        "speed": 100
+      },
+      "abilities": [
+        "Drought"
+      ],
+      "battle_only": true
     },
     "chesnaught": {
       "name": "Chesnaught",
@@ -896,6 +1311,27 @@
         "Bulletproof"
       ]
     },
+    "chesnaughtmega": {
+      "name": "Chesnaught",
+      "display_name": "Mega Chesnaught",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 88,
+        "attack": 137,
+        "defense": 172,
+        "sp_attack": 74,
+        "sp_defense": 115,
+        "speed": 44
+      },
+      "abilities": [
+        "Bulletproof"
+      ],
+      "battle_only": true
+    },
     "chimecho": {
       "name": "Chimecho",
       "display_name": "Chimecho",
@@ -914,6 +1350,27 @@
       "abilities": [
         "Levitate"
       ]
+    },
+    "chimechomega": {
+      "name": "Chimecho",
+      "display_name": "Mega Chimecho",
+      "form_kind": "Mega",
+      "types": [
+        "psychic",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 75,
+        "attack": 50,
+        "defense": 110,
+        "sp_attack": 135,
+        "sp_defense": 120,
+        "speed": 65
+      },
+      "abilities": [
+        "Levitate"
+      ],
+      "battle_only": true
     },
     "cinderace": {
       "name": "Cinderace",
@@ -974,6 +1431,27 @@
         "Magic Guard",
         "Unaware"
       ]
+    },
+    "clefablemega": {
+      "name": "Clefable",
+      "display_name": "Mega Clefable",
+      "form_kind": "Mega",
+      "types": [
+        "fairy",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 95,
+        "attack": 80,
+        "defense": 93,
+        "sp_attack": 135,
+        "sp_defense": 110,
+        "speed": 70
+      },
+      "abilities": [
+        "Magic Bounce"
+      ],
+      "battle_only": true
     },
     "cobalion": {
       "name": "Cobalion",
@@ -1079,6 +1557,27 @@
         "Anger Point"
       ]
     },
+    "crabominablemega": {
+      "name": "Crabominable",
+      "display_name": "Mega Crabominable",
+      "form_kind": "Mega",
+      "types": [
+        "fighting",
+        "ice"
+      ],
+      "base_stats": {
+        "hp": 97,
+        "attack": 157,
+        "defense": 122,
+        "sp_attack": 62,
+        "sp_defense": 107,
+        "speed": 33
+      },
+      "abilities": [
+        "Iron Fist"
+      ],
+      "battle_only": true
+    },
     "cryogonal": {
       "name": "Cryogonal",
       "display_name": "Cryogonal",
@@ -1183,6 +1682,27 @@
         "Magician"
       ]
     },
+    "delphoxmega": {
+      "name": "Delphox",
+      "display_name": "Mega Delphox",
+      "form_kind": "Mega",
+      "types": [
+        "fire",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 75,
+        "attack": 69,
+        "defense": 72,
+        "sp_attack": 159,
+        "sp_defense": 125,
+        "speed": 134
+      },
+      "abilities": [
+        "Levitate"
+      ],
+      "battle_only": true
+    },
     "diggersby": {
       "name": "Diggersby",
       "display_name": "Diggersby",
@@ -1268,6 +1788,27 @@
         "Adaptability"
       ]
     },
+    "dragalgemega": {
+      "name": "Dragalge",
+      "display_name": "Mega Dragalge",
+      "form_kind": "Mega",
+      "types": [
+        "poison",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 85,
+        "defense": 105,
+        "sp_attack": 132,
+        "sp_defense": 163,
+        "speed": 44
+      },
+      "abilities": [
+        "Regenerator"
+      ],
+      "battle_only": true
+    },
     "dragapult": {
       "name": "Dragapult",
       "display_name": "Dragapult",
@@ -1311,6 +1852,27 @@
         "Multiscale"
       ]
     },
+    "dragonitemega": {
+      "name": "Dragonite",
+      "display_name": "Mega Dragonite",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 91,
+        "attack": 124,
+        "defense": 115,
+        "sp_attack": 145,
+        "sp_defense": 125,
+        "speed": 100
+      },
+      "abilities": [
+        "Multiscale"
+      ],
+      "battle_only": true
+    },
     "drampa": {
       "name": "Drampa",
       "display_name": "Drampa",
@@ -1333,6 +1895,27 @@
         "Cloud Nine"
       ]
     },
+    "drampamega": {
+      "name": "Drampa",
+      "display_name": "Mega Drampa",
+      "form_kind": "Mega",
+      "types": [
+        "normal",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 78,
+        "attack": 85,
+        "defense": 110,
+        "sp_attack": 160,
+        "sp_defense": 116,
+        "speed": 36
+      },
+      "abilities": [
+        "Berserk"
+      ],
+      "battle_only": true
+    },
     "eelektross": {
       "name": "Eelektross",
       "display_name": "Eelektross",
@@ -1351,6 +1934,26 @@
       "abilities": [
         "Levitate"
       ]
+    },
+    "eelektrossmega": {
+      "name": "Eelektross",
+      "display_name": "Mega Eelektross",
+      "form_kind": "Mega",
+      "types": [
+        "electric"
+      ],
+      "base_stats": {
+        "hp": 85,
+        "attack": 145,
+        "defense": 80,
+        "sp_attack": 135,
+        "sp_defense": 90,
+        "speed": 80
+      },
+      "abilities": [
+        "Eelevate"
+      ],
+      "battle_only": true
     },
     "emboar": {
       "name": "Emboar",
@@ -1372,6 +1975,27 @@
         "Blaze",
         "Reckless"
       ]
+    },
+    "emboarmega": {
+      "name": "Emboar",
+      "display_name": "Mega Emboar",
+      "form_kind": "Mega",
+      "types": [
+        "fire",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 110,
+        "attack": 148,
+        "defense": 75,
+        "sp_attack": 110,
+        "sp_defense": 110,
+        "speed": 75
+      },
+      "abilities": [
+        "Mold Breaker"
+      ],
+      "battle_only": true
     },
     "emolga": {
       "name": "Emolga",
@@ -1478,6 +2102,27 @@
         "Mold Breaker"
       ]
     },
+    "excadrillmega": {
+      "name": "Excadrill",
+      "display_name": "Mega Excadrill",
+      "form_kind": "Mega",
+      "types": [
+        "ground",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 110,
+        "attack": 165,
+        "defense": 100,
+        "sp_attack": 65,
+        "sp_defense": 65,
+        "speed": 103
+      },
+      "abilities": [
+        "Piercing Drill"
+      ],
+      "battle_only": true
+    },
     "falinks": {
       "name": "Falinks",
       "display_name": "Falinks",
@@ -1497,6 +2142,26 @@
         "Battle Armor",
         "Defiant"
       ]
+    },
+    "falinksmega": {
+      "name": "Falinks",
+      "display_name": "Mega Falinks",
+      "form_kind": "Mega",
+      "types": [
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 135,
+        "defense": 135,
+        "sp_attack": 70,
+        "sp_defense": 65,
+        "speed": 100
+      },
+      "abilities": [
+        "Defiant"
+      ],
+      "battle_only": true
     },
     "farfetchd": {
       "name": "Farfetch’d",
@@ -1561,6 +2226,27 @@
         "Torrent",
         "Sheer Force"
       ]
+    },
+    "feraligatrmega": {
+      "name": "Feraligatr",
+      "display_name": "Mega Feraligatr",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 85,
+        "attack": 160,
+        "defense": 125,
+        "sp_attack": 89,
+        "sp_defense": 93,
+        "speed": 78
+      },
+      "abilities": [
+        "Dragonize"
+      ],
+      "battle_only": true
     },
     "flamigo": {
       "name": "Flamigo",
@@ -1646,6 +2332,26 @@
         "Symbiosis"
       ]
     },
+    "floettemega": {
+      "name": "Floette",
+      "display_name": "Mega Floette",
+      "form_kind": "Mega",
+      "types": [
+        "fairy"
+      ],
+      "base_stats": {
+        "hp": 74,
+        "attack": 85,
+        "defense": 87,
+        "sp_attack": 155,
+        "sp_defense": 148,
+        "speed": 102
+      },
+      "abilities": [
+        "Fairy Aura"
+      ],
+      "battle_only": true
+    },
     "florges": {
       "name": "Florges",
       "display_name": "Florges Red Flower",
@@ -1728,6 +2434,27 @@
         "Cursed Body"
       ]
     },
+    "froslassmega": {
+      "name": "Froslass",
+      "display_name": "Mega Froslass",
+      "form_kind": "Mega",
+      "types": [
+        "ice",
+        "ghost"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 80,
+        "defense": 70,
+        "sp_attack": 140,
+        "sp_defense": 100,
+        "speed": 120
+      },
+      "abilities": [
+        "Snow Warning"
+      ],
+      "battle_only": true
+    },
     "furfrou": {
       "name": "Furfrou",
       "display_name": "Furfrou Natural Form",
@@ -1768,6 +2495,27 @@
         "Sharpness",
         "Justified"
       ]
+    },
+    "gallademega": {
+      "name": "Gallade",
+      "display_name": "Mega Gallade",
+      "form_kind": "Mega",
+      "types": [
+        "psychic",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 68,
+        "attack": 165,
+        "defense": 95,
+        "sp_attack": 65,
+        "sp_defense": 115,
+        "speed": 110
+      },
+      "abilities": [
+        "Inner Focus"
+      ],
+      "battle_only": true
     },
     "garbodor": {
       "name": "Garbodor",
@@ -1811,6 +2559,47 @@
         "Rough Skin"
       ]
     },
+    "garchompmega": {
+      "name": "Garchomp",
+      "display_name": "Mega Garchomp",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "ground"
+      ],
+      "base_stats": {
+        "hp": 108,
+        "attack": 170,
+        "defense": 115,
+        "sp_attack": 120,
+        "sp_defense": 95,
+        "speed": 92
+      },
+      "abilities": [
+        "Sand Force"
+      ],
+      "battle_only": true
+    },
+    "garchompmegaz": {
+      "name": "Garchomp",
+      "display_name": "Mega Garchomp Z",
+      "form_kind": "Mega Z",
+      "types": [
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 108,
+        "attack": 130,
+        "defense": 85,
+        "sp_attack": 141,
+        "sp_defense": 85,
+        "speed": 151
+      },
+      "abilities": [
+        "Levitate"
+      ],
+      "battle_only": true
+    },
     "gardevoir": {
       "name": "Gardevoir",
       "display_name": "Gardevoir",
@@ -1832,6 +2621,27 @@
         "Trace",
         "Telepathy"
       ]
+    },
+    "gardevoirmega": {
+      "name": "Gardevoir",
+      "display_name": "Mega Gardevoir",
+      "form_kind": "Mega",
+      "types": [
+        "psychic",
+        "fairy"
+      ],
+      "base_stats": {
+        "hp": 68,
+        "attack": 85,
+        "defense": 65,
+        "sp_attack": 165,
+        "sp_defense": 135,
+        "speed": 100
+      },
+      "abilities": [
+        "Pixilate"
+      ],
+      "battle_only": true
     },
     "garganacl": {
       "name": "Garganacl",
@@ -1873,6 +2683,27 @@
       "abilities": [
         "Cursed Body"
       ]
+    },
+    "gengarmega": {
+      "name": "Gengar",
+      "display_name": "Mega Gengar",
+      "form_kind": "Mega",
+      "types": [
+        "ghost",
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 65,
+        "defense": 80,
+        "sp_attack": 170,
+        "sp_defense": 95,
+        "speed": 130
+      },
+      "abilities": [
+        "Shadow Tag"
+      ],
+      "battle_only": true
     },
     "gholdengo": {
       "name": "Gholdengo",
@@ -1935,6 +2766,26 @@
         "Moody"
       ]
     },
+    "glaliemega": {
+      "name": "Glalie",
+      "display_name": "Mega Glalie",
+      "form_kind": "Mega",
+      "types": [
+        "ice"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 120,
+        "defense": 80,
+        "sp_attack": 120,
+        "sp_defense": 80,
+        "speed": 100
+      },
+      "abilities": [
+        "Refrigerate"
+      ],
+      "battle_only": true
+    },
     "glimmora": {
       "name": "Glimmora",
       "display_name": "Glimmora",
@@ -1955,6 +2806,27 @@
         "Toxic Debris",
         "Corrosion"
       ]
+    },
+    "glimmoramega": {
+      "name": "Glimmora",
+      "display_name": "Mega Glimmora",
+      "form_kind": "Mega",
+      "types": [
+        "rock",
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 83,
+        "attack": 90,
+        "defense": 105,
+        "sp_attack": 150,
+        "sp_defense": 96,
+        "speed": 101
+      },
+      "abilities": [
+        "Adaptability"
+      ],
+      "battle_only": true
     },
     "gliscor": {
       "name": "Gliscor",
@@ -2018,6 +2890,27 @@
         "Emergency Exit"
       ]
     },
+    "golisopodmega": {
+      "name": "Golisopod",
+      "display_name": "Mega Golisopod",
+      "form_kind": "Mega",
+      "types": [
+        "bug",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 75,
+        "attack": 150,
+        "defense": 175,
+        "sp_attack": 70,
+        "sp_defense": 120,
+        "speed": 40
+      },
+      "abilities": [
+        "Tough Claws"
+      ],
+      "battle_only": true
+    },
     "golurk": {
       "name": "Golurk",
       "display_name": "Golurk",
@@ -2039,6 +2932,27 @@
         "Klutz",
         "No Guard"
       ]
+    },
+    "golurkmega": {
+      "name": "Golurk",
+      "display_name": "Mega Golurk",
+      "form_kind": "Mega",
+      "types": [
+        "ground",
+        "ghost"
+      ],
+      "base_stats": {
+        "hp": 89,
+        "attack": 159,
+        "defense": 105,
+        "sp_attack": 70,
+        "sp_defense": 105,
+        "speed": 55
+      },
+      "abilities": [
+        "Unseen Fist"
+      ],
+      "battle_only": true
     },
     "goodra": {
       "name": "Goodra",
@@ -2254,6 +3168,27 @@
         "Battle Bond"
       ]
     },
+    "greninjamega": {
+      "name": "Greninja",
+      "display_name": "Mega Greninja",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "base_stats": {
+        "hp": 72,
+        "attack": 125,
+        "defense": 77,
+        "sp_attack": 133,
+        "sp_defense": 81,
+        "speed": 142
+      },
+      "abilities": [
+        "Protean"
+      ],
+      "battle_only": true
+    },
     "grimmsnarl": {
       "name": "Grimmsnarl",
       "display_name": "Grimmsnarl",
@@ -2318,6 +3253,27 @@
         "Moxie"
       ]
     },
+    "gyaradosmega": {
+      "name": "Gyarados",
+      "display_name": "Mega Gyarados",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "base_stats": {
+        "hp": 95,
+        "attack": 155,
+        "defense": 109,
+        "sp_attack": 70,
+        "sp_defense": 130,
+        "speed": 81
+      },
+      "abilities": [
+        "Mold Breaker"
+      ],
+      "battle_only": true
+    },
     "hatterene": {
       "name": "Hatterene",
       "display_name": "Hatterene",
@@ -2362,6 +3318,27 @@
         "Mold Breaker"
       ]
     },
+    "hawluchamega": {
+      "name": "Hawlucha",
+      "display_name": "Mega Hawlucha",
+      "form_kind": "Mega",
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 78,
+        "attack": 137,
+        "defense": 100,
+        "sp_attack": 74,
+        "sp_defense": 93,
+        "speed": 118
+      },
+      "abilities": [
+        "No Guard"
+      ],
+      "battle_only": true
+    },
     "heatran": {
       "name": "Heatran",
       "display_name": "Heatran",
@@ -2382,6 +3359,27 @@
         "Flash Fire",
         "Flame Body"
       ]
+    },
+    "heatranmega": {
+      "name": "Heatran",
+      "display_name": "Mega Heatran",
+      "form_kind": "Mega",
+      "types": [
+        "fire",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 91,
+        "attack": 120,
+        "defense": 106,
+        "sp_attack": 175,
+        "sp_defense": 141,
+        "speed": 67
+      },
+      "abilities": [
+        "Water Compaction"
+      ],
+      "battle_only": true
     },
     "heliolisk": {
       "name": "Heliolisk",
@@ -2427,6 +3425,27 @@
         "Moxie"
       ]
     },
+    "heracrossmega": {
+      "name": "Heracross",
+      "display_name": "Mega Heracross",
+      "form_kind": "Mega",
+      "types": [
+        "bug",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 185,
+        "defense": 115,
+        "sp_attack": 40,
+        "sp_defense": 105,
+        "speed": 75
+      },
+      "abilities": [
+        "Skill Link"
+      ],
+      "battle_only": true
+    },
     "hippowdon": {
       "name": "Hippowdon",
       "display_name": "Hippowdon",
@@ -2468,6 +3487,27 @@
         "Flash Fire",
         "Unnerve"
       ]
+    },
+    "houndoommega": {
+      "name": "Houndoom",
+      "display_name": "Mega Houndoom",
+      "form_kind": "Mega",
+      "types": [
+        "dark",
+        "fire"
+      ],
+      "base_stats": {
+        "hp": 75,
+        "attack": 90,
+        "defense": 90,
+        "sp_attack": 140,
+        "sp_defense": 90,
+        "speed": 115
+      },
+      "abilities": [
+        "Solar Power"
+      ],
+      "battle_only": true
     },
     "houndstone": {
       "name": "Houndstone",
@@ -2678,6 +3718,26 @@
         "Inner Focus"
       ]
     },
+    "kangaskhanmega": {
+      "name": "Kangaskhan",
+      "display_name": "Mega Kangaskhan",
+      "form_kind": "Mega",
+      "types": [
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 105,
+        "attack": 125,
+        "defense": 100,
+        "sp_attack": 60,
+        "sp_defense": 100,
+        "speed": 100
+      },
+      "abilities": [
+        "Parental Bond"
+      ],
+      "battle_only": true
+    },
     "kecleon": {
       "name": "Kecleon",
       "display_name": "Kecleon",
@@ -2827,6 +3887,27 @@
         "Levitate"
       ]
     },
+    "latiasmega": {
+      "name": "Latias",
+      "display_name": "Mega Latias",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 120,
+        "sp_attack": 140,
+        "sp_defense": 150,
+        "speed": 110
+      },
+      "abilities": [
+        "Levitate"
+      ],
+      "battle_only": true
+    },
     "latios": {
       "name": "Latios",
       "display_name": "Latios",
@@ -2846,6 +3927,27 @@
       "abilities": [
         "Levitate"
       ]
+    },
+    "latiosmega": {
+      "name": "Latios",
+      "display_name": "Mega Latios",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 130,
+        "defense": 100,
+        "sp_attack": 160,
+        "sp_defense": 120,
+        "speed": 110
+      },
+      "abilities": [
+        "Levitate"
+      ],
+      "battle_only": true
     },
     "leafeon": {
       "name": "Leafeon",
@@ -2909,6 +4011,27 @@
         "Limber"
       ]
     },
+    "lopunnymega": {
+      "name": "Lopunny",
+      "display_name": "Mega Lopunny",
+      "form_kind": "Mega",
+      "types": [
+        "normal",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 136,
+        "defense": 94,
+        "sp_attack": 54,
+        "sp_defense": 96,
+        "speed": 135
+      },
+      "abilities": [
+        "Scrappy"
+      ],
+      "battle_only": true
+    },
     "lucario": {
       "name": "Lucario",
       "display_name": "Lucario",
@@ -2930,6 +4053,48 @@
         "Inner Focus",
         "Justified"
       ]
+    },
+    "lucariomega": {
+      "name": "Lucario",
+      "display_name": "Mega Lucario",
+      "form_kind": "Mega",
+      "types": [
+        "fighting",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 145,
+        "defense": 88,
+        "sp_attack": 140,
+        "sp_defense": 70,
+        "speed": 112
+      },
+      "abilities": [
+        "Adaptability"
+      ],
+      "battle_only": true
+    },
+    "lucariomegaz": {
+      "name": "Lucario",
+      "display_name": "Mega Lucario Z",
+      "form_kind": "Mega Z",
+      "types": [
+        "fighting",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 100,
+        "defense": 70,
+        "sp_attack": 164,
+        "sp_defense": 70,
+        "speed": 151
+      },
+      "abilities": [
+        "Aura Guard"
+      ],
+      "battle_only": true
     },
     "luxray": {
       "name": "Luxray",
@@ -3077,6 +4242,27 @@
         "Infiltrator"
       ]
     },
+    "malamarmega": {
+      "name": "Malamar",
+      "display_name": "Mega Malamar",
+      "form_kind": "Mega",
+      "types": [
+        "dark",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 86,
+        "attack": 102,
+        "defense": 88,
+        "sp_attack": 98,
+        "sp_defense": 120,
+        "speed": 88
+      },
+      "abilities": [
+        "Contrary"
+      ],
+      "battle_only": true
+    },
     "mamoswine": {
       "name": "Mamoswine",
       "display_name": "Mamoswine",
@@ -3119,6 +4305,26 @@
         "Lightning Rod",
         "Minus"
       ]
+    },
+    "manectricmega": {
+      "name": "Manectric",
+      "display_name": "Mega Manectric",
+      "form_kind": "Mega",
+      "types": [
+        "electric"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 75,
+        "defense": 80,
+        "sp_attack": 135,
+        "sp_defense": 80,
+        "speed": 135
+      },
+      "abilities": [
+        "Intimidate"
+      ],
+      "battle_only": true
     },
     "maushold": {
       "name": "Maushold",
@@ -3184,6 +4390,27 @@
         "Sheer Force"
       ]
     },
+    "mawilemega": {
+      "name": "Mawile",
+      "display_name": "Mega Mawile",
+      "form_kind": "Mega",
+      "types": [
+        "steel",
+        "fairy"
+      ],
+      "base_stats": {
+        "hp": 50,
+        "attack": 105,
+        "defense": 125,
+        "sp_attack": 55,
+        "sp_defense": 95,
+        "speed": 50
+      },
+      "abilities": [
+        "Huge Power"
+      ],
+      "battle_only": true
+    },
     "medicham": {
       "name": "Medicham",
       "display_name": "Medicham",
@@ -3205,6 +4432,27 @@
         "Telepathy"
       ]
     },
+    "medichammega": {
+      "name": "Medicham",
+      "display_name": "Mega Medicham",
+      "form_kind": "Mega",
+      "types": [
+        "fighting",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 100,
+        "defense": 85,
+        "sp_attack": 80,
+        "sp_defense": 85,
+        "speed": 100
+      },
+      "abilities": [
+        "Pure Power"
+      ],
+      "battle_only": true
+    },
     "meganium": {
       "name": "Meganium",
       "display_name": "Meganium",
@@ -3224,6 +4472,48 @@
         "Overgrow",
         "Leaf Guard"
       ]
+    },
+    "meganiummega": {
+      "name": "Meganium",
+      "display_name": "Mega Meganium",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "fairy"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 92,
+        "defense": 115,
+        "sp_attack": 143,
+        "sp_defense": 115,
+        "speed": 80
+      },
+      "abilities": [
+        "Mega Sol"
+      ],
+      "battle_only": true
+    },
+    "megatatsugiri": {
+      "name": "Tatsugiri",
+      "display_name": "Mega Tatsugiri",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "water"
+      ],
+      "base_stats": {
+        "hp": 68,
+        "attack": 65,
+        "defense": 90,
+        "sp_attack": 135,
+        "sp_defense": 125,
+        "speed": 92
+      },
+      "abilities": [
+        "Special Order"
+      ],
+      "battle_only": true
     },
     "meowscarada": {
       "name": "Meowscarada",
@@ -3288,6 +4578,26 @@
         "Competitive"
       ]
     },
+    "meowsticmmega": {
+      "name": "Meowstic",
+      "display_name": "Mega Meowstic",
+      "form_kind": "Mega",
+      "types": [
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 74,
+        "attack": 48,
+        "defense": 76,
+        "sp_attack": 143,
+        "sp_defense": 101,
+        "speed": 124
+      },
+      "abilities": [
+        "Trace"
+      ],
+      "battle_only": true
+    },
     "metagross": {
       "name": "Metagross",
       "display_name": "Metagross",
@@ -3308,6 +4618,27 @@
         "Clear Body",
         "Light Metal"
       ]
+    },
+    "metagrossmega": {
+      "name": "Metagross",
+      "display_name": "Mega Metagross",
+      "form_kind": "Mega",
+      "types": [
+        "steel",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 145,
+        "defense": 150,
+        "sp_attack": 105,
+        "sp_defense": 110,
+        "speed": 110
+      },
+      "abilities": [
+        "Tough Claws"
+      ],
+      "battle_only": true
     },
     "milotic": {
       "name": "Milotic",
@@ -3773,6 +5104,27 @@
         "Big Pecks"
       ]
     },
+    "pidgeotmega": {
+      "name": "Pidgeot",
+      "display_name": "Mega Pidgeot",
+      "form_kind": "Mega",
+      "types": [
+        "normal",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 83,
+        "attack": 80,
+        "defense": 80,
+        "sp_attack": 135,
+        "sp_defense": 80,
+        "speed": 121
+      },
+      "abilities": [
+        "No Guard"
+      ],
+      "battle_only": true
+    },
     "pikachu": {
       "name": "Pikachu",
       "display_name": "Pikachu",
@@ -3833,6 +5185,27 @@
         "Mold Breaker",
         "Moxie"
       ]
+    },
+    "pinsirmega": {
+      "name": "Pinsir",
+      "display_name": "Mega Pinsir",
+      "form_kind": "Mega",
+      "types": [
+        "bug",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 155,
+        "defense": 120,
+        "sp_attack": 65,
+        "sp_defense": 90,
+        "speed": 105
+      },
+      "abilities": [
+        "Aerilate"
+      ],
+      "battle_only": true
     },
     "politoed": {
       "name": "Politoed",
@@ -3939,6 +5312,27 @@
         "Moxie"
       ]
     },
+    "pyroarmega": {
+      "name": "Pyroar",
+      "display_name": "Mega Pyroar",
+      "form_kind": "Mega",
+      "types": [
+        "fire",
+        "normal"
+      ],
+      "base_stats": {
+        "hp": 86,
+        "attack": 88,
+        "defense": 92,
+        "sp_attack": 129,
+        "sp_defense": 86,
+        "speed": 126
+      },
+      "abilities": [
+        "Fire Mane"
+      ],
+      "battle_only": true
+    },
     "quaquaval": {
       "name": "Quaquaval",
       "display_name": "Quaquaval",
@@ -4021,6 +5415,46 @@
       "abilities": [
         "Surge Surfer"
       ]
+    },
+    "raichumegax": {
+      "name": "Raichu",
+      "display_name": "Mega Raichu X",
+      "form_kind": "Mega X",
+      "types": [
+        "electric"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 135,
+        "defense": 95,
+        "sp_attack": 90,
+        "sp_defense": 95,
+        "speed": 110
+      },
+      "abilities": [
+        "Electric Surge"
+      ],
+      "battle_only": true
+    },
+    "raichumegay": {
+      "name": "Raichu",
+      "display_name": "Mega Raichu Y",
+      "form_kind": "Mega Y",
+      "types": [
+        "electric"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 100,
+        "defense": 55,
+        "sp_attack": 160,
+        "sp_defense": 80,
+        "speed": 130
+      },
+      "abilities": [
+        "No Guard"
+      ],
+      "battle_only": true
     },
     "rampardos": {
       "name": "Rampardos",
@@ -4406,6 +5840,27 @@
         "Prankster"
       ]
     },
+    "sableyemega": {
+      "name": "Sableye",
+      "display_name": "Mega Sableye",
+      "form_kind": "Mega",
+      "types": [
+        "dark",
+        "ghost"
+      ],
+      "base_stats": {
+        "hp": 50,
+        "attack": 85,
+        "defense": 125,
+        "sp_attack": 85,
+        "sp_defense": 115,
+        "speed": 20
+      },
+      "abilities": [
+        "Magic Bounce"
+      ],
+      "battle_only": true
+    },
     "salamence": {
       "name": "Salamence",
       "display_name": "Salamence",
@@ -4426,6 +5881,27 @@
         "Intimidate",
         "Moxie"
       ]
+    },
+    "salamencemega": {
+      "name": "Salamence",
+      "display_name": "Mega Salamence",
+      "form_kind": "Mega",
+      "types": [
+        "dragon",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 95,
+        "attack": 145,
+        "defense": 130,
+        "sp_attack": 120,
+        "sp_defense": 90,
+        "speed": 120
+      },
+      "abilities": [
+        "Aerilate"
+      ],
+      "battle_only": true
     },
     "salazzle": {
       "name": "Salazzle",
@@ -4530,6 +6006,27 @@
         "Unburden"
       ]
     },
+    "sceptilemega": {
+      "name": "Sceptile",
+      "display_name": "Mega Sceptile",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "dragon"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 110,
+        "defense": 75,
+        "sp_attack": 145,
+        "sp_defense": 85,
+        "speed": 145
+      },
+      "abilities": [
+        "Lightning Rod"
+      ],
+      "battle_only": true
+    },
     "scizor": {
       "name": "Scizor",
       "display_name": "Scizor",
@@ -4551,6 +6048,27 @@
         "Technician",
         "Light Metal"
       ]
+    },
+    "scizormega": {
+      "name": "Scizor",
+      "display_name": "Mega Scizor",
+      "form_kind": "Mega",
+      "types": [
+        "bug",
+        "steel"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 150,
+        "defense": 140,
+        "sp_attack": 65,
+        "sp_defense": 100,
+        "speed": 75
+      },
+      "abilities": [
+        "Technician"
+      ],
+      "battle_only": true
     },
     "scolipede": {
       "name": "Scolipede",
@@ -4574,6 +6092,27 @@
         "Speed Boost"
       ]
     },
+    "scolipedemega": {
+      "name": "Scolipede",
+      "display_name": "Mega Scolipede",
+      "form_kind": "Mega",
+      "types": [
+        "bug",
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 140,
+        "defense": 149,
+        "sp_attack": 75,
+        "sp_defense": 99,
+        "speed": 62
+      },
+      "abilities": [
+        "Shell Armor"
+      ],
+      "battle_only": true
+    },
     "scovillain": {
       "name": "Scovillain",
       "display_name": "Scovillain",
@@ -4596,6 +6135,27 @@
         "Moody"
       ]
     },
+    "scovillainmega": {
+      "name": "Scovillain",
+      "display_name": "Mega Scovillain",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "fire"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 138,
+        "defense": 85,
+        "sp_attack": 138,
+        "sp_defense": 85,
+        "speed": 75
+      },
+      "abilities": [
+        "Spicy Spray"
+      ],
+      "battle_only": true
+    },
     "scrafty": {
       "name": "Scrafty",
       "display_name": "Scrafty",
@@ -4617,6 +6177,27 @@
         "Moxie",
         "Intimidate"
       ]
+    },
+    "scraftymega": {
+      "name": "Scrafty",
+      "display_name": "Mega Scrafty",
+      "form_kind": "Mega",
+      "types": [
+        "dark",
+        "fighting"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 130,
+        "defense": 135,
+        "sp_attack": 55,
+        "sp_defense": 135,
+        "speed": 68
+      },
+      "abilities": [
+        "Intimidate"
+      ],
+      "battle_only": true
     },
     "serperior": {
       "name": "Serperior",
@@ -4678,6 +6259,27 @@
         "Rough Skin",
         "Speed Boost"
       ]
+    },
+    "sharpedomega": {
+      "name": "Sharpedo",
+      "display_name": "Mega Sharpedo",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "dark"
+      ],
+      "base_stats": {
+        "hp": 70,
+        "attack": 140,
+        "defense": 70,
+        "sp_attack": 110,
+        "sp_defense": 65,
+        "speed": 105
+      },
+      "abilities": [
+        "Strong Jaw"
+      ],
+      "battle_only": true
     },
     "simipour": {
       "name": "Simipour",
@@ -4802,6 +6404,27 @@
         "Weak Armor"
       ]
     },
+    "skarmorymega": {
+      "name": "Skarmory",
+      "display_name": "Mega Skarmory",
+      "form_kind": "Mega",
+      "types": [
+        "steel",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 65,
+        "attack": 140,
+        "defense": 110,
+        "sp_attack": 40,
+        "sp_defense": 100,
+        "speed": 110
+      },
+      "abilities": [
+        "Stalwart"
+      ],
+      "battle_only": true
+    },
     "skeledirge": {
       "name": "Skeledirge",
       "display_name": "Skeledirge",
@@ -4866,6 +6489,27 @@
         "Own Tempo",
         "Regenerator"
       ]
+    },
+    "slowbromega": {
+      "name": "Slowbro",
+      "display_name": "Mega Slowbro",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 95,
+        "attack": 75,
+        "defense": 180,
+        "sp_attack": 130,
+        "sp_defense": 80,
+        "speed": 30
+      },
+      "abilities": [
+        "Shell Armor"
+      ],
+      "battle_only": true
     },
     "slowking": {
       "name": "Slowking",
@@ -5062,6 +6706,27 @@
         "Reckless"
       ]
     },
+    "staraptormega": {
+      "name": "Staraptor",
+      "display_name": "Mega Staraptor",
+      "form_kind": "Mega",
+      "types": [
+        "fighting",
+        "flying"
+      ],
+      "base_stats": {
+        "hp": 85,
+        "attack": 140,
+        "defense": 100,
+        "sp_attack": 60,
+        "sp_defense": 90,
+        "speed": 110
+      },
+      "abilities": [
+        "Contrary"
+      ],
+      "battle_only": true
+    },
     "starmie": {
       "name": "Starmie",
       "display_name": "Starmie",
@@ -5084,6 +6749,27 @@
         "Analytic"
       ]
     },
+    "starmiemega": {
+      "name": "Starmie",
+      "display_name": "Mega Starmie",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "psychic"
+      ],
+      "base_stats": {
+        "hp": 60,
+        "attack": 100,
+        "defense": 105,
+        "sp_attack": 130,
+        "sp_defense": 105,
+        "speed": 120
+      },
+      "abilities": [
+        "Huge Power"
+      ],
+      "battle_only": true
+    },
     "steelix": {
       "name": "Steelix",
       "display_name": "Steelix",
@@ -5105,6 +6791,27 @@
         "Sturdy",
         "Sheer Force"
       ]
+    },
+    "steelixmega": {
+      "name": "Steelix",
+      "display_name": "Mega Steelix",
+      "form_kind": "Mega",
+      "types": [
+        "steel",
+        "ground"
+      ],
+      "base_stats": {
+        "hp": 75,
+        "attack": 125,
+        "defense": 230,
+        "sp_attack": 55,
+        "sp_defense": 95,
+        "speed": 30
+      },
+      "abilities": [
+        "Sand Force"
+      ],
+      "battle_only": true
     },
     "stunfisk": {
       "name": "Stunfisk",
@@ -5189,6 +6896,27 @@
         "Torrent",
         "Damp"
       ]
+    },
+    "swampertmega": {
+      "name": "Swampert",
+      "display_name": "Mega Swampert",
+      "form_kind": "Mega",
+      "types": [
+        "water",
+        "ground"
+      ],
+      "base_stats": {
+        "hp": 100,
+        "attack": 150,
+        "defense": 110,
+        "sp_attack": 95,
+        "sp_defense": 110,
+        "speed": 70
+      },
+      "abilities": [
+        "Swift Swim"
+      ],
+      "battle_only": true
     },
     "sylveon": {
       "name": "Sylveon",
@@ -5700,6 +7428,27 @@
         "Unnerve"
       ]
     },
+    "tyranitarmega": {
+      "name": "Tyranitar",
+      "display_name": "Mega Tyranitar",
+      "form_kind": "Mega",
+      "types": [
+        "rock",
+        "dark"
+      ],
+      "base_stats": {
+        "hp": 100,
+        "attack": 164,
+        "defense": 150,
+        "sp_attack": 95,
+        "sp_defense": 120,
+        "speed": 71
+      },
+      "abilities": [
+        "Sand Stream"
+      ],
+      "battle_only": true
+    },
     "tyrantrum": {
       "name": "Tyrantrum",
       "display_name": "Tyrantrum",
@@ -5803,6 +7552,27 @@
         "Chlorophyll"
       ]
     },
+    "venusaurmega": {
+      "name": "Venusaur",
+      "display_name": "Mega Venusaur",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 100,
+        "defense": 123,
+        "sp_attack": 122,
+        "sp_defense": 120,
+        "speed": 80
+      },
+      "abilities": [
+        "Thick Fat"
+      ],
+      "battle_only": true
+    },
     "victreebel": {
       "name": "Victreebel",
       "display_name": "Victreebel",
@@ -5823,6 +7593,27 @@
         "Chlorophyll",
         "Gluttony"
       ]
+    },
+    "victreebelmega": {
+      "name": "Victreebel",
+      "display_name": "Mega Victreebel",
+      "form_kind": "Mega",
+      "types": [
+        "grass",
+        "poison"
+      ],
+      "base_stats": {
+        "hp": 80,
+        "attack": 125,
+        "defense": 85,
+        "sp_attack": 135,
+        "sp_defense": 95,
+        "speed": 70
+      },
+      "abilities": [
+        "Innards Out"
+      ],
+      "battle_only": true
     },
     "vileplume": {
       "name": "Vileplume",

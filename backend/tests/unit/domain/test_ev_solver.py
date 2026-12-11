@@ -23,9 +23,11 @@ from app.domain.ev_solver import (
     Infeasible,
     KnockoutConstraint,
     OutspeedConstraint,
+    Requirement,
     Solution,
     SurviveConstraint,
     solve,
+    solve_requirements,
 )
 from app.domain.items import ItemCatalog
 from app.domain.models import Attacker, BaseStats, Defender, MoveCategory, MoveSpec
@@ -185,7 +187,8 @@ class TestSurvive:
         result = solve(chart, catalog, target(), [constraint])
         assert isinstance(result, Solution)
         # 총 투자가 최소인 배분이어야 한다. HP 우선은 동점일 때만 적용된다.
-        assert result.spread.total == 36
+        # 본가식(ADR-034) 전수 탐색 최소: HP 2 + 방어 32 = 34 (A안에서는 36 이었다).
+        assert result.spread.total == 34
 
     def test_already_survives_needs_nothing(self, chart):
         constraint = SurviveConstraint(
@@ -366,14 +369,14 @@ class TestOptionsRespectBudget:
 
     @pytest.fixture
     def three_costly(self):
-        # 추월 9 / 확정1타 32 / 버티기 36 = 77 > 66
-        # 뒤의 둘만 골라도 32 + 36 = 68 로 예산을 넘는다.
+        # 추월 9 / 확정1타 32 / 버티기 40 = 81 > 66 (본가식, ADR-034)
+        # 뒤의 둘만 골라도 32 + 40 = 72 로 예산을 넘는다.
         return [
             OutspeedConstraint("추월 130", 130),
-            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=104), move=physical()),
+            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=103), move=physical()),
             SurviveConstraint(
                 "얼음 버티기",
-                opponent=opponent_attacker(attack=200, types=(PokemonType.ICE,)),
+                opponent=opponent_attacker(attack=205, types=(PokemonType.ICE,)),
                 move=ice_move(),
             ),
         ]
@@ -646,9 +649,12 @@ class TestAllocationEdges:
         assert result.spread.total <= MAX_TOTAL_POINTS
 
     def test_priority_stat_already_at_maximum(self, chart):
-        """제약이 이미 스탯을 32까지 밀어놨으면 더 못 넣는다."""
+        """제약이 이미 스탯을 32까지 밀어놨으면 더 못 넣는다.
+
+        HP 103 은 공격 32 에서야 최저 roll 103 이 닿는다 (31 이면 102). 104 는 본가식에서 불가능.
+        """
         constraints = [
-            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=104), move=physical())
+            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=103), move=physical())
         ]
         result = solve(
             chart, catalog, target(), constraints, priority=AllocationPriority.PHYSICAL_OFFENSE
@@ -674,14 +680,17 @@ class TestAllocationEdges:
             assert result.spread.total <= MAX_TOTAL_POINTS
 
     def test_constraints_consume_the_entire_budget(self, chart):
-        """제약이 66 을 정확히 다 쓰면 우선순위를 줘도 더 넣을 게 없다."""
+        """제약이 66 을 정확히 다 쓰면 우선순위를 줘도 더 넣을 게 없다.
+
+        버티기 34 (HP 2 + 방어 32) + 추월 153 에 스피드 32 (122+32=154) = 66.
+        """
         constraints = [
             SurviveConstraint(
                 "얼음 버티기",
                 opponent=opponent_attacker(attack=200, types=(PokemonType.ICE,)),
                 move=ice_move(),
             ),
-            OutspeedConstraint("추월 151", 151),
+            OutspeedConstraint("추월 153", 153),
         ]
         without = solve(chart, catalog, target(), constraints)
         assert isinstance(without, Solution)
@@ -877,6 +886,150 @@ class TestItemWiring:
 
         with pytest.raises(UnknownItemEffect):
             solve(chart, catalog, target(item_id="mystery"), [])
+
+
+class TestStatItemWiring:
+    """실수치 도구(구애머리띠·구애안경·돌격조끼)가 솔버의 네 경로에 다 걸린다.
+
+    내 공격(확정타), 내 방어(버티기), 상대 공격(버티기), 상대 방어(확정타).
+    """
+
+    def test_choice_band_knockout_boundary(self, chart, catalog):
+        """경계값 분석 — 고른 포인트 p 는 머리띠 반영 공격으로 확정 1타이고, p−1 은 아니다."""
+        from app.domain.damage import calculate
+        from app.domain.stats import apply_stat_multiplier
+
+        opponent = opponent_defender(defense=100, hp=130)
+        constraint = KnockoutConstraint("HP130 상대", opponent=opponent, move=physical())
+        result = solve(chart, catalog, target(item_id="choiceband"), [constraint])
+        assert isinstance(result, Solution)
+        points = result.spread.attack
+        # 본가식: p=3 은 머리띠 공격 229 로 최저 129, p=4 는 231 로 130 (ADR-034)
+        assert points == 4  # 0 이 아닌 경계라 p−1 쪽 판정이 실제로 일어난다
+
+        def min_roll(p):
+            attack = apply_stat_multiplier(
+                calc_stat(GARCHOMP.attack, p, NatureModifier.NEUTRAL), 1.5
+            )
+            attacker = Attacker(
+                attack_stat=attack, special_attack_stat=attack, types=target().types
+            )
+            return calculate(chart, attacker, opponent, physical()).rolls[0]
+
+        assert min_roll(points) >= 130
+        assert min_roll(points - 1) < 130
+
+    def test_choice_band_reduces_required_attack(self, chart, catalog):
+        """HP100 상대 지진 확정 1타 — 도구 없이 25포인트, 머리띠면 0포인트."""
+        constraint = KnockoutConstraint(
+            "HP100 상대", opponent=opponent_defender(hp=100), move=physical()
+        )
+        bare = solve(chart, catalog, target(), [constraint])
+        band = solve(chart, catalog, target(item_id="choiceband"), [constraint])
+        assert isinstance(bare, Solution)
+        assert isinstance(band, Solution)
+        assert (bare.spread.attack, band.spread.attack) == (25, 0)
+
+    def test_choice_specs_does_not_boost_physical(self, chart, catalog):
+        """동등 분할 — 구애안경은 특공에만. 물리 기술 확정타 배분은 도구 없을 때와 같다."""
+        constraint = KnockoutConstraint(
+            "HP100 상대", opponent=opponent_defender(hp=100), move=physical()
+        )
+        bare = solve(chart, catalog, target(), [constraint])
+        specs = solve(chart, catalog, target(item_id="choicespecs"), [constraint])
+        assert isinstance(bare, Solution)
+        assert isinstance(specs, Solution)
+        assert specs.spread == bare.spread
+
+    def _special_survive(self, opponent_item_id=None):
+        return SurviveConstraint(
+            "특수 얼음",
+            opponent=opponent_attacker(attack=140, types=(PokemonType.ICE,)),
+            move=MoveSpec(power=60, move_type=PokemonType.ICE, category=MoveCategory.SPECIAL),
+            opponent_item_id=opponent_item_id,
+        )
+
+    def test_our_assault_vest_makes_surviving_cheaper(self, chart, catalog):
+        bare = solve(chart, catalog, target(), [self._special_survive()])
+        vest = solve(chart, catalog, target(item_id="assaultvest"), [self._special_survive()])
+        assert isinstance(vest, Solution)
+        if isinstance(bare, Solution):
+            assert vest.spread.total < bare.spread.total
+
+    def test_opponent_choice_specs_makes_surviving_harder(self, chart, catalog):
+        bare = solve(chart, catalog, target(), [self._special_survive()])
+        specs = solve(chart, catalog, target(), [self._special_survive("choicespecs")])
+        assert isinstance(bare, Solution)
+        if isinstance(specs, Solution):
+            assert specs.spread.total > bare.spread.total
+
+    def test_opponent_assault_vest_makes_special_knockout_harder(self, chart, catalog):
+        """HP60 상대 특수 땅 기술 — 도구 없이 특공 17포인트, 상대가 조끼면 불가능."""
+        special = MoveSpec(power=90, move_type=PokemonType.GROUND, category=MoveCategory.SPECIAL)
+
+        def knock(item):
+            return KnockoutConstraint(
+                "특수 상대",
+                opponent=opponent_defender(hp=60),
+                move=special,
+                opponent_item_id=item,
+            )
+
+        bare = solve(chart, catalog, target(), [knock(None)])
+        vest = solve(chart, catalog, target(), [knock("assaultvest")])
+        assert isinstance(bare, Solution)
+        assert bare.spread.sp_attack == 17
+        assert isinstance(vest, Infeasible)
+
+
+class TestSolveRequirements:
+    """판정을 밖에서 한 배분안을 받는 공개 입구 (ADR-032). 조합·불가능 판정이 `solve()` 와 같다."""
+
+    def _req(self, **points):
+        return Requirement(
+            points={StatKey[key.upper()]: value for key, value in points.items()},
+            justifications=(),
+        )
+
+    def test_combines_by_stat_max(self):
+        result = solve_requirements(
+            target(),
+            [("a", (self._req(attack=10),)), ("b", (self._req(attack=20, speed=5),))],
+        )
+        assert isinstance(result, Solution)
+        assert (result.spread.attack, result.spread.speed, result.spread.total) == (20, 5, 25)
+
+    def test_empty_set_is_impossible(self):
+        result = solve_requirements(target(), [("a", (self._req(hp=1),)), ("b", ())])
+        assert isinstance(result, Infeasible)
+        assert result.impossible == ("b",)
+
+    def test_over_budget_reports_options(self):
+        """경계값 분석 — 32+32+3 = 67 은 예산 66 을 1 넘는다. 선택지로 둘씩 묶어 돌려준다."""
+        result = solve_requirements(
+            target(),
+            [
+                ("a", (self._req(attack=32),)),
+                ("b", (self._req(speed=32),)),
+                ("c", (self._req(hp=3),)),
+            ],
+        )
+        assert isinstance(result, Infeasible)
+        assert result.impossible == ()
+        assert {option.satisfied for option in result.options} == {
+            ("a", "b"),
+            ("a", "c"),
+            ("b", "c"),
+        }
+
+    def test_same_as_solve(self, chart, catalog):
+        """백투백 — `solve()` 가 이 입구를 거쳐도 결과가 같다 (근거 문장 제외한 배분)."""
+        constraint = OutspeedConstraint("상대 130", 130)
+        direct = solve(chart, catalog, target(), [constraint])
+        assert isinstance(direct, Solution)
+        via = solve_requirements(target(), [("상대 130", (self._req(speed=direct.spread.speed),))])
+        assert isinstance(via, Solution)
+        assert via.spread == direct.spread
 
 
 class TestRankStageWiring:
@@ -1223,19 +1376,19 @@ class TestMergeOne:
     """
 
     def test_zero_requirement_still_creates_the_key(self):
-        candidate = ev_solver._Candidate(points={StatKey.SPEED: 0}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.SPEED: 0}, justifications=())
         merged, added = ev_solver._merge_one({}, candidate)
         assert merged == {StatKey.SPEED: 0}
         assert added == 0
 
     def test_larger_requirement_wins(self):
-        candidate = ev_solver._Candidate(points={StatKey.HP: 20}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.HP: 20}, justifications=())
         merged, added = ev_solver._merge_one({StatKey.HP: 8}, candidate)
         assert merged == {StatKey.HP: 20}
         assert added == 12
 
     def test_smaller_requirement_does_not_lower_the_merge(self):
-        candidate = ev_solver._Candidate(points={StatKey.HP: 4}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.HP: 4}, justifications=())
         merged, added = ev_solver._merge_one({StatKey.HP: 8}, candidate)
         assert merged == {StatKey.HP: 8}
         assert added == 0
@@ -1243,6 +1396,6 @@ class TestMergeOne:
     def test_the_input_mapping_is_not_mutated(self):
         """순수 함수여야 한다. 제자리 수정하면 DFS 가 형제 가지를 오염시킨다."""
         original = {StatKey.HP: 8}
-        candidate = ev_solver._Candidate(points={StatKey.HP: 20}, justifications=())
+        candidate = ev_solver.Requirement(points={StatKey.HP: 20}, justifications=())
         ev_solver._merge_one(original, candidate)
         assert original == {StatKey.HP: 8}

@@ -1,6 +1,79 @@
 {
   "components": {
     "schemas": {
+      "AttackOut": {
+        "description": "기술 하나의 결과. 퍼센트는 첫 타 기준이다 (멀티스케일 등은 첫 타만 다르다).",
+        "properties": {
+          "abilities": {
+            "description": "이 결과에 영향을 준 특성",
+            "items": {
+              "$ref": "#/components/schemas/NamedOptionOut"
+            },
+            "title": "Abilities",
+            "type": "array"
+          },
+          "hits_max": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hits Max"
+          },
+          "hits_min": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hits Min"
+          },
+          "max_percent": {
+            "title": "Max Percent",
+            "type": "number"
+          },
+          "min_percent": {
+            "title": "Min Percent",
+            "type": "number"
+          },
+          "move": {
+            "$ref": "#/components/schemas/NamedOptionOut"
+          },
+          "move_type": {
+            "description": "특성으로 바뀐 뒤의 타입 (스카이스킨이면 flying)",
+            "title": "Move Type",
+            "type": "string"
+          },
+          "ohko_chance": {
+            "title": "Ohko Chance",
+            "type": "number"
+          },
+          "summary": {
+            "description": "확정 n타 / 난수 1타 (x%) / 효과 없음",
+            "title": "Summary",
+            "type": "string"
+          }
+        },
+        "required": [
+          "move",
+          "move_type",
+          "min_percent",
+          "max_percent",
+          "summary",
+          "ohko_chance",
+          "hits_min",
+          "hits_max",
+          "abilities"
+        ],
+        "title": "AttackOut",
+        "type": "object"
+      },
       "AttackerIn": {
         "description": "상대 공격 측. **보정 전 순수 실수치**다 — 랭크·도구는 제약의 별도 필드로 받는다.",
         "properties": {
@@ -148,6 +221,532 @@
           }
         },
         "title": "BattleContextIn",
+        "type": "object"
+      },
+      "BuildDefaultOut": {
+        "description": "내 샘플의 기본값과 고를 수 있는 선택지 (2026-12-10 사용자 결정: 메타 1위 조합).",
+        "properties": {
+          "abilities": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Abilities",
+            "type": "array"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionOut"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "build": {
+            "$ref": "#/components/schemas/BuildIn"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/ChoiceOut"
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "moves": {
+            "description": "배울 수 있는 기술 전부 (채용률 순)",
+            "items": {
+              "$ref": "#/components/schemas/MoveChoiceOut"
+            },
+            "title": "Moves",
+            "type": "array"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "natures": {
+            "items": {
+              "$ref": "#/components/schemas/NatureChoiceOut"
+            },
+            "title": "Natures",
+            "type": "array"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          },
+          "spreads": {
+            "description": "메타 노력치 배분 (채용률 순)",
+            "items": {
+              "$ref": "#/components/schemas/SpreadChoiceOut"
+            },
+            "title": "Spreads",
+            "type": "array"
+          }
+        },
+        "required": [
+          "snapshot",
+          "attributions",
+          "pokemon_id",
+          "name_ko",
+          "build",
+          "abilities",
+          "items",
+          "natures",
+          "moves",
+          "spreads"
+        ],
+        "title": "BuildDefaultOut",
+        "type": "object"
+      },
+      "BuildIn": {
+        "description": "내 샘플. 포켓몬은 기본 폼으로 고르고, 메가스톤을 들면 메가 폼으로 계산한다 (ADR-031).",
+        "properties": {
+          "ability": {
+            "description": "등장 폼의 특성 id (예: intimidate)",
+            "title": "Ability",
+            "type": "string"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "moves": {
+            "items": {
+              "type": "string"
+            },
+            "maxItems": 4,
+            "minItems": 1,
+            "title": "Moves",
+            "type": "array"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadIn"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "ability",
+          "nature",
+          "spread",
+          "moves"
+        ],
+        "title": "BuildIn",
+        "type": "object"
+      },
+      "CandidateOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/GoalCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "items": {
+            "description": "결과가 같은 도구 묶음. null 은 도구 없음",
+            "items": {
+              "anyOf": [
+                {
+                  "$ref": "#/components/schemas/RatedOptionOut"
+                },
+                {
+                  "type": "null"
+                }
+              ]
+            },
+            "title": "Items",
+            "type": "array"
+          },
+          "justifications": {
+            "items": {
+              "$ref": "#/components/schemas/JustificationOut"
+            },
+            "title": "Justifications",
+            "type": "array"
+          },
+          "nature": {
+            "$ref": "#/components/schemas/RatedOptionOut"
+          },
+          "notation": {
+            "title": "Notation",
+            "type": "string"
+          },
+          "remaining_points": {
+            "title": "Remaining Points",
+            "type": "integer"
+          },
+          "required_points": {
+            "description": "목표에 든 포인트 (잔여 배분 전)",
+            "title": "Required Points",
+            "type": "integer"
+          },
+          "rows": {
+            "items": {
+              "$ref": "#/components/schemas/RowCheckOut"
+            },
+            "title": "Rows",
+            "type": "array"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadIn"
+          }
+        },
+        "required": [
+          "nature",
+          "items",
+          "spread",
+          "notation",
+          "required_points",
+          "remaining_points",
+          "justifications",
+          "checks",
+          "rows"
+        ],
+        "title": "CandidateOut",
+        "type": "object"
+      },
+      "CandidateRequest": {
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildIn",
+            "description": "포켓몬·특성·기술은 그대로 쓰고 성격·도구·노력치를 바꿔본다"
+          },
+          "format": {
+            "default": "Singles",
+            "enum": [
+              "Singles",
+              "Doubles"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GoalIn"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Goals",
+            "type": "array"
+          },
+          "priority": {
+            "anyOf": [
+              {
+                "enum": [
+                  "physical_offense",
+                  "special_offense",
+                  "physical_bulk",
+                  "special_bulk",
+                  "speed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "목표를 채우고 남은 포인트를 부을 곳. 없으면 남긴다",
+            "title": "Priority"
+          }
+        },
+        "required": [
+          "build",
+          "goals"
+        ],
+        "title": "CandidateRequest",
+        "type": "object"
+      },
+      "CandidatesOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionOut"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "candidates": {
+            "items": {
+              "$ref": "#/components/schemas/CandidateOut"
+            },
+            "title": "Candidates",
+            "type": "array"
+          },
+          "closest": {
+            "items": {
+              "$ref": "#/components/schemas/ClosestOut"
+            },
+            "title": "Closest",
+            "type": "array"
+          },
+          "goals": {
+            "items": {
+              "$ref": "#/components/schemas/GoalOut"
+            },
+            "title": "Goals",
+            "type": "array"
+          },
+          "impossible": {
+            "description": "어떤 성격·도구로도 혼자서조차 만족할 수 없는 목표",
+            "items": {
+              "type": "string"
+            },
+            "title": "Impossible",
+            "type": "array"
+          },
+          "rejected_by_verification": {
+            "description": "목표별 계산은 통과했지만 최종 배분 재판정에서 떨어진 성격·도구 조합 수",
+            "title": "Rejected By Verification",
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          }
+        },
+        "required": [
+          "snapshot",
+          "attributions",
+          "assumptions",
+          "goals",
+          "candidates",
+          "impossible",
+          "closest",
+          "rejected_by_verification"
+        ],
+        "title": "CandidatesOut",
+        "type": "object"
+      },
+      "ChoiceOut": {
+        "description": "선택지. 메타에 없는 선택지는 rate 가 null 이다.",
+        "properties": {
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "그 항목 하나의 채용률(%). 조합의 확률이 아니다.",
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko",
+          "rate"
+        ],
+        "title": "ChoiceOut",
+        "type": "object"
+      },
+      "ClosestOut": {
+        "description": "모든 목표를 함께 만족하는 후보가 없을 때 가장 많이 만족하는 안.",
+        "properties": {
+          "dropped": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Dropped",
+            "type": "array"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatedOptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nature": {
+            "$ref": "#/components/schemas/RatedOptionOut"
+          },
+          "notation": {
+            "title": "Notation",
+            "type": "string"
+          },
+          "satisfied": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Satisfied",
+            "type": "array"
+          }
+        },
+        "required": [
+          "nature",
+          "item",
+          "notation",
+          "satisfied",
+          "dropped"
+        ],
+        "title": "ClosestOut",
+        "type": "object"
+      },
+      "CoverOut": {
+        "description": "동료 샘플 하나 대 약점 하나. 첫 턴 대면과 교체 후 대면을 따로 싣는다.",
+        "properties": {
+          "duel_mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "duel_order": {
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Duel Order",
+            "type": "string"
+          },
+          "duel_theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "확정타는 남은 HP 기준이다"
+          },
+          "face": {
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Face",
+            "type": "string"
+          },
+          "face_mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "face_order": {
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Face Order",
+            "type": "string"
+          },
+          "face_theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "hit": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "교체로 받는 기술 — 상대 기술 중 가장 아픈 것"
+          },
+          "remaining_percent": {
+            "description": "그 기술을 최고 roll 로 맞고 남는 HP(%)",
+            "title": "Remaining Percent",
+            "type": "number"
+          },
+          "switch_in": {
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Switch In",
+            "type": "string"
+          },
+          "weakness": {
+            "description": "약점의 pokemon_id",
+            "title": "Weakness",
+            "type": "string"
+          }
+        },
+        "required": [
+          "weakness",
+          "face",
+          "face_order",
+          "face_mine",
+          "face_theirs",
+          "switch_in",
+          "hit",
+          "remaining_percent",
+          "duel_order",
+          "duel_mine",
+          "duel_theirs"
+        ],
+        "title": "CoverOut",
         "type": "object"
       },
       "DefenderIn": {
@@ -426,6 +1025,94 @@
         "title": "EvTuneSolution",
         "type": "object"
       },
+      "GoalCheckOut": {
+        "properties": {
+          "detail": {
+            "description": "기본 줄에서 다시 판정한 근거 (예: 최대 63.9% — 확정 2타)",
+            "title": "Detail",
+            "type": "string"
+          },
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "satisfied": {
+            "title": "Satisfied",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "satisfied",
+          "detail"
+        ],
+        "title": "GoalCheckOut",
+        "type": "object"
+      },
+      "GoalIn": {
+        "properties": {
+          "hits": {
+            "default": 1,
+            "maximum": 4.0,
+            "minimum": 1.0,
+            "title": "Hits",
+            "type": "integer"
+          },
+          "kind": {
+            "enum": [
+              "survive",
+              "knockout",
+              "outspeed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "move": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "survive 면 상대 기술, knockout 이면 내 기술. outspeed 는 비운다",
+            "title": "Move"
+          },
+          "opponent": {
+            "$ref": "#/components/schemas/OpponentIn"
+          }
+        },
+        "required": [
+          "kind",
+          "opponent"
+        ],
+        "title": "GoalIn",
+        "type": "object"
+      },
+      "GoalOut": {
+        "properties": {
+          "kind": {
+            "enum": [
+              "survive",
+              "knockout",
+              "outspeed"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          }
+        },
+        "required": [
+          "label",
+          "kind"
+        ],
+        "title": "GoalOut",
+        "type": "object"
+      },
       "HTTPValidationError": {
         "properties": {
           "detail": {
@@ -551,6 +1238,76 @@
         "title": "KnockoutIn",
         "type": "object"
       },
+      "MemberCheckOut": {
+        "description": "파티원 하나 대 상대 하나 — 그 파티원에게 가장 위협적인 샘플로 판정한다.",
+        "properties": {
+          "member": {
+            "description": "요청 members 의 순서 (0부터)",
+            "title": "Member",
+            "type": "integer"
+          },
+          "mine": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "내가 가장 빨리 잡는 기술"
+          },
+          "order": {
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Order",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "win = 확실히 이김, contested = 난수·동속에 달림",
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut"
+          },
+          "theirs": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AttackOut"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "상대가 가장 빨리 잡는 기술"
+          },
+          "walled": {
+            "description": "확정 3타 이상 걸린다(또는 못 잡는다)",
+            "title": "Walled",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "member",
+          "outcome",
+          "walled",
+          "order",
+          "sample",
+          "mine",
+          "theirs"
+        ],
+        "title": "MemberCheckOut",
+        "type": "object"
+      },
       "MetaOptionOut": {
         "description": "선택지 하나의 채용률.\n\n`rate` 가 null 인 경우가 있다 — 파트너는 순위만 주고 비율을 주지 않는다.\n0.0 으로 채우지 않는다.",
         "properties": {
@@ -635,6 +1392,66 @@
         "title": "MetaSpreadOut",
         "type": "object"
       },
+      "MoveChoiceOut": {
+        "description": "기술 선택지. 변화 기술·위력이 바뀌는 기술도 고를 수 있지만 데미지는 계산하지 않는다.",
+        "properties": {
+          "category": {
+            "enum": [
+              "physical",
+              "special",
+              "status"
+            ],
+            "title": "Category",
+            "type": "string"
+          },
+          "computed": {
+            "description": "데미지를 계산하는 기술인가",
+            "title": "Computed",
+            "type": "boolean"
+          },
+          "move_type": {
+            "title": "Move Type",
+            "type": "string"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "그 항목 하나의 채용률(%). 조합의 확률이 아니다.",
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko",
+          "rate",
+          "category",
+          "move_type",
+          "computed"
+        ],
+        "title": "MoveChoiceOut",
+        "type": "object"
+      },
       "MoveIn": {
         "properties": {
           "category": {
@@ -663,6 +1480,220 @@
           "category"
         ],
         "title": "MoveIn",
+        "type": "object"
+      },
+      "MyBuildOut": {
+        "properties": {
+          "form": {
+            "$ref": "#/components/schemas/NamedOptionOut"
+          },
+          "hp": {
+            "title": "Hp",
+            "type": "integer"
+          },
+          "speed": {
+            "description": "첫 턴 폼의 스피드 실수치 (도구·특성 반영 전)",
+            "title": "Speed",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "form",
+          "speed",
+          "hp"
+        ],
+        "title": "MyBuildOut",
+        "type": "object"
+      },
+      "NamedOptionOut": {
+        "description": "id 와 한글명. 한글명이 없으면 null 이다 — 영문 id 를 대신 넣지 않는다.",
+        "properties": {
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko"
+        ],
+        "title": "NamedOptionOut",
+        "type": "object"
+      },
+      "NatureChoiceOut": {
+        "description": "성격 선택지. 올리고 내리는 능력치를 함께 싣는다 — 무보정이면 둘 다 null.",
+        "properties": {
+          "lowered": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hp",
+                  "attack",
+                  "defense",
+                  "sp_attack",
+                  "sp_defense",
+                  "speed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Lowered"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          },
+          "raised": {
+            "anyOf": [
+              {
+                "enum": [
+                  "hp",
+                  "attack",
+                  "defense",
+                  "sp_attack",
+                  "sp_defense",
+                  "speed"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Raised"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "그 항목 하나의 채용률(%). 조합의 확률이 아니다.",
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko",
+          "rate",
+          "raised",
+          "lowered"
+        ],
+        "title": "NatureChoiceOut",
+        "type": "object"
+      },
+      "OpponentIn": {
+        "description": "목표의 상대 — 위협 목록의 **샘플 한 줄** (2026-12-10 사용자 결정).",
+        "properties": {
+          "ability": {
+            "title": "Ability",
+            "type": "string"
+          },
+          "item": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Item"
+          },
+          "nature": {
+            "title": "Nature",
+            "type": "string"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "spread": {
+            "$ref": "#/components/schemas/SpreadIn"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "ability",
+          "nature",
+          "spread"
+        ],
+        "title": "OpponentIn",
+        "type": "object"
+      },
+      "OpponentThreatOut": {
+        "properties": {
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "sample_count": {
+            "title": "Sample Count",
+            "type": "integer"
+          },
+          "top": {
+            "$ref": "#/components/schemas/SampleThreatOut",
+            "description": "이 포켓몬의 샘플 중 가장 위협적인 것"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "name_ko",
+          "rank",
+          "sample_count",
+          "top"
+        ],
+        "title": "OpponentThreatOut",
         "type": "object"
       },
       "OptionOut": {
@@ -744,6 +1775,101 @@
           "target_speed"
         ],
         "title": "OutspeedIn",
+        "type": "object"
+      },
+      "PartyOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionOut"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "opponents_checked": {
+            "title": "Opponents Checked",
+            "type": "integer"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          },
+          "targets": {
+            "description": "동료 후보를 판정한 약점 (메타 순위 상위)",
+            "items": {
+              "type": "string"
+            },
+            "title": "Targets",
+            "type": "array"
+          },
+          "teammates": {
+            "description": "받아주는 약점이 많은 순",
+            "items": {
+              "$ref": "#/components/schemas/TeammateOut"
+            },
+            "title": "Teammates",
+            "type": "array"
+          },
+          "weaknesses": {
+            "description": "메타 순위 순",
+            "items": {
+              "$ref": "#/components/schemas/WeaknessOut"
+            },
+            "title": "Weaknesses",
+            "type": "array"
+          }
+        },
+        "required": [
+          "snapshot",
+          "attributions",
+          "assumptions",
+          "opponents_checked",
+          "weaknesses",
+          "targets",
+          "teammates"
+        ],
+        "title": "PartyOut",
+        "type": "object"
+      },
+      "PartyRequest": {
+        "properties": {
+          "format": {
+            "default": "Singles",
+            "enum": [
+              "Singles",
+              "Doubles"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "limit": {
+            "default": 30,
+            "description": "약점을 찾을 메타 상위 포켓몬 수. 동료 후보도 이 범위에서 고른다.",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          },
+          "members": {
+            "items": {
+              "$ref": "#/components/schemas/BuildIn"
+            },
+            "maxItems": 6,
+            "minItems": 1,
+            "title": "Members",
+            "type": "array"
+          }
+        },
+        "required": [
+          "members"
+        ],
+        "title": "PartyRequest",
         "type": "object"
       },
       "PokemonMetaOut": {
@@ -854,6 +1980,259 @@
         "title": "PokemonMetaOut",
         "type": "object"
       },
+      "RatedOptionOut": {
+        "properties": {
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "option_id": {
+            "title": "Option Id",
+            "type": "string"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "그 항목 하나의 채용률(%). 조합의 확률이 아니다.",
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "option_id",
+          "name_ko",
+          "rate"
+        ],
+        "title": "RatedOptionOut",
+        "type": "object"
+      },
+      "RowCheckOut": {
+        "description": "반대 상태 줄에서도 성립하는가. 후보의 조건은 아니다 (기본 줄만, ADR-032).",
+        "properties": {
+          "goal": {
+            "title": "Goal",
+            "type": "string"
+          },
+          "label": {
+            "title": "Label",
+            "type": "string"
+          },
+          "satisfied": {
+            "title": "Satisfied",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "goal",
+          "label",
+          "satisfied"
+        ],
+        "title": "RowCheckOut",
+        "type": "object"
+      },
+      "SampleOut": {
+        "description": "상대 합성 샘플 하나. 각 항목의 채용률을 따로 싣는다.",
+        "properties": {
+          "ability": {
+            "$ref": "#/components/schemas/RatedOptionOut"
+          },
+          "form": {
+            "$ref": "#/components/schemas/NamedOptionOut",
+            "description": "첫 턴에 싸우는 폼. 메가스톤을 들면 메가 폼이다."
+          },
+          "item": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RatedOptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "nature": {
+            "$ref": "#/components/schemas/RatedOptionOut"
+          },
+          "notation": {
+            "description": "HABCDS 표기 (예: A32S32)",
+            "title": "Notation",
+            "type": "string"
+          },
+          "points": {
+            "$ref": "#/components/schemas/SpreadIn",
+            "description": "같은 배분의 포인트. 이 샘플을 후보 목표로 되돌려 보낼 때 쓴다"
+          },
+          "spread_rate": {
+            "title": "Spread Rate",
+            "type": "number"
+          }
+        },
+        "required": [
+          "notation",
+          "points",
+          "spread_rate",
+          "nature",
+          "item",
+          "ability",
+          "form"
+        ],
+        "title": "SampleOut",
+        "type": "object"
+      },
+      "SampleThreatOut": {
+        "properties": {
+          "commonly_active": {
+            "description": "기본은 꺼 두지만 실전에서 거의 항상 켜지는 특성 (쟝고 독폭주 등). 이 특성의 '발동 시' 줄을 강조한다 (ADR-030, 2026-12-10).",
+            "items": {
+              "$ref": "#/components/schemas/NamedOptionOut"
+            },
+            "title": "Commonly Active",
+            "type": "array"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut"
+          },
+          "scenarios": {
+            "items": {
+              "$ref": "#/components/schemas/ScenarioOut"
+            },
+            "title": "Scenarios",
+            "type": "array"
+          }
+        },
+        "required": [
+          "sample",
+          "commonly_active",
+          "scenarios"
+        ],
+        "title": "SampleThreatOut",
+        "type": "object"
+      },
+      "ScenarioOut": {
+        "description": "한 줄. 기본 줄(base)과 반대 상태의 줄들 (ADR-030).",
+        "properties": {
+          "ability": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/NamedOptionOut"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "kind": {
+            "enum": [
+              "base",
+              "speed_tie_order",
+              "entry_off",
+              "later_on",
+              "blade_defense",
+              "switch_in"
+            ],
+            "title": "Kind",
+            "type": "string"
+          },
+          "label": {
+            "description": "화면에 띄우는 줄 이름 (예: '독폭주 발동 시')",
+            "title": "Label",
+            "type": "string"
+          },
+          "mine": {
+            "items": {
+              "$ref": "#/components/schemas/AttackOut"
+            },
+            "title": "Mine",
+            "type": "array"
+          },
+          "my_speed": {
+            "title": "My Speed",
+            "type": "integer"
+          },
+          "order": {
+            "description": "내 기준. faster = 내가 먼저 움직인다",
+            "enum": [
+              "faster",
+              "slower",
+              "tie"
+            ],
+            "title": "Order",
+            "type": "string"
+          },
+          "outcome": {
+            "description": "이 줄의 대면 판정 (ADR-033). win = 확실히 이김, contested = 난수·동속에 달림",
+            "enum": [
+              "win",
+              "lose",
+              "contested"
+            ],
+            "title": "Outcome",
+            "type": "string"
+          },
+          "side": {
+            "anyOf": [
+              {
+                "enum": [
+                  "me",
+                  "them"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Side"
+          },
+          "terrain": {
+            "title": "Terrain",
+            "type": "string"
+          },
+          "their_speed": {
+            "title": "Their Speed",
+            "type": "integer"
+          },
+          "theirs": {
+            "items": {
+              "$ref": "#/components/schemas/AttackOut"
+            },
+            "title": "Theirs",
+            "type": "array"
+          },
+          "weather": {
+            "title": "Weather",
+            "type": "string"
+          }
+        },
+        "required": [
+          "kind",
+          "label",
+          "side",
+          "ability",
+          "weather",
+          "terrain",
+          "my_speed",
+          "their_speed",
+          "order",
+          "outcome",
+          "mine",
+          "theirs"
+        ],
+        "title": "ScenarioOut",
+        "type": "object"
+      },
       "SnapshotOut": {
         "description": "이 응답이 어느 수집분에서 나왔는가.\n\n수집 시각을 **같이 내보내는 것이 필수다** (CLAUDE.md 1-2). 통계는 언제\n수집했는지에 따라 의미가 달라지는데, 화면에 숫자만 있으면 사용자는 그게\n오늘 것인지 2주 전 것인지 알 수 없다.",
         "properties": {
@@ -887,6 +2266,78 @@
           "collected_at"
         ],
         "title": "SnapshotOut",
+        "type": "object"
+      },
+      "SpreadChoiceOut": {
+        "properties": {
+          "notation": {
+            "title": "Notation",
+            "type": "string"
+          },
+          "points": {
+            "$ref": "#/components/schemas/SpreadIn"
+          },
+          "rate": {
+            "anyOf": [
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rate"
+          }
+        },
+        "required": [
+          "notation",
+          "points",
+          "rate"
+        ],
+        "title": "SpreadChoiceOut",
+        "type": "object"
+      },
+      "SpreadIn": {
+        "description": "노력치 배분 (챔피언스 포인트, CLAUDE.md 5-0). 검증은 도메인 `effort.validate()` 가 한다.",
+        "properties": {
+          "attack": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Attack",
+            "type": "integer"
+          },
+          "defense": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Defense",
+            "type": "integer"
+          },
+          "hp": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Hp",
+            "type": "integer"
+          },
+          "sp_attack": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Sp Attack",
+            "type": "integer"
+          },
+          "sp_defense": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Sp Defense",
+            "type": "integer"
+          },
+          "speed": {
+            "default": 0,
+            "minimum": 0.0,
+            "title": "Speed",
+            "type": "integer"
+          }
+        },
+        "title": "SpreadIn",
         "type": "object"
       },
       "SpreadOut": {
@@ -988,6 +2439,204 @@
           "move"
         ],
         "title": "SurviveIn",
+        "type": "object"
+      },
+      "TeammateOut": {
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildIn",
+            "description": "파티에 넣을 때 그대로 쓰는 샘플"
+          },
+          "covered": {
+            "description": "대면이나 교체로 이기는 약점 수",
+            "title": "Covered",
+            "type": "integer"
+          },
+          "covers": {
+            "items": {
+              "$ref": "#/components/schemas/CoverOut"
+            },
+            "title": "Covers",
+            "type": "array"
+          },
+          "face_wins": {
+            "title": "Face Wins",
+            "type": "integer"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut",
+            "description": "이 포켓몬의 합성 샘플 중 가장 잘 받아주는 것"
+          },
+          "switch_wins": {
+            "title": "Switch Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "name_ko",
+          "rank",
+          "sample",
+          "build",
+          "covered",
+          "switch_wins",
+          "face_wins",
+          "covers"
+        ],
+        "title": "TeammateOut",
+        "type": "object"
+      },
+      "ThreatDetailOut": {
+        "properties": {
+          "assumptions": {
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionOut"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "my_build": {
+            "$ref": "#/components/schemas/MyBuildOut"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "samples": {
+            "items": {
+              "$ref": "#/components/schemas/SampleThreatOut"
+            },
+            "title": "Samples",
+            "type": "array"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          }
+        },
+        "required": [
+          "snapshot",
+          "attributions",
+          "assumptions",
+          "my_build",
+          "pokemon_id",
+          "name_ko",
+          "samples"
+        ],
+        "title": "ThreatDetailOut",
+        "type": "object"
+      },
+      "ThreatListOut": {
+        "properties": {
+          "assumptions": {
+            "description": "이 계산의 전제. 화면에 그대로 띄운다.",
+            "items": {
+              "type": "string"
+            },
+            "title": "Assumptions",
+            "type": "array"
+          },
+          "attributions": {
+            "items": {
+              "$ref": "#/components/schemas/AttributionOut"
+            },
+            "title": "Attributions",
+            "type": "array"
+          },
+          "my_build": {
+            "$ref": "#/components/schemas/MyBuildOut"
+          },
+          "opponents": {
+            "items": {
+              "$ref": "#/components/schemas/OpponentThreatOut"
+            },
+            "title": "Opponents",
+            "type": "array"
+          },
+          "snapshot": {
+            "$ref": "#/components/schemas/SnapshotOut"
+          }
+        },
+        "required": [
+          "snapshot",
+          "attributions",
+          "assumptions",
+          "my_build",
+          "opponents"
+        ],
+        "title": "ThreatListOut",
+        "type": "object"
+      },
+      "ThreatRequest": {
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildIn"
+          },
+          "format": {
+            "default": "Singles",
+            "enum": [
+              "Singles",
+              "Doubles"
+            ],
+            "title": "Format",
+            "type": "string"
+          },
+          "limit": {
+            "default": 50,
+            "description": "상대로 볼 메타 상위 포켓몬 수. 상한 60.",
+            "maximum": 60.0,
+            "minimum": 1.0,
+            "title": "Limit",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "build"
+        ],
+        "title": "ThreatRequest",
         "type": "object"
       },
       "UsageEntryOut": {
@@ -1125,6 +2774,68 @@
         ],
         "title": "ValidationError",
         "type": "object"
+      },
+      "WeaknessOut": {
+        "properties": {
+          "checks": {
+            "items": {
+              "$ref": "#/components/schemas/MemberCheckOut"
+            },
+            "title": "Checks",
+            "type": "array"
+          },
+          "face": {
+            "description": "대면 약점 — 확실히 이기는 파티원이 없다",
+            "title": "Face",
+            "type": "boolean"
+          },
+          "name_ko": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Name Ko"
+          },
+          "pokemon_id": {
+            "title": "Pokemon Id",
+            "type": "string"
+          },
+          "rank": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Rank"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut",
+            "description": "파티에 가장 위협적인 샘플. 동료를 이 샘플로 판정한다"
+          },
+          "wall": {
+            "description": "돌파 약점 — 모든 파티원이 확정 3타 이상 걸린다",
+            "title": "Wall",
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "pokemon_id",
+          "name_ko",
+          "rank",
+          "face",
+          "wall",
+          "sample",
+          "checks"
+        ],
+        "title": "WeaknessOut",
+        "type": "object"
       }
     }
   },
@@ -1135,6 +2846,241 @@
   },
   "openapi": "3.1.0",
   "paths": {
+    "/api/v1/builder/candidates": {
+      "post": {
+        "description": "위협 목록에서 고른 목표(버티기·확정타·추월)를 기본 줄에서 모두 만족하는 성격·도구·노력치 후보를 낸다. 판정은 위협 목록과 같은 대면 엔진이 하고, 최종 배분을 다시 판정해 통과한 것만 돌려준다 (ADR-032).",
+        "operationId": "candidates_endpoint_api_v1_builder_candidates_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CandidateRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CandidatesOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "목표를 만족하는 내 샘플 후보",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
+    "/api/v1/builder/defaults/{pokemon_id}": {
+      "get": {
+        "description": "메타 1위 배분·성격·도구·특성과 채용률 상위 기술 4개(변화 기술 포함). 고를 수 있는 선택지도 함께 준다.",
+        "operationId": "defaults_endpoint_api_v1_builder_defaults__pokemon_id__get",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "pokemon_id",
+            "required": true,
+            "schema": {
+              "title": "Pokemon Id",
+              "type": "string"
+            }
+          },
+          {
+            "in": "query",
+            "name": "format",
+            "required": false,
+            "schema": {
+              "default": "Singles",
+              "enum": [
+                "Singles",
+                "Doubles"
+              ],
+              "title": "Format",
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BuildDefaultOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "내 샘플 기본값",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
+    "/api/v1/builder/party": {
+      "post": {
+        "description": "파티원마다 메타 상위 포켓몬과 첫 턴 대면을 계산해, 확실히 이기는 파티원이 없거나 (대면 약점) 모두 확정 3타 이상 걸리는(돌파 약점) 상대를 찾는다. 그 약점을 첫 턴 대면이나 교체로 받아주는 동료 후보를 함께 낸다 (ADR-033).",
+        "operationId": "party_endpoint_api_v1_builder_party_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PartyRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/PartyOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "파티 약점과 동료 후보",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
+    "/api/v1/builder/threats": {
+      "post": {
+        "description": "메타 상위 포켓몬마다 합성 샘플을 만들어 내 샘플과 첫 턴 대면을 계산하고, 가장 위협적인 샘플을 대표로 위협 순서대로 돌려준다 (ADR-029, ADR-030).",
+        "operationId": "threats_endpoint_api_v1_builder_threats_post",
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatListOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "위협 목록",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
+    "/api/v1/builder/threats/{opponent_id}": {
+      "post": {
+        "operationId": "threat_detail_endpoint_api_v1_builder_threats__opponent_id__post",
+        "parameters": [
+          {
+            "in": "path",
+            "name": "opponent_id",
+            "required": true,
+            "schema": {
+              "title": "Opponent Id",
+              "type": "string"
+            }
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ThreatRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ThreatDetailOut"
+                }
+              }
+            },
+            "description": "Successful Response"
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HTTPValidationError"
+                }
+              }
+            },
+            "description": "Validation Error"
+          }
+        },
+        "summary": "상대 포켓몬 하나의 샘플 전체",
+        "tags": [
+          "builder"
+        ]
+      }
+    },
     "/api/v1/calc/ev-tune": {
       "post": {
         "description": "제약조건을 만족하는 노력치 배분을 역산한다. 해가 없으면 `feasible: false` 와 함께 무엇이 충돌하는지, 무엇을 포기하면 되는지를 돌려준다. 오류가 아니라 유효한 결과다.",

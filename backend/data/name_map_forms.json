@@ -2,11 +2,50 @@
   "_meta": {
     "note": "검수된 폼 명칭. 생성기는 이 문자열을 **그대로** 쓴다 (ADR-005: 런타임 조합 금지). `confirmed: true` 인 항목만 name_map.json 에 합쳐진다. 신원 검증(종족값+타입)을 통과하지 않은 항목은 confirmed 여도 거부된다. 표기 기준은 공식 게임 내 표기다.",
     "표기_기준": "공식 게임 내 표기 (사용자 결정, 2026-11-09)",
-    "count": 44,
-    "confirmed_count": 44,
-    "reviewed_by": "사용자 (2026-11-09, 2026-12-05)"
+    "count": 130,
+    "confirmed_count": 130,
+    "reviewed_by": "사용자 (2026-11-09, 2026-12-05, 2026-12-10)"
   },
   "pokemon": {
+    "abomasnowmega": {
+      "ko": "메가눈설왕",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "눈설왕(메가눈설왕)",
+        "pokeapi_form_label": "메가눈설왕",
+        "smartnuo": "메가눈설왕",
+        "species_ko": "눈설왕"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "absolmega": {
+      "ko": "메가앱솔",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "앱솔(메가앱솔)",
+        "pokeapi_form_label": "메가앱솔",
+        "smartnuo": "메가앱솔",
+        "species_ko": "앱솔"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "absolmegaz": {
+      "ko": "메가앱솔Z",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가앱솔Z",
+        "species_ko": "앱솔"
+      },
+      "form_kind": "Mega Z",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
     "aegislash": {
       "ko": "킬가르도(실드폼)",
       "confirmed": true,
@@ -18,6 +57,84 @@
         "species_ko": "킬가르도"
       },
       "form_kind": "Shield Forme"
+    },
+    "aegislashblade": {
+      "ko": "킬가르도(블레이드폼)",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "킬가르도(블레이드폼)",
+        "pokeapi_form_label": "블레이드폼",
+        "smartnuo": "킬가르도 (블레이드)",
+        "species_ko": "킬가르도"
+      },
+      "form_kind": "Blade Forme",
+      "note": "사용자 확인값 (2026-12-10). 기존 '킬가르도(실드폼)' 과 짝을 맞춘 표기. smartnuo 후보는 '킬가르도 (블레이드)'."
+    },
+    "aerodactylmega": {
+      "ko": "메가프테라",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "프테라(메가프테라)",
+        "pokeapi_form_label": "메가프테라",
+        "smartnuo": "메가프테라",
+        "species_ko": "프테라"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "aggronmega": {
+      "ko": "메가보스로라",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "보스로라(메가보스로라)",
+        "pokeapi_form_label": "메가보스로라",
+        "smartnuo": "메가보스로라",
+        "species_ko": "보스로라"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "alakazammega": {
+      "ko": "메가후딘",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "후딘(메가후딘)",
+        "pokeapi_form_label": "메가후딘",
+        "smartnuo": "메가후딘",
+        "species_ko": "후딘"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "altariamega": {
+      "ko": "메가파비코리",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "파비코리(메가파비코리)",
+        "pokeapi_form_label": "메가파비코리",
+        "smartnuo": "메가파비코리",
+        "species_ko": "파비코리"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "ampharosmega": {
+      "ko": "메가전룡",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "전룡(메가전룡)",
+        "pokeapi_form_label": "메가전룡",
+        "smartnuo": "메가전룡",
+        "species_ko": "전룡"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
     },
     "arcaninehisui": {
       "ko": "윈디(히스이의 모습)",
@@ -32,6 +149,19 @@
       "form_kind": "Hisuian",
       "note": "사용자 확인값 (2026-11-09)."
     },
+    "audinomega": {
+      "ko": "메가다부니",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "다부니(메가다부니)",
+        "pokeapi_form_label": "메가다부니",
+        "smartnuo": "메가다부니",
+        "species_ko": "다부니"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
     "avalugghisui": {
       "ko": "크레베이스(히스이의 모습)",
       "confirmed": true,
@@ -44,6 +174,32 @@
       },
       "form_kind": "Hisuian",
       "note": "사용자 확인값 (2026-11-09)."
+    },
+    "banettemega": {
+      "ko": "메가다크펫",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "다크펫(메가다크펫)",
+        "pokeapi_form_label": "메가다크펫",
+        "smartnuo": "메가다크펫",
+        "species_ko": "다크펫"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "barbaraclemega": {
+      "ko": "메가거북손데스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가거북손데스",
+        "species_ko": "거북손데스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
     },
     "basculegion": {
       "ko": "대쓰여너(수컷의 모습)",
@@ -71,6 +227,162 @@
       "form_kind": "Female",
       "note": "사용자 확인값 (2026-11-09)."
     },
+    "baxcaliburmega": {
+      "ko": "메가드닐레이브",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가드닐레이브",
+        "species_ko": "드닐레이브"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "beedrillmega": {
+      "ko": "메가독침붕",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "독침붕(메가독침붕)",
+        "pokeapi_form_label": "메가독침붕",
+        "smartnuo": "메가독침붕",
+        "species_ko": "독침붕"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "blastoisemega": {
+      "ko": "메가거북왕",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "거북왕(메가거북왕)",
+        "pokeapi_form_label": "메가거북왕",
+        "smartnuo": "메가거북왕",
+        "species_ko": "거북왕"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "blazikenmega": {
+      "ko": "메가번치코",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "번치코(메가번치코)",
+        "pokeapi_form_label": "메가번치코",
+        "smartnuo": "메가번치코",
+        "species_ko": "번치코"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "cameruptmega": {
+      "ko": "메가폭타",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "폭타(메가폭타)",
+        "pokeapi_form_label": "메가폭타",
+        "smartnuo": "메가폭타",
+        "species_ko": "폭타"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "chandeluremega": {
+      "ko": "메가샹델라",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가샹델라",
+        "species_ko": "샹델라"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "charizardmegax": {
+      "ko": "메가리자몽X",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "리자몽(메가리자몽X)",
+        "pokeapi_form_label": "메가리자몽X",
+        "smartnuo": "메가리자몽X",
+        "species_ko": "리자몽"
+      },
+      "form_kind": "Mega X",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "charizardmegay": {
+      "ko": "메가리자몽Y",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "리자몽(메가리자몽Y)",
+        "pokeapi_form_label": "메가리자몽Y",
+        "smartnuo": "메가리자몽Y",
+        "species_ko": "리자몽"
+      },
+      "form_kind": "Mega Y",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "chesnaughtmega": {
+      "ko": "메가브리가론",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가브리가론",
+        "species_ko": "브리가론"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "chimechomega": {
+      "ko": "메가치렁",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가치렁",
+        "species_ko": "치렁"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "clefablemega": {
+      "ko": "메가픽시",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가픽시",
+        "species_ko": "픽시"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "crabominablemega": {
+      "ko": "메가모단단게",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가모단단게",
+        "species_ko": "모단단게"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
     "decidueyehisui": {
       "ko": "모크나이퍼(히스이의 모습)",
       "confirmed": true,
@@ -83,6 +395,136 @@
       },
       "form_kind": "Hisuian",
       "note": "사용자 확인값 (2026-11-09)."
+    },
+    "delphoxmega": {
+      "ko": "메가마폭시",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가마폭시",
+        "species_ko": "마폭시"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "dragalgemega": {
+      "ko": "메가드래캄",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가드래캄",
+        "species_ko": "드래캄"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "dragonitemega": {
+      "ko": "메가망나뇽",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가망나뇽",
+        "species_ko": "망나뇽"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "drampamega": {
+      "ko": "메가할비롱",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가할비롱",
+        "species_ko": "할비롱"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "eelektrossmega": {
+      "ko": "메가저리더프",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가저리더프",
+        "species_ko": "저리더프"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "emboarmega": {
+      "ko": "메가염무왕",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가염무왕",
+        "species_ko": "염무왕"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "excadrillmega": {
+      "ko": "메가몰드류",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가몰드류",
+        "species_ko": "몰드류"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "falinksmega": {
+      "ko": "메가대여르",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가대여르",
+        "species_ko": "대여르"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "feraligatrmega": {
+      "ko": "메가장크로다일",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가장크로다일",
+        "species_ko": "장크로다일"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "floettemega": {
+      "ko": "메가플라엣테",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가플라엣테",
+        "species_ko": "플라엣테"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
     },
     "florges": {
       "ko": "플라제스",
@@ -97,6 +539,19 @@
       "form_kind": "Red Flower",
       "note": "같은 종의 다른 폼이 우리 데이터에 없어 구분 표기가 필요 없다."
     },
+    "froslassmega": {
+      "ko": "메가눈여아",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가눈여아",
+        "species_ko": "눈여아"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
     "furfrou": {
       "ko": "트리미앙",
       "confirmed": true,
@@ -109,6 +564,123 @@
       },
       "form_kind": "Natural Form",
       "note": "같은 종의 다른 폼이 우리 데이터에 없어 구분 표기가 필요 없다."
+    },
+    "gallademega": {
+      "ko": "메가엘레이드",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "엘레이드(메가엘레이드)",
+        "pokeapi_form_label": "메가엘레이드",
+        "smartnuo": "메가엘레이드",
+        "species_ko": "엘레이드"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "garchompmega": {
+      "ko": "메가한카리아스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "한카리아스(메가한카리아스)",
+        "pokeapi_form_label": "메가한카리아스",
+        "smartnuo": "메가한카리아스",
+        "species_ko": "한카리아스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "garchompmegaz": {
+      "ko": "메가한카리아스Z",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가한카리아스Z",
+        "species_ko": "한카리아스"
+      },
+      "form_kind": "Mega Z",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "gardevoirmega": {
+      "ko": "메가가디안",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "가디안(메가가디안)",
+        "pokeapi_form_label": "메가가디안",
+        "smartnuo": "메가가디안",
+        "species_ko": "가디안"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "gengarmega": {
+      "ko": "메가팬텀",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "팬텀(메가팬텀)",
+        "pokeapi_form_label": "메가팬텀",
+        "smartnuo": "메가팬텀",
+        "species_ko": "팬텀"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "glaliemega": {
+      "ko": "메가얼음귀신",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "얼음귀신(메가얼음귀신)",
+        "pokeapi_form_label": "메가얼음귀신",
+        "smartnuo": "메가얼음귀신",
+        "species_ko": "얼음귀신"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "glimmoramega": {
+      "ko": "메가킬라플로르",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가킬라플로르",
+        "species_ko": "킬라플로르"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "golisopodmega": {
+      "ko": "메가갑주무사",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가갑주무사",
+        "species_ko": "갑주무사"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "golurkmega": {
+      "ko": "메가골루그",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가골루그",
+        "species_ko": "골루그"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
     },
     "goodrahisui": {
       "ko": "미끄래곤(히스이의 모습)",
@@ -173,6 +745,84 @@
       "form_kind": "Battle Bond",
       "note": "사용자 확인값 (2026-12-05). 외형이 바뀌는 폼이 아니다 — 유대변화 특성으로 공격·특수공격·스피드가 1랭크씩 오를 뿐이다(사용자 설명). 게임 내 표시는 '개굴닌자' 라 기본 개굴닌자와 겹치므로, 괄호 안은 폼 라벨이 아니라 구분용 특성명이다. smartnuo 다리가 없어 PokéAPI 슬러그를 지정했다 (종족값·타입 일치: 72/95/67/103/71/122, water/dark)."
     },
+    "greninjamega": {
+      "ko": "메가개굴닌자",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가개굴닌자",
+        "species_ko": "개굴닌자"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "gyaradosmega": {
+      "ko": "메가갸라도스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "갸라도스(메가갸라도스)",
+        "pokeapi_form_label": "메가갸라도스",
+        "smartnuo": "메가갸라도스",
+        "species_ko": "갸라도스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "hawluchamega": {
+      "ko": "메가루차불",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가루차불",
+        "species_ko": "루차불"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "heatranmega": {
+      "ko": "메가히드런",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가히드런",
+        "species_ko": "히드런"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "heracrossmega": {
+      "ko": "메가헤라크로스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "헤라크로스(메가헤라크로스)",
+        "pokeapi_form_label": "메가헤라크로스",
+        "smartnuo": "메가헤라크로스",
+        "species_ko": "헤라크로스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "houndoommega": {
+      "ko": "메가헬가",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "헬가(메가헬가)",
+        "pokeapi_form_label": "메가헬가",
+        "smartnuo": "메가헬가",
+        "species_ko": "헬가"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
     "indeedeef": {
       "ko": "에써르(암컷의 모습)",
       "confirmed": true,
@@ -184,6 +834,84 @@
         "species_ko": "에써르"
       },
       "form_kind": "Female"
+    },
+    "kangaskhanmega": {
+      "ko": "메가캥카",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "캥카(메가캥카)",
+        "pokeapi_form_label": "메가캥카",
+        "smartnuo": "메가캥카",
+        "species_ko": "캥카"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "latiasmega": {
+      "ko": "메가라티아스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "라티아스(메가라티아스)",
+        "pokeapi_form_label": "메가라티아스",
+        "smartnuo": "메가라티아스",
+        "species_ko": "라티아스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "latiosmega": {
+      "ko": "메가라티오스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "라티오스(메가라티오스)",
+        "pokeapi_form_label": "메가라티오스",
+        "smartnuo": "메가라티오스",
+        "species_ko": "라티오스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "lopunnymega": {
+      "ko": "메가이어롭",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "이어롭(메가이어롭)",
+        "pokeapi_form_label": "메가이어롭",
+        "smartnuo": "메가이어롭",
+        "species_ko": "이어롭"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "lucariomega": {
+      "ko": "메가루카리오",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "루카리오(메가루카리오)",
+        "pokeapi_form_label": "메가루카리오",
+        "smartnuo": "메가루카리오",
+        "species_ko": "루카리오"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "lucariomegaz": {
+      "ko": "메가루카리오Z",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가루카리오Z",
+        "species_ko": "루카리오"
+      },
+      "form_kind": "Mega Z",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
     },
     "lycanrocdusk": {
       "ko": "루가루암(황혼의 모습)",
@@ -208,6 +936,32 @@
         "species_ko": "루가루암"
       },
       "form_kind": "Midnight Form"
+    },
+    "malamarmega": {
+      "ko": "메가칼라마네로",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가칼라마네로",
+        "species_ko": "칼라마네로"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "manectricmega": {
+      "ko": "메가썬더볼트",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "썬더볼트(메가썬더볼트)",
+        "pokeapi_form_label": "메가썬더볼트",
+        "smartnuo": "메가썬더볼트",
+        "species_ko": "썬더볼트"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
     },
     "maushold": {
       "ko": "파밀리쥐(세 식구)",
@@ -241,6 +995,59 @@
       ],
       "note": "사용자 확인값 (2026-11-09)."
     },
+    "mawilemega": {
+      "ko": "메가입치트",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "입치트(메가입치트)",
+        "pokeapi_form_label": "메가입치트",
+        "smartnuo": "메가입치트",
+        "species_ko": "입치트"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "medichammega": {
+      "ko": "메가요가램",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "요가램(메가요가램)",
+        "pokeapi_form_label": "메가요가램",
+        "smartnuo": "메가요가램",
+        "species_ko": "요가램"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "meganiummega": {
+      "ko": "메가메가니움",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가메가니움",
+        "species_ko": "메가니움"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "megatatsugiri": {
+      "ko": "메가싸리용",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "pokeapi_slug": "tatsugiri-curly-mega",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": null,
+        "species_ko": null
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). 출처 어디에도 후보가 없었다. championsbattledata 가 세 모습을 메가 하나로 묶어 모습 구분 없이 붙였다. smartnuo 다리가 없어 PokéAPI 슬러그를 지정했다 (종족값·타입 일치: 68/65/90/135/125/92, dragon/water, 특성 special-order)."
+    },
     "meowsticf": {
       "ko": "냐오닉스(암컷의 모습)",
       "confirmed": true,
@@ -252,6 +1059,32 @@
         "species_ko": "냐오닉스"
       },
       "form_kind": "Female"
+    },
+    "meowsticmmega": {
+      "ko": "메가냐오닉스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가냐오닉스 ♂",
+        "species_ko": "냐오닉스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). smartnuo 후보 '메가냐오닉스 ♂' 에서 기호를 뺐다. 우리 데이터의 메가냐오닉스는 하나뿐이고 기본 폼 표기도 '냐오닉스' 다."
+    },
+    "metagrossmega": {
+      "ko": "메가메타그로스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "메타그로스(메가메타그로스)",
+        "pokeapi_form_label": "메가메타그로스",
+        "smartnuo": "메가메타그로스",
+        "species_ko": "메타그로스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
     },
     "ninetalesalola": {
       "ko": "나인테일(알로라의 모습)",
@@ -290,6 +1123,45 @@
       },
       "form_kind": "Alolan"
     },
+    "pidgeotmega": {
+      "ko": "메가피죤투",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "피죤투(메가피죤투)",
+        "pokeapi_form_label": "메가피죤투",
+        "smartnuo": "메가피죤투",
+        "species_ko": "피죤투"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "pinsirmega": {
+      "ko": "메가쁘사이저",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "쁘사이저(메가쁘사이저)",
+        "pokeapi_form_label": "메가쁘사이저",
+        "smartnuo": "메가쁘사이저",
+        "species_ko": "쁘사이저"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "pyroarmega": {
+      "ko": "메가화염레오",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가화염레오",
+        "species_ko": "화염레오"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
     "raichualola": {
       "ko": "라이츄(알로라의 모습)",
       "confirmed": true,
@@ -301,6 +1173,32 @@
         "species_ko": "라이츄"
       },
       "form_kind": "Alolan"
+    },
+    "raichumegax": {
+      "ko": "메가라이츄X",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가라이츄X",
+        "species_ko": "라이츄"
+      },
+      "form_kind": "Mega X",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "raichumegay": {
+      "ko": "메가라이츄Y",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가라이츄Y",
+        "species_ko": "라이츄"
+      },
+      "form_kind": "Mega Y",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
     },
     "rotomfan": {
       "ko": "스핀로토무",
@@ -367,6 +1265,32 @@
       "form_kind": "Wash",
       "note": "PokéAPI 폼 라벨이 '워시로토무' 로 이미 완전한 이름이다. 조합하면 '로토무(워시로토무)' 가 되어 중복이다."
     },
+    "sableyemega": {
+      "ko": "메가깜까미",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "깜까미(메가깜까미)",
+        "pokeapi_form_label": "메가깜까미",
+        "smartnuo": "메가깜까미",
+        "species_ko": "깜까미"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "salamencemega": {
+      "ko": "메가보만다",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "보만다(메가보만다)",
+        "pokeapi_form_label": "메가보만다",
+        "smartnuo": "메가보만다",
+        "species_ko": "보만다"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
     "samurotthisui": {
       "ko": "대검귀(히스이의 모습)",
       "confirmed": true,
@@ -380,6 +1304,97 @@
       "form_kind": "Hisuian",
       "note": "사용자 확인값 (2026-11-09)."
     },
+    "sceptilemega": {
+      "ko": "메가나무킹",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "나무킹(메가나무킹)",
+        "pokeapi_form_label": "메가나무킹",
+        "smartnuo": "메가나무킹",
+        "species_ko": "나무킹"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "scizormega": {
+      "ko": "메가핫삼",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "핫삼(메가핫삼)",
+        "pokeapi_form_label": "메가핫삼",
+        "smartnuo": "메가핫삼",
+        "species_ko": "핫삼"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "scolipedemega": {
+      "ko": "메가펜드라",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가펜드라",
+        "species_ko": "펜드라"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "scovillainmega": {
+      "ko": "메가스코빌런",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가스코빌런",
+        "species_ko": "스코빌런"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "scraftymega": {
+      "ko": "메가곤율거니",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가곤율거니",
+        "species_ko": "곤율거니"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "sharpedomega": {
+      "ko": "메가샤크니아",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "샤크니아(메가샤크니아)",
+        "pokeapi_form_label": "메가샤크니아",
+        "smartnuo": "메가샤크니아",
+        "species_ko": "샤크니아"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "skarmorymega": {
+      "ko": "메가무장조",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가무장조",
+        "species_ko": "무장조"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
     "slowbrogalar": {
       "ko": "야도란(가라르의 모습)",
       "confirmed": true,
@@ -391,6 +1406,19 @@
         "species_ko": "야도란"
       },
       "form_kind": "Galarian"
+    },
+    "slowbromega": {
+      "ko": "메가야도란",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "야도란(메가야도란)",
+        "pokeapi_form_label": "메가야도란",
+        "smartnuo": "메가야도란",
+        "species_ko": "야도란"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
     },
     "slowkinggalar": {
       "ko": "야도킹(가라르의 모습)",
@@ -436,6 +1464,45 @@
       ],
       "note": "사용자 확인값 (2026-11-09)."
     },
+    "staraptormega": {
+      "ko": "메가찌르호크",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가찌르호크",
+        "species_ko": "찌르호크"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "starmiemega": {
+      "ko": "메가아쿠스타",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가아쿠스타",
+        "species_ko": "아쿠스타"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
+    },
+    "steelixmega": {
+      "ko": "메가강철톤",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "강철톤(메가강철톤)",
+        "pokeapi_form_label": "메가강철톤",
+        "smartnuo": "메가강철톤",
+        "species_ko": "강철톤"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
     "stunfiskgalar": {
       "ko": "메더(가라르의 모습)",
       "confirmed": true,
@@ -447,6 +1514,19 @@
         "species_ko": "메더"
       },
       "form_kind": "Galarian"
+    },
+    "swampertmega": {
+      "ko": "메가대짱이",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "대짱이(메가대짱이)",
+        "pokeapi_form_label": "메가대짱이",
+        "smartnuo": "메가대짱이",
+        "species_ko": "대짱이"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
     },
     "tatsugiri": {
       "ko": "싸리용(젖힌모습)",
@@ -550,6 +1630,45 @@
       },
       "form_kind": "Hisuian",
       "note": "사용자 확인값 (2026-11-09)."
+    },
+    "tyranitarmega": {
+      "ko": "메가마기라스",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "마기라스(메가마기라스)",
+        "pokeapi_form_label": "메가마기라스",
+        "smartnuo": "메가마기라스",
+        "species_ko": "마기라스"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "venusaurmega": {
+      "ko": "메가이상해꽃",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": "이상해꽃(메가이상해꽃)",
+        "pokeapi_form_label": "메가이상해꽃",
+        "smartnuo": "메가이상해꽃",
+        "species_ko": "이상해꽃"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 폼 라벨과 smartnuo 가 일치."
+    },
+    "victreebelmega": {
+      "ko": "메가우츠보트",
+      "confirmed": true,
+      "basis": "user_reviewed",
+      "candidates": {
+        "pokeapi_composed": null,
+        "pokeapi_form_label": null,
+        "smartnuo": "메가우츠보트",
+        "species_ko": "우츠보트"
+      },
+      "form_kind": "Mega",
+      "note": "사용자 확인값 (2026-12-10). 메가 표기는 '메가+종명' 형식 (ADR-031). PokéAPI 에 한글명이 없어 smartnuo 후보를 썼다 (주로 레전즈 Z-A 기원 메가)."
     },
     "vivillonfancy": {
       "ko": "비비용",

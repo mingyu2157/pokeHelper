@@ -10,6 +10,7 @@ from prometheus_fastapi_instrumentator import Instrumentator
 from prometheus_fastapi_instrumentator import metrics as instrumentator_metrics
 
 from app.api.deps import require_metrics_token
+from app.api.v1.builder import router as builder_router
 from app.api.v1.calc import router as calc_router
 from app.api.v1.health import router as health_router
 from app.api.v1.meta import router as meta_router
@@ -45,6 +46,7 @@ register_handlers(app)
 app.include_router(health_router)
 app.include_router(calc_router)
 app.include_router(meta_router)
+app.include_router(builder_router)
 
 # ── 관측 지표 (ADR-016) ──────────────────────────────────────────────
 #

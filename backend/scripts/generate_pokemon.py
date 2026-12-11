@@ -24,11 +24,26 @@ championsbattledata 가 `hp` / `attack` / ... 이라고 부르는 값은 **종�
     즉 **챔피언스 종족값은 본가와 같다.**
 
 한국어 명칭은 담지 않는다. 한영 매핑은 `name_map.json` 이 담당한다 (ADR-005).
+
+★ 배틀 중에만 되는 폼 (ADR-031) ★
+
+메가진화 폼과 킬가르도 블레이드폼은 인덱스 엔트리가 따로 없고 기본 폼 엔트리의
+`summary.forms` 안에만 있다. 처음에는 엔트리당 `primary` 하나만 받아서 이 폼들이
+통째로 빠졌다. 지금은 `BATTLE_FORM_KINDS` 에 해당하는 폼을 함께 받고
+`battle_only: true` 로 표시한다. 이 항목은 사용자가 직접 고르는 포켓몬이 아니다 —
+기본 폼 + 메가스톤(또는 특성)으로 도달한다.
+
+**어느 기본 폼에서 변하는지는 여기서 정하지 않는다.** `summary.forms` 는 같은 종의
+형제 폼을 엔트리마다 똑같이 싣는다(라이츄와 알로라 라이츄의 목록이 같다). 그래서
+"이 폼이 실린 엔트리 = 기본 폼"으로 추론하면 알로라 라이츄가 메가라이츄X 가 되는
+틀린 사실이 생긴다 (실제로 한 번 그렇게 만들었다, JOURNAL 2026-12-10).
+그 관계는 `generate_battle_forms.py` 가 Showdown 에서 받는다.
 """
 
 from __future__ import annotations
 
 import json
+import re
 import urllib.request
 from pathlib import Path
 from typing import Any, Final
@@ -49,6 +64,11 @@ STAT_KEYS: Final[tuple[tuple[str, int], ...]] = (
     ("speed", STAT_OFFSET),
 )
 TOTAL_OFFSET: Final[int] = HP_OFFSET + STAT_OFFSET * 5
+
+# 배틀 중에만 되는 폼. 인덱스 엔트리가 따로 없어 기본 폼의 `summary.forms` 에서 꺼낸다.
+BATTLE_FORM_KINDS: Final[frozenset[str]] = frozenset(
+    {"Mega", "Mega X", "Mega Y", "Mega Z", "Blade Forme"}
+)
 
 MIN_BASE_STAT: Final[int] = 1
 MAX_BASE_STAT: Final[int] = 255
@@ -87,25 +107,54 @@ def fetch_index() -> dict[str, Any]:
     return data
 
 
+def to_id(text: str) -> str:
+    """Showdown ID 규칙. 소문자로 바꾸고 영숫자만 남긴다 (`Garchomp-Mega-Z` -> `garchompmegaz`)."""
+    return re.sub(r"[^a-z0-9]", "", text.lower())
+
+
+def _record(name: str, form: dict[str, Any]) -> dict[str, Any]:
+    return {
+        "name": name,
+        "display_name": form["saved_name"],
+        "form_kind": form.get("form_kind") or "Base",
+        "types": [t.lower() for t in form["types"]],
+        "base_stats": {key: form[key] - offset for key, offset in STAT_KEYS},
+        "abilities": [a for a in (form.get("abilities") or "").split("|") if a],
+        "api_stat_total": form["base_stat_total"],
+    }
+
+
 def build(index: dict[str, Any]) -> dict[str, dict[str, Any]]:
-    """엔트리당 `summary.primary` 하나를 마스터 레코드로 삼는다.
+    """엔트리당 `summary.primary` 하나 + 배틀 중에만 되는 폼을 마스터 레코드로 삼는다.
 
     `summary.forms` 는 형제 폼까지 전부 싣고 있어 엔트리 간 중복이 생긴다
-    (447개 중 56개가 중복 이름). `showdownId` 는 263개 전부 유일하고
-    CLAUDE.md 8-1 이 지정한 조인 키이기도 하다.
+    (447개 중 56개가 중복 이름). 그래서 일반 폼은 `primary` 만 받는다.
+    `showdownId` 는 전부 유일하고 CLAUDE.md 8-1 이 지정한 조인 키이기도 하다.
+
+    배틀 폼(`BATTLE_FORM_KINDS`)은 독립 엔트리가 없어 `summary.forms` 에서 꺼낸다.
+    키는 `showdown_name` 의 Showdown ID 다. 같은 배틀 폼이 형제 엔트리마다 실려 있으므로
+    내용이 같은지 확인하고 하나만 남긴다. 다르면 출처가 모순된 것이라 실패시킨다.
+    `name` 은 엔트리 이름(`Raichu-Alola`)이 아니라 폼의 종 이름(`pokemon_name`)을 쓴다 —
+    어느 엔트리에서 먼저 읽었느냐에 따라 값이 달라지면 안 된다.
     """
     table: dict[str, dict[str, Any]] = {}
     for entry in index["pokemon"]:
-        primary = entry["summary"]["primary"]
-        table[entry["showdownId"]] = {
-            "name": entry["name"],
-            "display_name": primary["saved_name"],
-            "form_kind": primary.get("form_kind") or "Base",
-            "types": [t.lower() for t in primary["types"]],
-            "base_stats": {key: primary[key] - offset for key, offset in STAT_KEYS},
-            "abilities": [a for a in (primary.get("abilities") or "").split("|") if a],
-            "api_stat_total": primary["base_stat_total"],
-        }
+        table[entry["showdownId"]] = _record(entry["name"], entry["summary"]["primary"])
+
+    battle_forms: dict[str, dict[str, Any]] = {}
+    for entry in index["pokemon"]:
+        for form in entry["summary"]["forms"]:
+            if form.get("form_kind") not in BATTLE_FORM_KINDS:
+                continue
+            key = to_id(form["showdown_name"])
+            if key in table:
+                raise SystemExit(f"배틀 폼 키 {key!r} 가 일반 엔트리와 겹친다")
+            record = {**_record(form["pokemon_name"], form), "battle_only": True}
+            existing = battle_forms.setdefault(key, record)
+            if existing != record:
+                raise SystemExit(f"배틀 폼 {key!r} 이 엔트리마다 내용이 다르다 — 출처 모순")
+
+    table.update(battle_forms)
     return table
 
 
@@ -174,7 +223,10 @@ def main() -> None:
             "note": (
                 "API 의 hp/attack/... 는 종족값이 아니라 노력치 0·무보정 실수치다. "
                 f"HP 는 -{HP_OFFSET}, 나머지는 -{STAT_OFFSET} 하여 종족값으로 환원해 저장했다. "
-                "한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관)."
+                "한국어 명칭은 담지 않는다 (ADR-005, name_map.json 소관). "
+                "battle_only 는 배틀 중에만 되는 폼(메가진화·블레이드폼)에만 있고, 이 항목은 "
+                "사용자가 직접 고르지 않는다. "
+                "어느 기본 폼에서 변하는지는 battle_forms.json 소관이다 (ADR-031)."
             ),
             "key": "showdownId (CLAUDE.md 8-1 의 조인 키)",
             "count": len(table),

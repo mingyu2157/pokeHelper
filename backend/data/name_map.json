@@ -8,9 +8,9 @@
     "generated_by": "backend/scripts/generate_name_map.py",
     "key": "showdown_id -> 한국 서버 명칭",
     "note": "자동 확정 조건: 종족값 6개 일치 + 타입 일치 + 종 한국어명 존재 + Base 폼. 폼은 공식 표기가 조합이 필요해 사람 검수를 거친다 (ADR-005). 퍼지 매칭 금지 — 정확 일치 조회만 한다.",
-    "confirmed": 289,
+    "confirmed": 375,
     "pending": 0,
-    "total": 289
+    "total": 375
   },
   "pokemon": {
     "abomasnow": {
@@ -21,6 +21,15 @@
         "types"
       ]
     },
+    "abomasnowmega": {
+      "ko": "메가눈설왕",
+      "pokeapi_slug": "abomasnow-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "absol": {
       "ko": "앱솔",
       "pokeapi_slug": "absol",
@@ -29,9 +38,36 @@
         "types"
       ]
     },
+    "absolmega": {
+      "ko": "메가앱솔",
+      "pokeapi_slug": "absol-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "absolmegaz": {
+      "ko": "메가앱솔Z",
+      "pokeapi_slug": "absol-mega-z",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "aegislash": {
       "ko": "킬가르도(실드폼)",
       "pokeapi_slug": "aegislash-shield",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "aegislashblade": {
+      "ko": "킬가르도(블레이드폼)",
+      "pokeapi_slug": "aegislash-blade",
       "verified": [
         "base_stats",
         "types"
@@ -46,6 +82,15 @@
         "types"
       ]
     },
+    "aerodactylmega": {
+      "ko": "메가프테라",
+      "pokeapi_slug": "aerodactyl-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "aggron": {
       "ko": "보스로라",
       "pokeapi_slug": "aggron",
@@ -54,6 +99,15 @@
         "types"
       ]
     },
+    "aggronmega": {
+      "ko": "메가보스로라",
+      "pokeapi_slug": "aggron-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "alakazam": {
       "ko": "후딘",
       "pokeapi_slug": "alakazam",
@@ -61,6 +115,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "alakazammega": {
+      "ko": "메가후딘",
+      "pokeapi_slug": "alakazam-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "alcremie": {
       "ko": "마휘핑",
@@ -78,6 +141,15 @@
         "types"
       ]
     },
+    "altariamega": {
+      "ko": "메가파비코리",
+      "pokeapi_slug": "altaria-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "ampharos": {
       "ko": "전룡",
       "pokeapi_slug": "ampharos",
@@ -85,6 +157,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "ampharosmega": {
+      "ko": "메가전룡",
+      "pokeapi_slug": "ampharos-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "annihilape": {
       "ko": "저승갓숭",
@@ -183,6 +264,15 @@
         "types"
       ]
     },
+    "audinomega": {
+      "ko": "메가다부니",
+      "pokeapi_slug": "audino-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "aurorus": {
       "ko": "아마루르가",
       "pokeapi_slug": "aurorus",
@@ -224,6 +314,15 @@
         "types"
       ]
     },
+    "banettemega": {
+      "ko": "메가다크펫",
+      "pokeapi_slug": "banette-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "barbaracle": {
       "ko": "거북손데스",
       "pokeapi_slug": "barbaracle",
@@ -231,6 +330,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "barbaraclemega": {
+      "ko": "메가거북손데스",
+      "pokeapi_slug": "barbaracle-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "basculegion": {
       "ko": "대쓰여너(수컷의 모습)",
@@ -266,6 +374,15 @@
         "types"
       ]
     },
+    "baxcaliburmega": {
+      "ko": "메가드닐레이브",
+      "pokeapi_slug": "baxcalibur-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "beartic": {
       "ko": "툰베어",
       "pokeapi_slug": "beartic",
@@ -281,6 +398,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "beedrillmega": {
+      "ko": "메가독침붕",
+      "pokeapi_slug": "beedrill-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "bellibolt": {
       "ko": "찌리배리",
@@ -298,6 +424,15 @@
         "types"
       ]
     },
+    "blastoisemega": {
+      "ko": "메가거북왕",
+      "pokeapi_slug": "blastoise-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "blaziken": {
       "ko": "번치코",
       "pokeapi_slug": "blaziken",
@@ -306,6 +441,15 @@
         "types"
       ]
     },
+    "blazikenmega": {
+      "ko": "메가번치코",
+      "pokeapi_slug": "blaziken-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "camerupt": {
       "ko": "폭타",
       "pokeapi_slug": "camerupt",
@@ -313,6 +457,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "cameruptmega": {
+      "ko": "메가폭타",
+      "pokeapi_slug": "camerupt-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "castform": {
       "ko": "캐스퐁",
@@ -338,6 +491,15 @@
         "types"
       ]
     },
+    "chandeluremega": {
+      "ko": "메가샹델라",
+      "pokeapi_slug": "chandelure-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "charizard": {
       "ko": "리자몽",
       "pokeapi_slug": "charizard",
@@ -345,6 +507,24 @@
         "base_stats",
         "types"
       ]
+    },
+    "charizardmegax": {
+      "ko": "메가리자몽X",
+      "pokeapi_slug": "charizard-mega-x",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "charizardmegay": {
+      "ko": "메가리자몽Y",
+      "pokeapi_slug": "charizard-mega-y",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "chesnaught": {
       "ko": "브리가론",
@@ -354,6 +534,15 @@
         "types"
       ]
     },
+    "chesnaughtmega": {
+      "ko": "메가브리가론",
+      "pokeapi_slug": "chesnaught-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "chimecho": {
       "ko": "치렁",
       "pokeapi_slug": "chimecho",
@@ -361,6 +550,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "chimechomega": {
+      "ko": "메가치렁",
+      "pokeapi_slug": "chimecho-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "cinderace": {
       "ko": "에이스번",
@@ -385,6 +583,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "clefablemega": {
+      "ko": "메가픽시",
+      "pokeapi_slug": "clefable-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "cobalion": {
       "ko": "코바르온",
@@ -425,6 +632,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "crabominablemega": {
+      "ko": "메가모단단게",
+      "pokeapi_slug": "crabominable-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "cryogonal": {
       "ko": "프리지오",
@@ -467,6 +683,15 @@
         "types"
       ]
     },
+    "delphoxmega": {
+      "ko": "메가마폭시",
+      "pokeapi_slug": "delphox-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "diggersby": {
       "ko": "파르토",
       "pokeapi_slug": "diggersby",
@@ -499,6 +724,15 @@
         "types"
       ]
     },
+    "dragalgemega": {
+      "ko": "메가드래캄",
+      "pokeapi_slug": "dragalge-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "dragapult": {
       "ko": "드래펄트",
       "pokeapi_slug": "dragapult",
@@ -515,6 +749,15 @@
         "types"
       ]
     },
+    "dragonitemega": {
+      "ko": "메가망나뇽",
+      "pokeapi_slug": "dragonite-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "drampa": {
       "ko": "할비롱",
       "pokeapi_slug": "drampa",
@@ -522,6 +765,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "drampamega": {
+      "ko": "메가할비롱",
+      "pokeapi_slug": "drampa-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "eelektross": {
       "ko": "저리더프",
@@ -531,6 +783,15 @@
         "types"
       ]
     },
+    "eelektrossmega": {
+      "ko": "메가저리더프",
+      "pokeapi_slug": "eelektross-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "emboar": {
       "ko": "염무왕",
       "pokeapi_slug": "emboar",
@@ -538,6 +799,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "emboarmega": {
+      "ko": "메가염무왕",
+      "pokeapi_slug": "emboar-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "emolga": {
       "ko": "에몽가",
@@ -579,6 +849,15 @@
         "types"
       ]
     },
+    "excadrillmega": {
+      "ko": "메가몰드류",
+      "pokeapi_slug": "excadrill-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "falinks": {
       "ko": "대여르",
       "pokeapi_slug": "falinks",
@@ -586,6 +865,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "falinksmega": {
+      "ko": "메가대여르",
+      "pokeapi_slug": "falinks-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "farfetchd": {
       "ko": "파오리",
@@ -610,6 +898,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "feraligatrmega": {
+      "ko": "메가장크로다일",
+      "pokeapi_slug": "feraligatr-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "flamigo": {
       "ko": "꼬이밍고",
@@ -642,6 +939,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "floettemega": {
+      "ko": "메가플라엣테",
+      "pokeapi_slug": "floette-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "florges": {
       "ko": "플라제스",
@@ -676,6 +982,15 @@
         "types"
       ]
     },
+    "froslassmega": {
+      "ko": "메가눈여아",
+      "pokeapi_slug": "froslass-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "furfrou": {
       "ko": "트리미앙",
       "pokeapi_slug": "furfrou",
@@ -693,6 +1008,15 @@
         "types"
       ]
     },
+    "gallademega": {
+      "ko": "메가엘레이드",
+      "pokeapi_slug": "gallade-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "garbodor": {
       "ko": "더스트나",
       "pokeapi_slug": "garbodor",
@@ -709,6 +1033,24 @@
         "types"
       ]
     },
+    "garchompmega": {
+      "ko": "메가한카리아스",
+      "pokeapi_slug": "garchomp-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "garchompmegaz": {
+      "ko": "메가한카리아스Z",
+      "pokeapi_slug": "garchomp-mega-z",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "gardevoir": {
       "ko": "가디안",
       "pokeapi_slug": "gardevoir",
@@ -716,6 +1058,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "gardevoirmega": {
+      "ko": "메가가디안",
+      "pokeapi_slug": "gardevoir-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "garganacl": {
       "ko": "콜로솔트",
@@ -732,6 +1083,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "gengarmega": {
+      "ko": "메가팬텀",
+      "pokeapi_slug": "gengar-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "gholdengo": {
       "ko": "타부자고",
@@ -757,6 +1117,15 @@
         "types"
       ]
     },
+    "glaliemega": {
+      "ko": "메가얼음귀신",
+      "pokeapi_slug": "glalie-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "glimmora": {
       "ko": "킬라플로르",
       "pokeapi_slug": "glimmora",
@@ -764,6 +1133,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "glimmoramega": {
+      "ko": "메가킬라플로르",
+      "pokeapi_slug": "glimmora-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "gliscor": {
       "ko": "글라이온",
@@ -789,6 +1167,15 @@
         "types"
       ]
     },
+    "golisopodmega": {
+      "ko": "메가갑주무사",
+      "pokeapi_slug": "golisopod-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "golurk": {
       "ko": "골루그",
       "pokeapi_slug": "golurk",
@@ -796,6 +1183,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "golurkmega": {
+      "ko": "메가골루그",
+      "pokeapi_slug": "golurk-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "goodra": {
       "ko": "미끄래곤",
@@ -882,6 +1278,15 @@
       ],
       "source": "reviewed_form"
     },
+    "greninjamega": {
+      "ko": "메가개굴닌자",
+      "pokeapi_slug": "greninja-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "grimmsnarl": {
       "ko": "오롱털",
       "pokeapi_slug": "grimmsnarl",
@@ -906,6 +1311,15 @@
         "types"
       ]
     },
+    "gyaradosmega": {
+      "ko": "메가갸라도스",
+      "pokeapi_slug": "gyarados-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "hatterene": {
       "ko": "브리무음",
       "pokeapi_slug": "hatterene",
@@ -922,6 +1336,15 @@
         "types"
       ]
     },
+    "hawluchamega": {
+      "ko": "메가루차불",
+      "pokeapi_slug": "hawlucha-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "heatran": {
       "ko": "히드런",
       "pokeapi_slug": "heatran",
@@ -929,6 +1352,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "heatranmega": {
+      "ko": "메가히드런",
+      "pokeapi_slug": "heatran-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "heliolisk": {
       "ko": "일레도리자드",
@@ -946,6 +1378,15 @@
         "types"
       ]
     },
+    "heracrossmega": {
+      "ko": "메가헤라크로스",
+      "pokeapi_slug": "heracross-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "hippowdon": {
       "ko": "하마돈",
       "pokeapi_slug": "hippowdon",
@@ -961,6 +1402,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "houndoommega": {
+      "ko": "메가헬가",
+      "pokeapi_slug": "houndoom-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "houndstone": {
       "ko": "묘두기",
@@ -1043,6 +1493,15 @@
         "types"
       ]
     },
+    "kangaskhanmega": {
+      "ko": "메가캥카",
+      "pokeapi_slug": "kangaskhan-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "kecleon": {
       "ko": "켈리몬",
       "pokeapi_slug": "kecleon",
@@ -1099,6 +1558,15 @@
         "types"
       ]
     },
+    "latiasmega": {
+      "ko": "메가라티아스",
+      "pokeapi_slug": "latias-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "latios": {
       "ko": "라티오스",
       "pokeapi_slug": "latios",
@@ -1106,6 +1574,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "latiosmega": {
+      "ko": "메가라티오스",
+      "pokeapi_slug": "latios-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "leafeon": {
       "ko": "리피아",
@@ -1131,6 +1608,15 @@
         "types"
       ]
     },
+    "lopunnymega": {
+      "ko": "메가이어롭",
+      "pokeapi_slug": "lopunny-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "lucario": {
       "ko": "루카리오",
       "pokeapi_slug": "lucario",
@@ -1138,6 +1624,24 @@
         "base_stats",
         "types"
       ]
+    },
+    "lucariomega": {
+      "ko": "메가루카리오",
+      "pokeapi_slug": "lucario-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "lucariomegaz": {
+      "ko": "메가루카리오Z",
+      "pokeapi_slug": "lucario-mega-z",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "luxray": {
       "ko": "렌트라",
@@ -1197,6 +1701,15 @@
         "types"
       ]
     },
+    "malamarmega": {
+      "ko": "메가칼라마네로",
+      "pokeapi_slug": "malamar-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "mamoswine": {
       "ko": "맘모꾸리",
       "pokeapi_slug": "mamoswine",
@@ -1212,6 +1725,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "manectricmega": {
+      "ko": "메가썬더볼트",
+      "pokeapi_slug": "manectric-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "maushold": {
       "ko": "파밀리쥐(세 식구)",
@@ -1239,6 +1761,15 @@
         "types"
       ]
     },
+    "mawilemega": {
+      "ko": "메가입치트",
+      "pokeapi_slug": "mawile-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "medicham": {
       "ko": "요가램",
       "pokeapi_slug": "medicham",
@@ -1247,6 +1778,15 @@
         "types"
       ]
     },
+    "medichammega": {
+      "ko": "메가요가램",
+      "pokeapi_slug": "medicham-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "meganium": {
       "ko": "메가니움",
       "pokeapi_slug": "meganium",
@@ -1254,6 +1794,24 @@
         "base_stats",
         "types"
       ]
+    },
+    "meganiummega": {
+      "ko": "메가메가니움",
+      "pokeapi_slug": "meganium-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "megatatsugiri": {
+      "ko": "메가싸리용",
+      "pokeapi_slug": "tatsugiri-curly-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "meowscarada": {
       "ko": "마스카나",
@@ -1280,6 +1838,15 @@
       ],
       "source": "reviewed_form"
     },
+    "meowsticmmega": {
+      "ko": "메가냐오닉스",
+      "pokeapi_slug": "meowstic-male-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "metagross": {
       "ko": "메타그로스",
       "pokeapi_slug": "metagross",
@@ -1287,6 +1854,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "metagrossmega": {
+      "ko": "메가메타그로스",
+      "pokeapi_slug": "metagross-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "milotic": {
       "ko": "밀로틱",
@@ -1467,6 +2043,15 @@
         "types"
       ]
     },
+    "pidgeotmega": {
+      "ko": "메가피죤투",
+      "pokeapi_slug": "pidgeot-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "pikachu": {
       "ko": "피카츄",
       "pokeapi_slug": "pikachu",
@@ -1490,6 +2075,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "pinsirmega": {
+      "ko": "메가쁘사이저",
+      "pokeapi_slug": "pinsir-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "politoed": {
       "ko": "왕구리",
@@ -1531,6 +2125,15 @@
         "types"
       ]
     },
+    "pyroarmega": {
+      "ko": "메가화염레오",
+      "pokeapi_slug": "pyroar-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "quaquaval": {
       "ko": "웨이니발",
       "pokeapi_slug": "quaquaval",
@@ -1558,6 +2161,24 @@
     "raichualola": {
       "ko": "라이츄(알로라의 모습)",
       "pokeapi_slug": "raichu-alola",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "raichumegax": {
+      "ko": "메가라이츄X",
+      "pokeapi_slug": "raichu-mega-x",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "raichumegay": {
+      "ko": "메가라이츄Y",
+      "pokeapi_slug": "raichu-mega-y",
       "verified": [
         "base_stats",
         "types"
@@ -1721,6 +2342,15 @@
         "types"
       ]
     },
+    "sableyemega": {
+      "ko": "메가깜까미",
+      "pokeapi_slug": "sableye-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "salamence": {
       "ko": "보만다",
       "pokeapi_slug": "salamence",
@@ -1728,6 +2358,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "salamencemega": {
+      "ko": "메가보만다",
+      "pokeapi_slug": "salamence-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "salazzle": {
       "ko": "염뉴트",
@@ -1770,6 +2409,15 @@
         "types"
       ]
     },
+    "sceptilemega": {
+      "ko": "메가나무킹",
+      "pokeapi_slug": "sceptile-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "scizor": {
       "ko": "핫삼",
       "pokeapi_slug": "scizor",
@@ -1777,6 +2425,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "scizormega": {
+      "ko": "메가핫삼",
+      "pokeapi_slug": "scizor-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "scolipede": {
       "ko": "펜드라",
@@ -1786,6 +2443,15 @@
         "types"
       ]
     },
+    "scolipedemega": {
+      "ko": "메가펜드라",
+      "pokeapi_slug": "scolipede-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "scovillain": {
       "ko": "스코빌런",
       "pokeapi_slug": "scovillain",
@@ -1794,6 +2460,15 @@
         "types"
       ]
     },
+    "scovillainmega": {
+      "ko": "메가스코빌런",
+      "pokeapi_slug": "scovillain-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "scrafty": {
       "ko": "곤율거니",
       "pokeapi_slug": "scrafty",
@@ -1801,6 +2476,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "scraftymega": {
+      "ko": "메가곤율거니",
+      "pokeapi_slug": "scrafty-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "serperior": {
       "ko": "샤로다",
@@ -1825,6 +2509,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "sharpedomega": {
+      "ko": "메가샤크니아",
+      "pokeapi_slug": "sharpedo-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "simipour": {
       "ko": "앗차키",
@@ -1874,6 +2567,15 @@
         "types"
       ]
     },
+    "skarmorymega": {
+      "ko": "메가무장조",
+      "pokeapi_slug": "skarmory-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "skeledirge": {
       "ko": "라우드본",
       "pokeapi_slug": "skeledirge",
@@ -1893,6 +2595,15 @@
     "slowbrogalar": {
       "ko": "야도란(가라르의 모습)",
       "pokeapi_slug": "slowbro-galar",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
+    "slowbromega": {
+      "ko": "메가야도란",
+      "pokeapi_slug": "slowbro-mega",
       "verified": [
         "base_stats",
         "types"
@@ -1974,6 +2685,15 @@
         "types"
       ]
     },
+    "staraptormega": {
+      "ko": "메가찌르호크",
+      "pokeapi_slug": "staraptor-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "starmie": {
       "ko": "아쿠스타",
       "pokeapi_slug": "starmie",
@@ -1982,6 +2702,15 @@
         "types"
       ]
     },
+    "starmiemega": {
+      "ko": "메가아쿠스타",
+      "pokeapi_slug": "starmie-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "steelix": {
       "ko": "강철톤",
       "pokeapi_slug": "steelix",
@@ -1989,6 +2718,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "steelixmega": {
+      "ko": "메가강철톤",
+      "pokeapi_slug": "steelix-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "stunfisk": {
       "ko": "메더",
@@ -2022,6 +2760,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "swampertmega": {
+      "ko": "메가대짱이",
+      "pokeapi_slug": "swampert-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "sylveon": {
       "ko": "님피아",
@@ -2223,6 +2970,15 @@
         "types"
       ]
     },
+    "tyranitarmega": {
+      "ko": "메가마기라스",
+      "pokeapi_slug": "tyranitar-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "tyrantrum": {
       "ko": "견고라스",
       "pokeapi_slug": "tyrantrum",
@@ -2263,6 +3019,15 @@
         "types"
       ]
     },
+    "venusaurmega": {
+      "ko": "메가이상해꽃",
+      "pokeapi_slug": "venusaur-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
+    },
     "victreebel": {
       "ko": "우츠보트",
       "pokeapi_slug": "victreebel",
@@ -2270,6 +3035,15 @@
         "base_stats",
         "types"
       ]
+    },
+    "victreebelmega": {
+      "ko": "메가우츠보트",
+      "pokeapi_slug": "victreebel-mega",
+      "verified": [
+        "base_stats",
+        "types"
+      ],
+      "source": "reviewed_form"
     },
     "vileplume": {
       "ko": "라플레시아",

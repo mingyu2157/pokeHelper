@@ -10,7 +10,7 @@ import pytest
 
 from app.domain.exceptions import InvalidBaseStat
 from app.domain.nature import NatureModifier
-from app.domain.stats import calc_hp, calc_stat
+from app.domain.stats import apply_stat_multiplier, calc_hp, calc_stat
 
 # 한카리아스 스피드 종족값
 GARCHOMP_BASE_SPEED = 102
@@ -297,3 +297,34 @@ class TestRankStage:
 
         with pytest.raises(InvalidBaseStat):
             apply_rank_stage(0, 1)
+
+
+class TestApplyStatMultiplier:
+    """특성·날씨·도구의 실수치 배율 (ADR-007 실수치 단계).
+
+    경계값 분석 — 4096 분의 n 으로 곱하고 반올림하되 정확히 .5 는 내린다 (ADR-034).
+    """
+
+    @pytest.mark.parametrize(
+        ("stat", "multiplier", "expected"),
+        [
+            (100, 2.0, 200),
+            (101, 1.5, 151),  # 151.5 — 정확히 .5 는 내린다
+            (150, 1.3, 195),  # 150 × 5325/4096 = 195.007
+            (151, 1.33, 201),  # 151 × 5448/4096 = 200.84 — 내림이면 200
+            (202, 1.3, 263),  # 202 × 5325/4096 = 262.61 — 내림이면 262
+        ],
+    )
+    def test_rounds_half_down_after_multiply(self, stat, multiplier, expected):
+        assert apply_stat_multiplier(stat, multiplier) == expected
+
+    def test_never_below_one(self):
+        """경계값 분석 — 실수치 하한 1."""
+        assert apply_stat_multiplier(1, 0.5) == 1
+
+    def test_rejects_invalid_input(self):
+        """부정 테스트 — 0 실수치, 0 이하 배율."""
+        with pytest.raises(InvalidBaseStat):
+            apply_stat_multiplier(0, 1.5)
+        with pytest.raises(ValueError):
+            apply_stat_multiplier(100, 0.0)

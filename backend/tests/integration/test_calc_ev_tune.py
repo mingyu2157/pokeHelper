@@ -158,6 +158,11 @@ class TestConstraintKinds:
 
 
 class TestInfeasible:
+    """추월 9 + 확정 1타 32 + 버티기 40 = 81 > 66.
+
+    본가식(ADR-034) 기준이다. test_ev_solver 의 three_costly 와 같은 조합.
+    """
+
     @pytest.fixture
     def conflicting(self):
         return payload(
@@ -169,7 +174,7 @@ class TestInfeasible:
                     "opponent": {
                         "defense_stat": 100,
                         "special_defense_stat": 100,
-                        "hp_stat": 104,
+                        "hp_stat": 103,
                         "types": ["normal"],
                     },
                     "move": {"power": 100, "type": "ground", "category": "physical"},
@@ -178,8 +183,8 @@ class TestInfeasible:
                     "kind": "survive",
                     "label": "얼음 버티기",
                     "opponent": {
-                        "attack_stat": 200,
-                        "special_attack_stat": 200,
+                        "attack_stat": 205,
+                        "special_attack_stat": 205,
                         "types": ["ice"],
                     },
                     "move": {"power": 50, "type": "ice", "category": "physical"},
@@ -229,7 +234,7 @@ class TestAssumptions:
 
     def test_mentions_the_unverified_damage_chain(self, client):
         assumptions = client.post(ENDPOINT, json=payload()).json()["assumptions"]
-        assert any("ADR-003" in a for a in assumptions)
+        assert any("ADR-034" in a for a in assumptions)
 
     def test_no_longer_claims_items_are_ignored(self, client):
         """보정 배선 후 — 도구가 적용되므로 그 전제는 사라져야 한다."""

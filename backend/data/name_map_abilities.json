@@ -4,7 +4,7 @@
     "generated_by": "backend/scripts/generate_name_map_extras.py",
     "key": "showdown 식 abilities id (영숫자만 남긴 소문자)",
     "note": "abilities 한영 매핑. 교차검증(보유 포켓몬 목록)을 통과한 항목만 들어 있다. 퍼지 매칭 금지 — 정확 일치 조회만 한다 (ADR-005).",
-    "count": 213
+    "count": 228
   },
   "abilities": {
     "adaptability": {
@@ -14,7 +14,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
+    },
+    "aerilate": {
+      "ko": "스카이스킨",
+      "en": "Aerilate",
+      "pokeapi_slug": "aerilate",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "aftermath": {
       "ko": "유폭",
@@ -23,7 +34,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "analytic": {
       "ko": "애널라이즈",
@@ -32,7 +44,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "angerpoint": {
       "ko": "분노의경혈",
@@ -41,7 +54,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "anticipation": {
       "ko": "위험예지",
@@ -50,7 +64,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "armortail": {
       "ko": "테일아머",
@@ -59,7 +74,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "aromaveil": {
       "ko": "아로마베일",
@@ -68,7 +84,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
+    },
+    "auraguard": {
+      "ko": "파동의방호",
+      "en": "Aura Guard",
+      "pokeapi_slug": "aura-guard",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "battlearmor": {
       "ko": "전투무장",
@@ -77,7 +104,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "battlebond": {
       "ko": "유대변화",
@@ -86,7 +114,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "berserk": {
       "ko": "발끈",
@@ -95,7 +124,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "bigpecks": {
       "ko": "부풀린가슴",
@@ -104,7 +134,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "blaze": {
       "ko": "맹화",
@@ -113,7 +144,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 11
+      "owner_overlap": 11,
+      "ko_source": "pokeapi"
     },
     "bulletproof": {
       "ko": "방탄",
@@ -122,7 +154,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "cheekpouch": {
       "ko": "볼주머니",
@@ -131,7 +164,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "chlorophyll": {
       "ko": "엽록소",
@@ -140,7 +174,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "clearbody": {
       "ko": "클리어바디",
@@ -149,7 +184,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "cloudnine": {
       "ko": "날씨부정",
@@ -158,7 +194,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "colorchange": {
       "ko": "변색",
@@ -167,7 +204,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "commander": {
       "ko": "사령탑",
@@ -176,7 +214,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "competitive": {
       "ko": "승기",
@@ -185,7 +224,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "compoundeyes": {
       "ko": "복안",
@@ -194,7 +234,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "contrary": {
       "ko": "심술꾸러기",
@@ -203,7 +244,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "corrosion": {
       "ko": "부식",
@@ -212,7 +254,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "costar": {
       "ko": "협연",
@@ -221,7 +264,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "cudchew": {
       "ko": "되새김질",
@@ -230,7 +274,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "curiousmedicine": {
       "ko": "기묘한약",
@@ -239,7 +284,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "cursedbody": {
       "ko": "저주받은바디",
@@ -248,7 +294,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "cutecharm": {
       "ko": "헤롱헤롱바디",
@@ -257,7 +304,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "damp": {
       "ko": "습기",
@@ -266,7 +314,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "defiant": {
       "ko": "오기",
@@ -275,7 +324,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "disguise": {
       "ko": "탈",
@@ -284,7 +334,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "download": {
       "ko": "다운로드",
@@ -293,7 +344,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
+    },
+    "dragonize": {
+      "ko": "드래곤스킨",
+      "en": "Dragonize",
+      "pokeapi_slug": "dragonize",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "dragonsmaw": {
       "ko": "용의턱",
@@ -302,7 +364,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "drizzle": {
       "ko": "잔비",
@@ -311,7 +374,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "drought": {
       "ko": "가뭄",
@@ -320,7 +384,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "dryskin": {
       "ko": "건조피부",
@@ -329,7 +394,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "earlybird": {
       "ko": "일찍기상",
@@ -338,7 +404,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "eartheater": {
       "ko": "흙먹기",
@@ -347,7 +414,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
+    },
+    "eelevate": {
+      "ko": "천정부지",
+      "en": "Eelevate",
+      "pokeapi_slug": "eelevate",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "effectspore": {
       "ko": "포자",
@@ -356,7 +434,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "electricsurge": {
       "ko": "일렉트릭메이커",
@@ -365,7 +444,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "electromorphosis": {
       "ko": "전기로바꾸기",
@@ -374,7 +454,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "emergencyexit": {
       "ko": "위기회피",
@@ -383,7 +464,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
+    },
+    "fairyaura": {
+      "ko": "페어리오라",
+      "en": "Fairy Aura",
+      "pokeapi_slug": "fairy-aura",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "filter": {
       "ko": "필터",
@@ -392,7 +484,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
+    },
+    "firemane": {
+      "ko": "불꽃의갈기",
+      "en": "Fire Mane",
+      "pokeapi_slug": "fire-mane",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "flamebody": {
       "ko": "불꽃몸",
@@ -401,7 +504,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "flashfire": {
       "ko": "타오르는불꽃",
@@ -410,7 +514,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 10
+      "owner_overlap": 10,
+      "ko_source": "pokeapi"
     },
     "flowerveil": {
       "ko": "플라워베일",
@@ -419,7 +524,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "fluffy": {
       "ko": "복슬복슬",
@@ -428,7 +534,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "forecast": {
       "ko": "기분파",
@@ -437,7 +544,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "forewarn": {
       "ko": "예지몽",
@@ -446,7 +554,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "friendguard": {
       "ko": "프렌드가드",
@@ -455,7 +564,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "frisk": {
       "ko": "통찰",
@@ -464,7 +574,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 12
+      "owner_overlap": 12,
+      "ko_source": "pokeapi"
     },
     "furcoat": {
       "ko": "퍼코트",
@@ -473,7 +584,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "galewings": {
       "ko": "질풍날개",
@@ -482,7 +594,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "gluttony": {
       "ko": "먹보",
@@ -491,7 +604,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 9
+      "owner_overlap": 9,
+      "ko_source": "pokeapi"
     },
     "goodasgold": {
       "ko": "황금몸",
@@ -500,7 +614,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "gooey": {
       "ko": "미끈미끈",
@@ -509,7 +624,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "grasspelt": {
       "ko": "풀모피",
@@ -518,7 +634,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "grassysurge": {
       "ko": "그래스메이커",
@@ -527,7 +644,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "guarddog": {
       "ko": "파수견",
@@ -536,7 +654,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "guts": {
       "ko": "근성",
@@ -545,7 +664,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "harvest": {
       "ko": "수확",
@@ -554,7 +674,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "healer": {
       "ko": "치유의마음",
@@ -563,7 +684,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "heatproof": {
       "ko": "내열",
@@ -572,7 +694,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "heavymetal": {
       "ko": "헤비메탈",
@@ -581,7 +704,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "hospitality": {
       "ko": "대접",
@@ -590,7 +714,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "hugepower": {
       "ko": "천하장사",
@@ -599,7 +724,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "hungerswitch": {
       "ko": "꼬르륵스위치",
@@ -608,7 +734,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "hustle": {
       "ko": "의욕",
@@ -617,7 +744,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "hydration": {
       "ko": "촉촉바디",
@@ -626,7 +754,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "hypercutter": {
       "ko": "괴력집게",
@@ -635,7 +764,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "icebody": {
       "ko": "아이스바디",
@@ -644,7 +774,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 8
+      "owner_overlap": 8,
+      "ko_source": "pokeapi"
     },
     "illuminate": {
       "ko": "발광",
@@ -653,7 +784,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "illusion": {
       "ko": "일루전",
@@ -662,7 +794,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "immunity": {
       "ko": "면역",
@@ -671,7 +804,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "imposter": {
       "ko": "괴짜",
@@ -680,7 +814,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "infiltrator": {
       "ko": "틈새포착",
@@ -689,7 +824,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 9
+      "owner_overlap": 10,
+      "ko_source": "pokeapi"
+    },
+    "innardsout": {
+      "ko": "내용물분출",
+      "en": "Innards Out",
+      "pokeapi_slug": "innards-out",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "innerfocus": {
       "ko": "정신력",
@@ -698,7 +844,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 11
+      "owner_overlap": 12,
+      "ko_source": "pokeapi"
     },
     "insomnia": {
       "ko": "불면",
@@ -707,7 +854,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "intimidate": {
       "ko": "위협",
@@ -716,7 +864,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 21
+      "owner_overlap": 23,
+      "ko_source": "pokeapi"
     },
     "ironfist": {
       "ko": "철주먹",
@@ -725,7 +874,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "justified": {
       "ko": "정의의마음",
@@ -734,7 +884,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "keeneye": {
       "ko": "날카로운눈",
@@ -743,7 +894,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 11
+      "owner_overlap": 11,
+      "ko_source": "pokeapi"
     },
     "klutz": {
       "ko": "서투름",
@@ -752,7 +904,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "leafguard": {
       "ko": "리프가드",
@@ -761,7 +914,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "levitate": {
       "ko": "부유",
@@ -770,7 +924,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 13
+      "owner_overlap": 18,
+      "ko_source": "pokeapi"
     },
     "libero": {
       "ko": "리베로",
@@ -779,7 +934,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "lightmetal": {
       "ko": "라이트메탈",
@@ -788,7 +944,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "lightningrod": {
       "ko": "피뢰침",
@@ -797,7 +954,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "limber": {
       "ko": "유연",
@@ -806,7 +964,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 8
+      "owner_overlap": 8,
+      "ko_source": "pokeapi"
     },
     "liquidooze": {
       "ko": "해감액",
@@ -815,7 +974,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "liquidvoice": {
       "ko": "촉촉보이스",
@@ -824,7 +984,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "longreach": {
       "ko": "원격",
@@ -833,7 +994,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "magicbounce": {
       "ko": "매직미러",
@@ -842,7 +1004,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "magicguard": {
       "ko": "매직가드",
@@ -851,7 +1014,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "magician": {
       "ko": "매지션",
@@ -860,7 +1024,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "magmaarmor": {
       "ko": "마그마의무장",
@@ -869,7 +1034,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "marvelscale": {
       "ko": "이상한비늘",
@@ -878,7 +1044,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "megalauncher": {
       "ko": "메가런처",
@@ -887,7 +1054,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
+    },
+    "megasol": {
+      "ko": "메가솔라",
+      "en": "Mega Sol",
+      "pokeapi_slug": "mega-sol",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "merciless": {
       "ko": "무도한행동",
@@ -896,7 +1074,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "mimicry": {
       "ko": "의태",
@@ -905,7 +1084,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "minus": {
       "ko": "마이너스",
@@ -914,7 +1094,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "mirrorarmor": {
       "ko": "미러아머",
@@ -923,7 +1104,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "moldbreaker": {
       "ko": "틀깨기",
@@ -932,7 +1114,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 8
+      "owner_overlap": 11,
+      "ko_source": "pokeapi"
     },
     "moody": {
       "ko": "변덕쟁이",
@@ -941,7 +1124,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "motordrive": {
       "ko": "전기엔진",
@@ -950,7 +1134,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "moxie": {
       "ko": "자기과신",
@@ -959,7 +1144,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 8
+      "owner_overlap": 8,
+      "ko_source": "pokeapi"
     },
     "multiscale": {
       "ko": "멀티스케일",
@@ -968,7 +1154,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "mummy": {
       "ko": "미라",
@@ -977,7 +1164,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "naturalcure": {
       "ko": "자연회복",
@@ -986,7 +1174,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "noguard": {
       "ko": "노가드",
@@ -995,7 +1184,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "oblivious": {
       "ko": "둔감",
@@ -1004,7 +1194,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "opportunist": {
       "ko": "편승",
@@ -1013,7 +1204,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "overcoat": {
       "ko": "방진",
@@ -1022,7 +1214,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "overgrow": {
       "ko": "심록",
@@ -1031,7 +1224,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 11
+      "owner_overlap": 11,
+      "ko_source": "pokeapi"
     },
     "owntempo": {
       "ko": "마이페이스",
@@ -1040,7 +1234,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 9
+      "owner_overlap": 9,
+      "ko_source": "pokeapi"
+    },
+    "parentalbond": {
+      "ko": "부자유친",
+      "en": "Parental Bond",
+      "pokeapi_slug": "parental-bond",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "pickpocket": {
       "ko": "나쁜손버릇",
@@ -1049,7 +1254,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "pickup": {
       "ko": "픽업",
@@ -1058,7 +1264,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
+    },
+    "piercingdrill": {
+      "ko": "관통드릴",
+      "en": "Piercing Drill",
+      "pokeapi_slug": "piercing-drill",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "pixilate": {
       "ko": "페어리스킨",
@@ -1067,7 +1284,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "plus": {
       "ko": "플러스",
@@ -1076,7 +1294,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "poisonheal": {
       "ko": "포이즌힐",
@@ -1085,7 +1304,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "poisonpoint": {
       "ko": "독가시",
@@ -1094,7 +1314,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "poisontouch": {
       "ko": "독수",
@@ -1103,7 +1324,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "prankster": {
       "ko": "짓궂은마음",
@@ -1112,7 +1334,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 8,
+      "ko_source": "pokeapi"
     },
     "pressure": {
       "ko": "프레셔",
@@ -1121,7 +1344,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "protean": {
       "ko": "변환자재",
@@ -1130,7 +1354,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "psychicsurge": {
       "ko": "사이코메이커",
@@ -1139,7 +1364,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "punkrock": {
       "ko": "펑크록",
@@ -1148,7 +1374,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "purepower": {
       "ko": "순수한힘",
@@ -1157,7 +1384,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "purifyingsalt": {
       "ko": "정화의소금",
@@ -1166,7 +1394,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "queenlymajesty": {
       "ko": "여왕의위엄",
@@ -1175,7 +1404,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "quickdraw": {
       "ko": "퀵드로",
@@ -1184,7 +1414,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "quickfeet": {
       "ko": "속보",
@@ -1193,7 +1424,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "raindish": {
       "ko": "젖은접시",
@@ -1202,7 +1434,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "rattled": {
       "ko": "주눅",
@@ -1211,7 +1444,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "receiver": {
       "ko": "리시버",
@@ -1220,7 +1454,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "reckless": {
       "ko": "이판사판",
@@ -1229,7 +1464,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "refrigerate": {
       "ko": "프리즈스킨",
@@ -1238,7 +1474,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "regenerator": {
       "ko": "재생력",
@@ -1247,7 +1484,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 8
+      "owner_overlap": 9,
+      "ko_source": "pokeapi"
     },
     "ripen": {
       "ko": "숙성",
@@ -1256,7 +1494,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "rivalry": {
       "ko": "투쟁심",
@@ -1265,7 +1504,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "rockhead": {
       "ko": "돌머리",
@@ -1274,7 +1514,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "roughskin": {
       "ko": "까칠한피부",
@@ -1283,7 +1524,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "runaway": {
       "ko": "도주",
@@ -1292,7 +1534,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "sandforce": {
       "ko": "모래의힘",
@@ -1301,7 +1544,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "sandrush": {
       "ko": "모래헤치기",
@@ -1310,7 +1554,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "sandspit": {
       "ko": "모래뿜기",
@@ -1319,7 +1564,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "sandstream": {
       "ko": "모래날림",
@@ -1328,7 +1574,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "sandveil": {
       "ko": "모래숨기",
@@ -1337,7 +1584,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "sapsipper": {
       "ko": "초식",
@@ -1346,7 +1594,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "scrappy": {
       "ko": "배짱",
@@ -1355,7 +1604,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "screencleaner": {
       "ko": "배리어프리",
@@ -1364,7 +1614,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "seedsower": {
       "ko": "넘치는씨",
@@ -1373,7 +1624,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
+    },
+    "shadowtag": {
+      "ko": "그림자밟기",
+      "en": "Shadow Tag",
+      "pokeapi_slug": "shadow-tag",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "sharpness": {
       "ko": "예리함",
@@ -1382,7 +1644,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "shedskin": {
       "ko": "탈피",
@@ -1391,7 +1654,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "sheerforce": {
       "ko": "우격다짐",
@@ -1400,7 +1664,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 9
+      "owner_overlap": 10,
+      "ko_source": "pokeapi"
     },
     "shellarmor": {
       "ko": "조가비갑옷",
@@ -1409,7 +1674,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "shielddust": {
       "ko": "인분",
@@ -1418,7 +1684,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "skilllink": {
       "ko": "스킬링크",
@@ -1427,7 +1694,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "slowstart": {
       "ko": "슬로스타트",
@@ -1436,7 +1704,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "slushrush": {
       "ko": "눈치우기",
@@ -1445,7 +1714,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "sniper": {
       "ko": "스나이퍼",
@@ -1454,7 +1724,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
     },
     "snowcloak": {
       "ko": "눈숨기",
@@ -1463,7 +1734,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "snowwarning": {
       "ko": "눈퍼뜨리기",
@@ -1472,7 +1744,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "solarpower": {
       "ko": "선파워",
@@ -1481,7 +1754,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "solidrock": {
       "ko": "하드록",
@@ -1490,7 +1764,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "soundproof": {
       "ko": "방음",
@@ -1499,7 +1774,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 4,
+      "ko_source": "pokeapi"
+    },
+    "specialorder": {
+      "ko": "특상",
+      "en": "Special Order",
+      "pokeapi_slug": "special-order",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "human_review"
     },
     "speedboost": {
       "ko": "가속",
@@ -1508,7 +1794,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 4
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
+    },
+    "spicyspray": {
+      "ko": "하바네로분출",
+      "en": "Spicy Spray",
+      "pokeapi_slug": "spicy-spray",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "stakeout": {
       "ko": "잠복",
@@ -1517,7 +1814,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "stall": {
       "ko": "시간벌기",
@@ -1526,7 +1824,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "stalwart": {
       "ko": "굳건한신념",
@@ -1535,7 +1834,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "stamina": {
       "ko": "지구력",
@@ -1544,7 +1844,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "stancechange": {
       "ko": "배틀스위치",
@@ -1553,7 +1854,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "static": {
       "ko": "정전기",
@@ -1562,7 +1864,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "steadfast": {
       "ko": "불굴의마음",
@@ -1571,7 +1874,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "steelyspirit": {
       "ko": "강철정신",
@@ -1580,7 +1884,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "stench": {
       "ko": "악취",
@@ -1589,7 +1894,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "stickyhold": {
       "ko": "점착",
@@ -1598,7 +1904,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "stormdrain": {
       "ko": "마중물",
@@ -1607,7 +1914,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "strongjaw": {
       "ko": "옹골찬턱",
@@ -1616,7 +1924,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "sturdy": {
       "ko": "옹골참",
@@ -1625,7 +1934,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 10
+      "owner_overlap": 10,
+      "ko_source": "pokeapi"
     },
     "suctioncups": {
       "ko": "흡반",
@@ -1634,7 +1944,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "superluck": {
       "ko": "대운",
@@ -1643,7 +1954,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "supersweetsyrup": {
       "ko": "감미로운꿀",
@@ -1652,7 +1964,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "supremeoverlord": {
       "ko": "총대장",
@@ -1661,7 +1974,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "surgesurfer": {
       "ko": "서핑테일",
@@ -1670,7 +1984,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "swarm": {
       "ko": "벌레의알림",
@@ -1679,7 +1994,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "sweetveil": {
       "ko": "스위트베일",
@@ -1688,7 +2004,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "swiftswim": {
       "ko": "쓱쓱",
@@ -1697,7 +2014,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "symbiosis": {
       "ko": "공생",
@@ -1706,7 +2024,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "synchronize": {
       "ko": "싱크로",
@@ -1715,7 +2034,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "tangledfeet": {
       "ko": "갈지자걸음",
@@ -1724,7 +2044,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "technician": {
       "ko": "테크니션",
@@ -1733,7 +2054,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 10
+      "owner_overlap": 11,
+      "ko_source": "pokeapi"
     },
     "telepathy": {
       "ko": "텔레파시",
@@ -1742,7 +2064,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 5,
+      "ko_source": "pokeapi"
     },
     "thermalexchange": {
       "ko": "열교환",
@@ -1751,7 +2074,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "thickfat": {
       "ko": "두꺼운지방",
@@ -1760,7 +2084,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 5
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "torrent": {
       "ko": "급류",
@@ -1769,7 +2094,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 11
+      "owner_overlap": 11,
+      "ko_source": "pokeapi"
     },
     "toughclaws": {
       "ko": "단단한발톱",
@@ -1778,7 +2104,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 8,
+      "ko_source": "pokeapi"
     },
     "toxicboost": {
       "ko": "독폭주",
@@ -1787,7 +2114,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "toxicdebris": {
       "ko": "독치장",
@@ -1796,7 +2124,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "trace": {
       "ko": "트레이스",
@@ -1805,7 +2134,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "transistor": {
       "ko": "트랜지스터",
@@ -1814,7 +2144,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "unaware": {
       "ko": "천진",
@@ -1823,7 +2154,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "unburden": {
       "ko": "곡예",
@@ -1832,7 +2164,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
     },
     "unnerve": {
       "ko": "긴장감",
@@ -1841,7 +2174,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 7
+      "owner_overlap": 7,
+      "ko_source": "pokeapi"
+    },
+    "unseenfist": {
+      "ko": "보이지않는주먹",
+      "en": "Unseen Fist",
+      "pokeapi_slug": "unseen-fist",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "vitalspirit": {
       "ko": "의기양양",
@@ -1850,7 +2194,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "voltabsorb": {
       "ko": "축전",
@@ -1859,7 +2204,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 2
+      "owner_overlap": 2,
+      "ko_source": "pokeapi"
     },
     "wanderingspirit": {
       "ko": "떠도는영혼",
@@ -1868,7 +2214,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "waterabsorb": {
       "ko": "저수",
@@ -1877,7 +2224,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 3
+      "owner_overlap": 3,
+      "ko_source": "pokeapi"
     },
     "waterbubble": {
       "ko": "수포",
@@ -1886,7 +2234,18 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
+    },
+    "watercompaction": {
+      "ko": "꾸덕꾸덕굳기",
+      "en": "Water Compaction",
+      "pokeapi_slug": "water-compaction",
+      "verified": [
+        "ability_owners"
+      ],
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "waterveil": {
       "ko": "수의베일",
@@ -1895,7 +2254,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "weakarmor": {
       "ko": "깨어진갑옷",
@@ -1904,7 +2264,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 6
+      "owner_overlap": 6,
+      "ko_source": "pokeapi"
     },
     "whitesmoke": {
       "ko": "하얀연기",
@@ -1913,7 +2274,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     },
     "zerotohero": {
       "ko": "마이티체인지",
@@ -1922,7 +2284,8 @@
       "verified": [
         "ability_owners"
       ],
-      "owner_overlap": 1
+      "owner_overlap": 1,
+      "ko_source": "pokeapi"
     }
   }
 }

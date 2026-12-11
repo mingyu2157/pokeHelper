@@ -75,3 +75,26 @@ class NameNotMapped(DomainError):
 
 class DuplicateNameMapping(DomainError):
     """한 한글명이 두 개 이상의 id 에 걸려 있다. 양방향 유일성 위반이다."""
+
+
+class UnresolvedBattleForm(DomainError):
+    """메가스톤으로 무엇이 되는지 출처끼리 맞지 않아 연결을 보류한 (기본 폼, 메가스톤) 쌍이다.
+
+    "메가진화 안 함"으로 계산하면 조용히 틀린다. 모른다고 말한다 (ADR-031).
+    """
+
+
+class UnknownAbilityEffect(DomainError):
+    """특성 데이터에 알 수 없는 효과 종류·값이 들어 있다."""
+
+
+class UnknownAbility(DomainError):
+    """특성 카탈로그에 없는 특성 id 다. 추측해서 효과 없음으로 넘기지 않는다."""
+
+
+class InvalidGoal(DomainError):
+    """파티 빌더 후보 목표가 성립할 수 없는 형태다 (기술 없는 버티기, 0타 등)."""
+
+
+class InvalidParty(DomainError):
+    """파티 약점·동료 판정의 입력이 비었다 (파티원 0, 샘플 0)."""

@@ -5,8 +5,11 @@
     "rules": [
       "한국어 명칭은 여기 두지 않는다. 한영 매핑은 name_map.json 이 담당한다 (ADR-005).",
       "source 는 수치의 출처다. mainline-assumed 는 본가 값을 가정했을 뿐 챔피언스에서 확인되지 않았다는 뜻이다.",
+      "user-confirmed 는 사용자가 챔피언스에서 본가와 같은 값이라고 확인한 것이다. note 에 확인 날짜를 적는다.",
       "게임에서 확인한 항목은 source 를 verified 로 올리고 verified_at 을 적는다.",
-      "reference 는 PokéAPI 의 공식 효과 설명 원문이다. 수치 근거를 되짚을 때 쓴다."
+      "reference 는 PokéAPI 의 공식 효과 설명 원문이다. 수치 근거를 되짚을 때 쓴다.",
+      "데미지 배율이 걸리는 단계는 종류로 정한다 (ADR-034). DAMAGE_TYPE = 위력 단계, DAMAGE_FLAT·DAMAGE_SUPER_EFFECTIVE·DEFENSIVE_TYPE_RESIST = 최종 단계.",
+      "계산은 본가 표기 4096 분의 n 으로 한다. multiplier 에서 가장 가까운 값(1.2 → 4915)과 다를 때만 chain_4096 에 정수로 적는다."
     ],
     "kinds": {
       "DAMAGE_FLAT": "모든 공격 기술의 데미지에 곱한다",
@@ -15,6 +18,7 @@
       "DEFENSIVE_TYPE_RESIST": "방어 측. 효과굉장인 move_type 기술의 데미지에 곱한다",
       "TYPE_IMMUNITY": "방어 측. move_type 기술을 무효화한다",
       "SPEED": "스피드 실수치에 곱한다 (speed.py 소관)",
+      "STAT": "stat 실수치에 곱한다 (실수치 단계, ADR-007). 특성·날씨의 실수치 배율과 한 곱으로 모아 한 번 내림한다",
       "KO_GUARD": "확정타 판정에 개입한다. 배율이 아니다",
       "NONE": "데미지 계산과 무관하다"
     }
@@ -24,6 +28,8 @@
       "name_en": "Life Orb",
       "kind": "DAMAGE_FLAT",
       "multiplier": 1.3,
+      "chain_4096": 5324,
+      "chain_source": "mainline-assumed. 본가 생명의구슬 값(5324/4096)을 따랐다 (ADR-034). 스마트누오 생구 2건(2026-12-11)은 5324·5325 둘 다로 재현돼 이 차이를 가르지 못했다.",
       "source": "champions-helper",
       "reference": "Holder's moves inflict 30% extra damage, but cost 10% max HP.",
       "note": "반동 피해는 데미지 계산 범위 밖이다."
@@ -32,8 +38,9 @@
       "name_en": "Expert Belt",
       "kind": "DAMAGE_SUPER_EFFECTIVE",
       "multiplier": 1.2,
-      "source": "mainline-assumed",
-      "reference": "Holder's Super Effective moves do 20% extra damage."
+      "source": "user-confirmed",
+      "reference": "Holder's Super Effective moves do 20% extra damage.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인)."
     },
     "magnet": {
       "name_en": "Magnet",
@@ -91,6 +98,33 @@
       "source": "mainline-assumed",
       "reference": "Increases Speed by 50%, but restricts the holder to only one move.",
       "note": "기술 고정 제약은 선출·행동 판단 소관이다."
+    },
+    "choiceband": {
+      "name_en": "Choice Band",
+      "kind": "STAT",
+      "stat": "attack",
+      "multiplier": 1.5,
+      "source": "user-confirmed",
+      "reference": "Increases Attack by 50%, but restricts the holder to only one move.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인). 기술 고정은 첫 턴 계산 범위 밖이다."
+    },
+    "choicespecs": {
+      "name_en": "Choice Specs",
+      "kind": "STAT",
+      "stat": "sp_attack",
+      "multiplier": 1.5,
+      "source": "user-confirmed",
+      "reference": "Increases Special Attack by 50%, but restricts the holder to only one move.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인). 기술 고정은 첫 턴 계산 범위 밖이다."
+    },
+    "assaultvest": {
+      "name_en": "Assault Vest",
+      "kind": "STAT",
+      "stat": "sp_defense",
+      "multiplier": 1.5,
+      "source": "user-confirmed",
+      "reference": "Raises the holder’s Special Defense to 1.5×.  Prevents the holder from selecting a status move.",
+      "note": "챔피언스도 본가와 같다 (2026-12-10 사용자 확인). 변화 기술 금지는 데미지 계산 범위 밖이다."
     },
     "focussash": {
       "name_en": "Focus Sash",

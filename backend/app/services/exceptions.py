@@ -29,3 +29,11 @@ class SnapshotNotFoundError(NotAvailableError):
 
 class PokemonNotInSnapshotError(NotAvailableError):
     """그 포켓몬이 활성 스냅샷에 없다. 순위권 밖이거나 id 가 틀렸다."""
+
+
+class InvalidBuildError(ServiceError):
+    """요청한 샘플이 그 포켓몬에게 불가능하다 (가질 수 없는 특성, 배울 수 없는 기술 등).
+
+    API 에서 422 가 된다. 불가능한 샘플로 계산한 수치를 보여주는 건 계산 오류보다 나쁘다
+    (CLAUDE.md 5-0 의 정신).
+    """

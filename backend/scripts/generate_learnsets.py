@@ -40,6 +40,7 @@ RETRY_BACKOFF_SECONDS: Final[float] = 3.0
 
 DATA_DIR: Final[Path] = Path(__file__).resolve().parent.parent / "data"
 POKEMON_PATH: Final[Path] = DATA_DIR / "pokemon.json"
+BATTLE_FORMS_PATH: Final[Path] = DATA_DIR / "battle_forms.json"
 MOVES_PATH: Final[Path] = DATA_DIR / "moves.json"
 OUTPUT_PATH: Final[Path] = DATA_DIR / "learnsets.json"
 
@@ -112,6 +113,27 @@ def build(index: dict[str, Any], known_moves: set[str]) -> tuple[dict[str, list[
     return table, errors
 
 
+def inherit_battle_forms(
+    forms: dict[str, Any], table: dict[str, list[str]]
+) -> dict[str, list[str]]:
+    """배틀 폼(메가진화·블레이드폼)은 기본 폼의 learnset 을 그대로 물려받는다 (ADR-031).
+
+    인덱스에 배틀 폼 엔트리가 따로 없어 `learnableMoveNames` 도 없다. 배틀 중에 폼이
+    바뀌어도 기술은 그대로이므로 기본 폼의 목록이 곧 배틀 폼의 목록이다.
+    기본 폼은 `battle_forms.json` 이 정한다 (championsbattledata 는 구분하지 않는다).
+    기본 폼이 여럿이면(개굴닌자·유대변화 개굴닌자) 합집합을 쓴다 — 어느 쪽에서 왔든
+    그 기술을 가진 채 메가진화할 수 있다. 기본 폼 learnset 이 없으면 비워 두고
+    verify 가 잡게 한다 (추측하지 않는다).
+    """
+    inherited: dict[str, list[str]] = {}
+    for form_id, entry in forms.items():
+        bases = entry["bases"]
+        if not bases or any(base not in table for base in bases):
+            continue
+        inherited[form_id] = sorted({move for base in bases for move in table[base]})
+    return inherited
+
+
 def verify(table: dict[str, list[str]], our_pokemon: set[str]) -> list[str]:
     errors: list[str] = []
 
@@ -140,6 +162,7 @@ def main() -> None:
     table, errors = build(index, set(moves))
     # 우리 마스터에 있는 포켓몬만 남긴다. 인덱스가 더 줄 수도 있다.
     table = {key: value for key, value in table.items() if key in pokemon}
+    table.update(inherit_battle_forms(load(BATTLE_FORMS_PATH)["forms"], table))
     errors += verify(table, set(pokemon))
 
     if errors:
@@ -159,7 +182,8 @@ def main() -> None:
                 "파티 빌더가 '배울 수 없는 기술'을 거르는 데 쓴다. "
                 "기술 id 가 하나라도 moves.json 으로 해석되지 않으면 생성하지 않는다 — "
                 "쌍만 건너뛰면 '못 배운다'는 틀린 사실이 들어간다. "
-                "이 검사가 실제로 기술표의 누락(전기쇼크)을 잡아냈다."
+                "이 검사가 실제로 기술표의 누락(전기쇼크)을 잡아냈다. "
+                "배틀 폼(메가진화·블레이드폼)은 기본 폼의 목록을 물려받았다 (ADR-031)."
             ),
             "pokemon": len(table),
             "pairs": pairs,
