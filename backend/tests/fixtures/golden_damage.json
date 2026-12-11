@@ -6,7 +6,8 @@
       "보정 체인은 ADR-034 의 본가식이다. 스마트누오 결과를 기준으로 삼는다 (2026-12-11 사용자 결정).",
       "보정이 하나뿐인 케이스는 체인 순서를 검증하지 못한다. 배율이 여러 개 겹치는 경계 케이스를 우선 수집한다.",
       "source 는 어디서 얻은 값인지 적는다: in-game(실측) / calculator(계산기 대조). calculator 면 calculator 에 이름을 적는다.",
-      "rolls 는 계산기 화면의 16개 값을 그대로 옮긴다. 최소·최대만 옮기지 않는다."
+      "rolls 는 계산기 화면의 16개 값을 그대로 옮긴다. 최소·최대만 옮기지 않는다.",
+      "ko_summary_gap 은 기대값을 바꾸는 장치가 아니다. 계산기 문구는 그대로 두고, 엔진이 그 효과를 구현하면 xfail 이 깨져 지우게 된다."
     ],
     "schema": {
       "name": "케이스 설명",
@@ -33,20 +34,25 @@
       "move": {
         "power": "int",
         "move_type": "type id",
-        "category": "PHYSICAL | SPECIAL"
+        "category": "PHYSICAL | SPECIAL",
+        "move_id": "moves.json 의 id (선택). 있으면 특성·필드를 시드에서 resolve_attack() 으로 푼다"
       },
       "conditions": {
         "weather": "CLEAR|SUN|RAIN|SAND|SNOW",
         "is_critical": "bool",
         "screen": "float",
         "field": "float",
-        "item": "도구 id 목록 (공격 측 → 방어 측 순서). items.json 의 단계·4096 값을 쓴다"
+        "item": "도구 id 목록 (공격 측 → 방어 측 순서). items.json 의 단계·4096 값을 쓴다",
+        "ability": "공격 측 특성 id (move_id 가 있을 때만). 방어 측은 효과 없는 특성으로 둔다",
+        "terrain": "none|grassy|psychic|electric (move_id 가 있을 때만). 공격·방어 측 모두 땅에 붙어 있다고 본다",
+        "defender_ability": "방어 측 특성 id (move_id 가 있을 때만). 생략하면 효과 없는 특성. 첫 타격(HP 가득) 기준이다"
       },
       "expected": {
         "rolls": [
           "int × 16"
         ],
-        "ko_summary": "계산기 판정 문구"
+        "ko_summary": "계산기 판정 문구",
+        "ko_summary_gap": "(선택) 계산기 판정이 엔진이 아직 모르는 효과를 반영할 때 그 이유. 이 케이스의 판정 문구 대조는 strict xfail 로 돈다. rolls 는 그대로 대조한다"
       }
     }
   },
@@ -265,6 +271,497 @@
           94
         ],
         "ko_summary": "확정 2타"
+      }
+    },
+    {
+      "name": "C161 사이코키네시스 사이코필드 → 메가메타그로스 H2 (4분의 1, 필드는 위력 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 1,
+        "special_attack_stat": 161,
+        "types": [
+          "psychic",
+          "normal"
+        ]
+      },
+      "defender": {
+        "defense_stat": 1,
+        "special_defense_stat": 130,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "hp_stat": 157
+      },
+      "move": {
+        "move_id": "psychic",
+        "power": 90,
+        "move_type": "psychic",
+        "category": "SPECIAL"
+      },
+      "conditions": {
+        "terrain": "psychic",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          20,
+          20,
+          21,
+          21,
+          21,
+          21,
+          22,
+          22,
+          22,
+          22,
+          22,
+          23,
+          23,
+          23,
+          24,
+          24
+        ],
+        "ko_summary": "난수 7타"
+      }
+    },
+    {
+      "name": "핫삼 A200 테크니션 불릿펀치 → 메가메타그로스 H2 B170 (테크니션은 위력 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 200,
+        "special_attack_stat": 1,
+        "types": [
+          "bug",
+          "steel"
+        ]
+      },
+      "defender": {
+        "defense_stat": 170,
+        "special_defense_stat": 1,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "hp_stat": 157
+      },
+      "move": {
+        "move_id": "bulletpunch",
+        "power": 40,
+        "move_type": "steel",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "technician",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          21,
+          21,
+          21,
+          21,
+          21,
+          21,
+          22,
+          22,
+          22,
+          23,
+          23,
+          23,
+          24,
+          24,
+          24,
+          24
+        ],
+        "ko_summary": "난수 7타"
+      }
+    },
+    {
+      "name": "핫삼 A200 테크니션 불릿펀치 급소 → 메가메타그로스 H2 B170",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 200,
+        "special_attack_stat": 1,
+        "types": [
+          "bug",
+          "steel"
+        ]
+      },
+      "defender": {
+        "defense_stat": 170,
+        "special_defense_stat": 1,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "hp_stat": 157
+      },
+      "move": {
+        "move_id": "bulletpunch",
+        "power": 40,
+        "move_type": "steel",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "technician",
+        "is_critical": true,
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          30,
+          31,
+          31,
+          32,
+          32,
+          33,
+          33,
+          33,
+          33,
+          34,
+          34,
+          35,
+          35,
+          36,
+          36,
+          36
+        ],
+        "ko_summary": "난수 5타"
+      }
+    },
+    {
+      "name": "누리레느 C195 냉동빔 → 망나뇽 H2 D120 멀티스케일 (4배, 멀티스케일은 최종 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 1,
+        "special_attack_stat": 195,
+        "types": [
+          "water",
+          "fairy"
+        ]
+      },
+      "defender": {
+        "defense_stat": 1,
+        "special_defense_stat": 120,
+        "hp_stat": 168,
+        "types": [
+          "dragon",
+          "flying"
+        ]
+      },
+      "move": {
+        "move_id": "icebeam",
+        "power": 90,
+        "move_type": "ice",
+        "category": "SPECIAL"
+      },
+      "conditions": {
+        "defender_ability": "multiscale",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          112,
+          112,
+          114,
+          116,
+          116,
+          118,
+          120,
+          120,
+          122,
+          124,
+          124,
+          126,
+          128,
+          128,
+          130,
+          132
+        ],
+        "ko_summary": "확정 2타"
+      }
+    },
+    {
+      "name": "메타그로스 A205 단단한발톱 불릿펀치 → 마릴리 H2 B100 (단단한발톱은 위력 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 205,
+        "special_attack_stat": 1,
+        "types": [
+          "steel",
+          "psychic"
+        ]
+      },
+      "defender": {
+        "defense_stat": 100,
+        "special_defense_stat": 1,
+        "hp_stat": 177,
+        "types": [
+          "water",
+          "fairy"
+        ]
+      },
+      "move": {
+        "move_id": "bulletpunch",
+        "power": 40,
+        "move_type": "steel",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "toughclaws",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          60,
+          61,
+          61,
+          63,
+          63,
+          64,
+          64,
+          66,
+          66,
+          67,
+          67,
+          69,
+          69,
+          70,
+          70,
+          72
+        ],
+        "ko_summary": "확정 3타"
+      }
+    },
+    {
+      "name": "메타그로스 A205 단단한발톱 불릿펀치 화상 → 마릴리 H2 B100 (화상은 상성 다음 0.5배)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 205,
+        "special_attack_stat": 1,
+        "types": [
+          "steel",
+          "psychic"
+        ],
+        "is_burned": true
+      },
+      "defender": {
+        "defense_stat": 100,
+        "special_defense_stat": 1,
+        "hp_stat": 177,
+        "types": [
+          "water",
+          "fairy"
+        ]
+      },
+      "move": {
+        "move_id": "bulletpunch",
+        "power": 40,
+        "move_type": "steel",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "toughclaws",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          30,
+          30,
+          30,
+          31,
+          31,
+          32,
+          32,
+          33,
+          33,
+          33,
+          33,
+          34,
+          34,
+          35,
+          35,
+          36
+        ],
+        "ko_summary": "난수 5타"
+      }
+    },
+    {
+      "name": "메가보만다 A216 스카이스킨 이판사판태클 → 마릴리 H2 B100 (노말 → 비행, 위력 단계 1.2)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 216,
+        "special_attack_stat": 1,
+        "types": [
+          "dragon",
+          "flying"
+        ]
+      },
+      "defender": {
+        "defense_stat": 100,
+        "special_defense_stat": 1,
+        "hp_stat": 177,
+        "types": [
+          "water",
+          "fairy"
+        ]
+      },
+      "move": {
+        "move_id": "doubleedge",
+        "power": 120,
+        "move_type": "normal",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "aerilate",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          175,
+          177,
+          180,
+          181,
+          183,
+          186,
+          187,
+          189,
+          192,
+          193,
+          196,
+          198,
+          199,
+          202,
+          204,
+          207
+        ],
+        "ko_summary": "난수 1타 (93.8%)"
+      }
+    },
+    {
+      "name": "메가보만다 A216 지진 그래스필드 → 마릴리 H2 B100 (지진 반감은 위력 단계)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 216,
+        "special_attack_stat": 1,
+        "types": [
+          "dragon",
+          "flying"
+        ]
+      },
+      "defender": {
+        "defense_stat": 100,
+        "special_defense_stat": 1,
+        "hp_stat": 177,
+        "types": [
+          "water",
+          "fairy"
+        ]
+      },
+      "move": {
+        "move_id": "earthquake",
+        "power": 100,
+        "move_type": "ground",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "ability": "aerilate",
+        "terrain": "grassy",
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          41,
+          42,
+          42,
+          43,
+          43,
+          44,
+          44,
+          45,
+          45,
+          46,
+          46,
+          47,
+          47,
+          48,
+          48,
+          49
+        ],
+        "ko_summary": "난수 5타",
+        "ko_summary_gap": "스마트누오는 그래스필드의 턴 끝 회복(최대 HP 1/16 = 11)을 확정타에 반영한다. 4타 최대 196 - 회복 33 = 163 < 177 이라 5타가 된다. 엔진은 턴 끝 회복을 모델링하지 않아 '난수 4타'를 낸다."
+      }
+    },
+    {
+      "name": "한카리아스 A200 생명의구슬 지진 → 마릴리 H2 B100 리플렉터",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-12",
+      "attacker": {
+        "attack_stat": 200,
+        "special_attack_stat": 1,
+        "types": [
+          "dragon",
+          "ground"
+        ]
+      },
+      "defender": {
+        "defense_stat": 100,
+        "special_defense_stat": 1,
+        "hp_stat": 177,
+        "types": [
+          "water",
+          "fairy"
+        ]
+      },
+      "move": {
+        "power": 100,
+        "move_type": "ground",
+        "category": "PHYSICAL"
+      },
+      "conditions": {
+        "screen": 0.5,
+        "item": [
+          "lifeorb"
+        ]
+      },
+      "expected": {
+        "rolls": [
+          74,
+          75,
+          76,
+          77,
+          78,
+          79,
+          79,
+          80,
+          81,
+          82,
+          83,
+          84,
+          84,
+          86,
+          86,
+          88
+        ],
+        "ko_summary": "확정 3타"
       }
     }
   ]
