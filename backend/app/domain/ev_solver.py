@@ -42,9 +42,9 @@ from app.domain.items import (
     ItemCatalog,
     ItemEffect,
     ItemEffectKind,
-    defensive_multiplier,
+    defensive_boosts,
     grants_immunity,
-    offensive_multiplier,
+    offensive_boosts,
     stat_multiplier,
 )
 from app.domain.models import Attacker, BaseStats, Defender, MoveSpec
@@ -346,9 +346,9 @@ def _knockout_candidates(
     if grants_immunity(their_item, move_type):
         return ()
 
-    item_multiplier = offensive_multiplier(
-        our_item, move_type, effectiveness_value
-    ) * defensive_multiplier(their_item, move_type, effectiveness_value)
+    item_boosts = offensive_boosts(our_item, move_type, effectiveness_value) + defensive_boosts(
+        their_item, move_type, effectiveness_value
+    )
 
     for points in _POINT_RANGE:
         attack = _itemized(target.actual(stat, points), our_item, stat)
@@ -362,7 +362,7 @@ def _knockout_candidates(
             is_critical=context.is_critical,
             screen=context.screen,
             field_multiplier=context.field_multiplier,
-            item=item_multiplier,
+            item=item_boosts,
         )
         if result.rolls[0] * constraint.hits >= opponent.hp_stat:
             detail = (
@@ -407,9 +407,9 @@ def _survive_candidates(
             ),
         )
 
-    item_multiplier = offensive_multiplier(
-        their_item, move_type, effectiveness_value
-    ) * defensive_multiplier(our_item, move_type, effectiveness_value)
+    item_boosts = offensive_boosts(their_item, move_type, effectiveness_value) + defensive_boosts(
+        our_item, move_type, effectiveness_value
+    )
     attacker = _itemized_attacker(_ranked_attacker(constraint), their_item)
 
     frontier: list[Requirement] = []
@@ -434,7 +434,7 @@ def _survive_candidates(
                 is_critical=context.is_critical,
                 screen=context.screen,
                 field_multiplier=context.field_multiplier,
-                item=item_multiplier,
+                item=item_boosts,
             )
             if result.rolls[-1] * constraint.hits < hp:
                 detail = (
@@ -478,7 +478,7 @@ def _ranked_attacker(constraint: SurviveConstraint) -> Attacker:
 
 
 def _itemized(value: int, effect: ItemEffect | None, stat: StatKey) -> int:
-    """도구의 실수치 배율 (구애머리띠·돌격조끼 등). 랭크 다음에 곱하고 내림한다 (ADR-007)."""
+    """도구의 실수치 배율 (구애머리띠·돌격조끼 등). 랭크 다음에 곱한다 (ADR-007, ADR-034)."""
     multiplier = stat_multiplier(effect, stat)
     if multiplier == NEUTRAL_MULTIPLIER:
         return value

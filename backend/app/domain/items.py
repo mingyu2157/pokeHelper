@@ -17,6 +17,7 @@ from dataclasses import dataclass
 from enum import Enum
 from typing import Any, Final
 
+from app.domain.damage import Boost, Stage
 from app.domain.exceptions import UnknownItemEffect, UnknownPokemonType
 from app.domain.nature import StatKey
 from app.domain.typechart import PokemonType
@@ -33,7 +34,8 @@ class ItemEffectKind(Enum):
     TYPE_IMMUNITY = "TYPE_IMMUNITY"
     SPEED = "SPEED"
     # 실수치 단계 (ADR-007). 구애머리띠·구애안경·돌격조끼. 호출자가 특성·날씨의 실수치 배율과
-    # **한 곱으로 모아 한 번만 내림한다** — 특성끼리 이미 그렇게 합친다 (abilities.resolve_attack).
+    # **한 곱으로 모아 한 번만 반올림한다** (ADR-034) — 특성끼리 이미 그렇게 합친다
+    # (abilities.resolve_attack).
     STAT = "STAT"
     KO_GUARD = "KO_GUARD"
     NONE = "NONE"
@@ -53,6 +55,24 @@ class ItemEffect:
     move_type: PokemonType | None = None
     stat: StatKey | None = None
     source: str = "mainline-assumed"
+    # 본가 표기 4096 분의 n. 소수에서 가장 가까운 값과 다를 때만 시드에 적는다 (생명의구슬 5324).
+    chain_4096: int | None = None
+
+    @property
+    def boost(self) -> Boost:
+        """데미지 배율 하나. 위력 단계(타입 강화) / 최종 단계(그 밖) 를 종류로 정한다 (ADR-034)."""
+        return Boost.of(
+            _STAGE_BY_KIND.get(self.kind, Stage.FINAL), self.multiplier, self.chain_4096
+        )
+
+
+# 타입 강화 도구(자석 등)는 위력에, 생명의구슬·달인의띠·반감 열매는 최종 데미지에 곱한다.
+_STAGE_BY_KIND: Final[dict[ItemEffectKind, Stage]] = {
+    ItemEffectKind.DAMAGE_TYPE: Stage.POWER,
+    ItemEffectKind.DAMAGE_FLAT: Stage.FINAL,
+    ItemEffectKind.DAMAGE_SUPER_EFFECTIVE: Stage.FINAL,
+    ItemEffectKind.DEFENSIVE_TYPE_RESIST: Stage.FINAL,
+}
 
 
 @dataclass(frozen=True)
@@ -73,6 +93,7 @@ class ItemCatalog:
                 move_type=_parse_type(entry.get("move_type")),
                 stat=_parse_stat(item_id, entry.get("stat")),
                 source=str(entry.get("source", "mainline-assumed")),
+                chain_4096=_parse_chain(item_id, entry.get("chain_4096")),
             )
         return cls(_effects=effects)
 
@@ -85,6 +106,14 @@ def _parse_kind(item_id: str, raw: str) -> ItemEffectKind:
         return ItemEffectKind(raw)
     except ValueError as error:
         raise UnknownItemEffect(f"{item_id}: 알 수 없는 효과 종류 {raw!r}") from error
+
+
+def _parse_chain(item_id: str, raw: Any) -> int | None:
+    if raw is None:
+        return None
+    if not isinstance(raw, int) or isinstance(raw, bool) or raw <= 0:
+        raise UnknownItemEffect(f"{item_id}: chain_4096 은 양의 정수여야 한다: {raw!r}")
+    return raw
 
 
 def _parse_stat(item_id: str, raw: str | None) -> StatKey | None:
@@ -113,41 +142,41 @@ def _parse_type(raw: str | None) -> PokemonType | None:
         raise UnknownPokemonType(f"알 수 없는 타입 이름: {raw!r}") from error
 
 
-def offensive_multiplier(
+def offensive_boosts(
     effect: ItemEffect | None,
     move_type: PokemonType,
     type_effectiveness: float,
-) -> float:
-    """공격 측 도구가 데미지에 곱하는 배율."""
+) -> tuple[Boost, ...]:
+    """공격 측 도구가 데미지에 곱하는 배율. 걸리지 않으면 빈 튜플이다."""
     if effect is None:
-        return NEUTRAL
+        return ()
     if effect.kind is ItemEffectKind.DAMAGE_FLAT:
-        return effect.multiplier
+        return (effect.boost,)
     if effect.kind is ItemEffectKind.DAMAGE_TYPE and effect.move_type is move_type:
-        return effect.multiplier
+        return (effect.boost,)
     if (
         effect.kind is ItemEffectKind.DAMAGE_SUPER_EFFECTIVE
         and type_effectiveness >= SUPER_EFFECTIVE_THRESHOLD
     ):
-        return effect.multiplier
-    return NEUTRAL
+        return (effect.boost,)
+    return ()
 
 
-def defensive_multiplier(
+def defensive_boosts(
     effect: ItemEffect | None,
     move_type: PokemonType,
     type_effectiveness: float,
-) -> float:
-    """방어 측 도구가 데미지에 곱하는 배율 (약점 보호 열매 등)."""
+) -> tuple[Boost, ...]:
+    """방어 측 도구가 데미지에 곱하는 배율 (약점 보호 열매 등). 걸리지 않으면 빈 튜플이다."""
     if effect is None:
-        return NEUTRAL
+        return ()
     if (
         effect.kind is ItemEffectKind.DEFENSIVE_TYPE_RESIST
         and effect.move_type is move_type
         and type_effectiveness >= SUPER_EFFECTIVE_THRESHOLD
     ):
-        return effect.multiplier
-    return NEUTRAL
+        return (effect.boost,)
+    return ()
 
 
 def grants_immunity(effect: ItemEffect | None, move_type: PokemonType) -> bool:
@@ -164,8 +193,8 @@ def grants_immunity(effect: ItemEffect | None, move_type: PokemonType) -> bool:
 def stat_multiplier(effect: ItemEffect | None, stat: StatKey) -> float:
     """도구가 그 스탯의 실수치에 곱하는 배율 (실수치 단계, ADR-007).
 
-    데미지 배율(`offensive_multiplier`)과 섞지 않는다. 구애머리띠 1.5배는 공격 실수치에
-    곱한 뒤 내림하고, 생명의구슬 1.3배는 데미지에 곱한다 — 내림이 끼는 자리가 다르다.
+    데미지 배율(`offensive_boosts`)과 섞지 않는다. 구애머리띠 1.5배는 공격 실수치에
+    곱한 뒤 반올림하고, 생명의구슬 1.3배는 최종 데미지에 곱한다 — 정수가 되는 자리가 다르다.
     """
     if effect is not None and effect.kind is ItemEffectKind.STAT and effect.stat is stat:
         return effect.multiplier

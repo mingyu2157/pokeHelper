@@ -152,6 +152,8 @@ class TestKnockout:
 class TestMegaSalamenceVsGarchomp:
     """손으로 검산한 대면. 기댓값의 근거를 독스트링에 남긴다.
 
+    데미지는 ADR-034 본가식: 난수(내림) → 자속(.5 내림 반올림) → 상성 순서로 정수를 만든다.
+
     - 메가보만다 고집 A32: 공격 floor((145+20+32)×1.1)=216, 스피드 120+20+32=172, 방어 150, HP 172
     - 한카리아스 명랑 A32 S32: 공격 182, 스피드 floor(154×1.1)=169, 방어 115, HP 185
     """
@@ -165,37 +167,41 @@ class TestMegaSalamenceVsGarchomp:
         assert result.base.order is TurnOrder.FASTER
 
     def test_aerilate_double_edge(self, result):
-        """기초 floor(floor(22×120×216/115)/50)+2 = 101, 자속 1.5 × 스카이스킨 1.2.
+        """스카이스킨은 위력 단계다: 위력 120 × 4915/4096 = 144.0 → 144.
 
-        최저 floor(101×1.8×0.85)=154, 최고 floor(101×1.8)=181 → HP 185 에 확정 2타.
+        기초 floor(floor(22×144×216/115)/50)+2 = 121.
+        최저 floor(121×0.85)=102 → 자속 153, 최고 121 → 181.5 → 181. HP 185 에 확정 2타.
         """
         (line,) = result.base.mine
         assert line.move_type is T.FLYING
         assert "aerilate" in line.applied
         assert (round(line.min_percent * 185 / 100), round(line.max_percent * 185 / 100)) == (
-            154,
+            153,
             181,
         )
         assert line.knockout.summary == "확정 2타"
 
     def test_intimidate_lowers_garchomp(self, result):
-        """위협 −1: 공격 182 → 121. 기초 floor(floor(22×80×121/150)/50)+2 = 30, ×3.0.
+        """위협 −1: 공격 182 → 121. 기초 floor(floor(22×80×121/150)/50)+2 = 30.
 
-        최저 floor(30×3×0.85)=76, 최고 90.
+        최저 floor(30×0.85)=25 → 자속 37.5 → 37 → 약점 74, 최고 30 → 45 → 90.
         """
         earthquake, dragon_claw = result.base.theirs
         assert earthquake.knockout.summary == "효과 없음"  # 메가보만다는 비행타입
         assert (
             round(dragon_claw.min_percent * 172 / 100),
             round(dragon_claw.max_percent * 172 / 100),
-        ) == (76, 90)
+        ) == (74, 90)
 
     def test_entry_off_row(self, result):
-        """위협이 꺼진 줄 — 공격 182, 기초 44, 최저 floor(44×3×0.85)=112, 최고 132."""
+        """위협이 꺼진 줄 — 공격 182, 기초 44.
+
+        최저 floor(44×0.85)=37 → 55.5 → 55 → 110, 최고 132.
+        """
         (off,) = [s for s in result.scenarios if s.kind is ScenarioKind.ENTRY_OFF]
         _, dragon_claw = off.theirs
         assert round(dragon_claw.max_percent * 172 / 100) == 132
-        assert round(dragon_claw.min_percent * 172 / 100) == 112
+        assert round(dragon_claw.min_percent * 172 / 100) == 110
 
     def test_base_row_first(self, result):
         assert result.scenarios[0].kind is ScenarioKind.BASE
@@ -229,24 +235,26 @@ class TestStatItems:
         """구애머리띠 한카리아스 vs 메가보만다(위협).
 
         공격 182 → 위협 −1 floor(182×2/3)=121 → 머리띠 floor(121×1.5)=181.
-        기초 floor(floor(22×80×181/150)/50)+2 = 44, 드래곤클로 ×3.0 → 112~132.
-        (도구 없으면 76~90 — TestMegaSalamenceVsGarchomp)
+        기초 floor(floor(22×80×181/150)/50)+2 = 44 → 110~132 (위협이 꺼진 줄과 같은 기초).
+        (도구 없으면 74~90 — TestMegaSalamenceVsGarchomp)
         """
         banded = build("garchomp", "jolly", "roughskin", ["dragonclaw"], item="choiceband")
         result = evaluate(context, banded, mega_salamence)
         (claw,) = result.base.mine
         assert (round(claw.min_percent * 172 / 100), round(claw.max_percent * 172 / 100)) == (
-            112,
+            110,
             132,
         )
 
     @pytest.mark.parametrize(
         ("item", "low", "high", "summary_prefix"),
         [
-            # 특방 85+20=105. 기초 floor(floor(22×130×126/105)/50)+2=70, ×3.0 → 178~210
-            (None, 178, 210, "난수 1타"),
-            # 조끼 floor(105×1.5)=157. 기초 floor(floor(22×130×126/157)/50)+2=47 → 119~141
-            ("assaultvest", 119, 141, "확정 2타"),
+            # 특방 85+20=105. 기초 floor(floor(22×130×126/105)/50)+2=70
+            # 최저 floor(70×0.85)=59 → 자속 88.5 → 88 → 약점 176, 최고 70 → 105 → 210
+            (None, 176, 210, "난수 1타"),
+            # 조끼 157. 기초 floor(floor(22×130×126/157)/50)+2=47
+            # 최저 floor(47×0.85)=39 → 58.5 → 58 → 116, 최고 47 → 70.5 → 70 → 140
+            ("assaultvest", 116, 140, "확정 2타"),
         ],
     )
     def test_assault_vest(self, context, build, item, low, high, summary_prefix):

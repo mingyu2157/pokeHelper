@@ -1,7 +1,8 @@
 """데미지 계산 테스트.
 
-보정 체인은 ADR-003 의 A안이다 — 보정을 실수로 누적하고 맨 마지막에 한 번만 내린다.
-A/B 가 갈리는 경계 케이스를 테스트로 고정해, 누군가 B안으로 바꾸면 즉시 깨지게 한다.
+보정 체인은 ADR-034 의 본가식이다 (ADR-003 A안을 대체) — 단계마다 정수로 만든다.
+A안과 갈리는 경계 케이스를 테스트로 고정해, 누군가 체인을 바꾸면 즉시 깨지게 한다.
+스마트누오와의 16 roll 대조는 test_golden_damage.py 에 있다.
 """
 
 import json
@@ -10,11 +11,16 @@ from pathlib import Path
 import pytest
 
 from app.domain.damage import (
+    Boost,
     DamageResult,
     Modifiers,
+    Stage,
     Weather,
     base_damage,
     calculate,
+    chain,
+    chain_value,
+    modify,
     weather_defense_multiplier,
 )
 from app.domain.models import Attacker, Defender, MoveCategory, MoveSpec
@@ -80,24 +86,80 @@ class TestBaseDamage:
             base_damage(power=-1, attack=100, defense=100)
 
 
-class TestModifierChainIsOptionA:
-    """ADR-003 A안 고정. B안으로 바꾸면 이 테스트가 깨져야 한다."""
+class TestModifierChainIsMainline:
+    """ADR-034 본가식 고정. 보정을 한 번에 곱하는 방식(옛 A안)으로 돌아가면 깨져야 한다."""
 
     def test_boundary_case_from_adr(self):
         """CLAUDE.md 5-2 의 예시: 기초 100, 난수 0.85, 자속 1.5, 약점 2배.
 
-        A안: floor(100 × 3.0 × 0.85) = 255
-        B안: floor(100×0.85)=85 -> floor(85×1.5)=127 -> ×2 = 254
+        본가식: floor(100×0.85)=85 -> 85×1.5=127.5 -> 127 -> ×2 = 254
+        A안:   floor(100 × 3.0 × 0.85) = 255
         """
         mods = Modifiers(stab=1.5, type_effectiveness=2.0)
         rolls = mods.apply(100)
-        assert rolls[0] == 255, "최소 roll 이 254 면 B안으로 바뀐 것이다"
+        assert rolls[0] == 254, "최소 roll 이 255 면 한 번에 곱하는 A안으로 돌아간 것이다"
 
-    def test_modifier_order_does_not_matter(self):
-        """A안에서는 보정 적용 순서가 결과에 영향을 주지 않는다."""
-        a = Modifiers(stab=1.5, type_effectiveness=2.0, crit=1.5).apply(100)
-        b = Modifiers(crit=1.5, type_effectiveness=2.0, stab=1.5).apply(100)
-        assert a == b
+    def test_random_comes_before_stab(self):
+        """난수가 자속보다 먼저다. 순서에 따라 값이 갈리는 기초 47 로 고정한다.
+
+        난수 먼저: floor(47×0.85)=39 → 58.5 → 58 / 자속 먼저: 70.5 → 70 → floor(70×0.85)=59
+        """
+        assert Modifiers(stab=1.5).apply(47)[0] == 58
+
+    def test_crit_floors_before_random(self):
+        """급소는 난수 앞에서 내린다: 45 × 1.5 = 67.5 → 67 → floor(67×0.85)=56."""
+        assert Modifiers(crit=1.5).apply(45)[0] == 56
+
+    def test_weather_rounds_half_down(self):
+        """날씨는 반올림하되 .5 는 내린다: 45 × 1.5 = 67.5 → 67, 45 × 0.5 = 22.5 → 22."""
+        assert Modifiers(weather=1.5).apply(45)[-1] == 67
+        assert Modifiers(weather=0.5).apply(45)[-1] == 22
+
+    def test_resist_halves_with_floor(self):
+        """반감은 내림이다: 85 → 42 (0.5), 85 → 21 (0.25 = 두 번 반감)."""
+        assert Modifiers(type_effectiveness=0.5).apply(100)[0] == 42
+        assert Modifiers(type_effectiveness=0.25).apply(100)[0] == 21
+
+    def test_power_stage_rounds_power(self):
+        """위력 단계: 위력 60 × 1.5 = 90, 위력 50 × 1.3(5325) = 65.003 → 65."""
+        technician = Boost.of(Stage.POWER, 1.5)
+        assert Modifiers(ability=(technician,)).power(60) == 90
+        assert Modifiers(field=1.3).power(50) == 65
+
+    def test_power_stage_is_not_final_stage(self):
+        """차등 단정 — 같은 1.5 라도 위력에 걸리면 기초 계산을 거쳐 값이 달라진다."""
+        power_side = Modifiers(ability=(Boost.of(Stage.POWER, 1.5),))
+        final_side = Modifiers(ability=(Boost.of(Stage.FINAL, 1.5),))
+        assert power_side.power(55) == 82  # 82.5 → 82
+        assert final_side.power(55) == 55
+
+
+class TestChainArithmetic:
+    """본가 4096 표기 산술 (ADR-034). 경계값 분석 — .5 경계와 근사값."""
+
+    @pytest.mark.parametrize(
+        ("multiplier", "expected"),
+        [(1.0, 4096), (1.5, 6144), (0.5, 2048), (1.2, 4915), (1.3, 5325), (1.33, 5448), (0.0, 0)],
+    )
+    def test_chain_value(self, multiplier, expected):
+        assert chain_value(multiplier) == expected
+
+    def test_negative_multiplier_is_rejected(self):
+        with pytest.raises(ValueError):
+            chain_value(-0.5)
+
+    @pytest.mark.parametrize(
+        ("value", "chained", "expected"),
+        [(101, 6144, 151), (103, 6144, 154), (156, 5324, 203), (100, 4096, 100)],
+    )
+    def test_modify_rounds_half_down(self, value, chained, expected):
+        """101×1.5=151.5 → 151 (정확히 .5 는 내림), 103×1.5=154.5 → 154, 156×1.2998=202.77 → 203."""
+        assert modify(value, chained) == expected
+
+    def test_chain_combines_with_rounding(self):
+        """1.5 와 2.0 은 정확히 3.0(12288), 빈 체인은 1배다."""
+        assert chain([6144, 8192]) == 12288
+        assert chain([]) == 4096
 
     def test_sixteen_rolls(self):
         rolls = Modifiers().apply(100)
@@ -180,19 +242,19 @@ class TestExplicitImmunity:
         assert result.ohko_chance == 0.0
 
     def test_zero_item_multiplier_would_not_be_enough(self, chart):
-        """왜 별도 플래그가 필요한지 — item=0 은 1을 돌려준다."""
+        """왜 별도 플래그가 필요한지 — 0배 도구 보정은 1을 돌려준다."""
         result = calculate(
             chart,
             attacker(types=(PokemonType.GROUND,)),
             defender(types=(PokemonType.ELECTRIC,)),
             move(move_type=PokemonType.GROUND),
-            item=0.0,
+            item=(Boost(Stage.FINAL, 0, 0.0),),
         )
         assert set(result.rolls) == {1}
 
     def test_modifiers_are_still_reported_when_immune(self, chart):
         result = calculate(chart, attacker(), defender(), move(), is_immune=True)
-        assert len(result.applied_modifiers) == 8
+        assert len(result.applied_modifiers) == 9
 
     def test_not_immune_by_default(self, chart):
         result = calculate(chart, attacker(), defender(), move())
@@ -217,6 +279,7 @@ class TestAppliedModifiersExposesEverything:
             "type_effectiveness",
             "weather",
             "crit",
+            "burn",
             "screen",
             "field",
             "ability",
@@ -236,9 +299,10 @@ class TestAppliedModifiersExposesEverything:
             defender(),
             move(),
             screen=0.5,
-            item=1.3,
+            item=(Boost.of(Stage.FINAL, 1.3, 5324),),
         )
         assert result.applied_modifiers["screen"] == 0.5
+        # 계산은 5324/4096 이지만 설명에는 표기값 1.3 을 싣는다.
         assert result.applied_modifiers["item"] == 1.3
 
 
@@ -391,19 +455,23 @@ class TestCrit:
         assert crit.rolls[0] > normal.rolls[0]
 
 
-class TestBurnIsStatStage:
-    """화상은 데미지 배율이 아니라 공격 실수치를 반감한다 (champions-helper).
+class TestBurnIsDamageStage:
+    """화상은 상성 다음에 데미지를 반감한다 (ADR-034 본가식, 옛 실수치 반감을 대체).
 
-    기초 계산 전에 적용되므로 floor 가 한 번 더 끼어든다.
-    데미지 단계에서 0.5 를 곱하는 것과 경계에서 값이 다르다.
+    차등 단정 — 공격 실수치를 반으로 하는 방식과 값이 다르다.
+    공격 100 / 방어 100 / 위력 100 / 자속: 기초 46 → 최저 39 → 58 → 화상 29, 최고 69 → 34.
+    공격 50 으로 계산하면 기초 24 → 30~36 이 나온다.
     """
 
-    def test_burn_halves_physical_attack(self, chart):
-        healthy = calculate(chart, attacker(attack=100), defender(), move())
+    def test_burn_halves_physical_damage(self, chart):
         burned = calculate(chart, attacker(attack=100, is_burned=True), defender(), move())
-        # 공격 100 -> 50 으로 반감된 뒤 기초 계산
-        assert burned.rolls == calculate(chart, attacker(attack=50), defender(), move()).rolls
-        assert burned.rolls[0] < healthy.rolls[0]
+        assert (burned.rolls[0], burned.rolls[-1]) == (29, 34)
+
+    def test_burn_is_not_half_attack(self, chart):
+        burned = calculate(chart, attacker(attack=100, is_burned=True), defender(), move())
+        half_attack = calculate(chart, attacker(attack=50), defender(), move())
+        assert (half_attack.rolls[0], half_attack.rolls[-1]) == (30, 36)
+        assert burned.rolls != half_attack.rolls
 
     def test_burn_does_not_affect_special_moves(self, chart):
         special = move(category=MoveCategory.SPECIAL)
@@ -411,10 +479,14 @@ class TestBurnIsStatStage:
         burned = calculate(chart, attacker(attack=100, is_burned=True), defender(), special)
         assert burned.rolls == healthy.rolls
 
-    def test_burn_is_not_in_applied_modifiers(self, chart):
-        """배율이 아니므로 보정 목록에 없다."""
+    def test_burn_is_reported(self, chart):
+        """데미지 배율이 됐으므로 보정 목록에 싣는다. 특수 기술이면 1배다."""
         result = calculate(chart, attacker(is_burned=True), defender(), move())
-        assert "burn" not in result.applied_modifiers
+        assert result.applied_modifiers["burn"] == 0.5
+        special = calculate(
+            chart, attacker(is_burned=True), defender(), move(category=MoveCategory.SPECIAL)
+        )
+        assert special.applied_modifiers["burn"] == 1.0
 
 
 class TestPhysicalSpecialSplit:

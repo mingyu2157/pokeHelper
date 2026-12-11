@@ -144,25 +144,34 @@ class TestCalibration:
         assert max(errors) < 20.0, f"최대 오차 {max(errors):.2f}%"
 
     def test_is_an_approximation_not_an_oracle(self, chart):
-        """근사라는 사실 자체를 고정한다. 정확히 일치하면 오히려 의심해야 한다."""
-        result = calculate(
-            chart,
-            Attacker(attack_stat=150, special_attack_stat=150, types=(PokemonType.GROUND,)),
-            Defender(
-                defense_stat=120,
-                special_defense_stat=120,
-                hp_stat=200,
-                types=(PokemonType.NORMAL,),
-            ),
-            MoveSpec(power=100, move_type=PokemonType.GROUND, category=MoveCategory.PHYSICAL),
-        )
-        exact = statistics.mean(result.rolls) / 200
-        estimate = estimated_damage_ratio(
-            offense_index(attack_stat=150, power=100, stab=1.5),
-            bulk_index(hp_stat=200, defense_stat=120),
-            type_effectiveness=1.0,
-        )
-        assert estimate != exact
+        """근사라는 사실 자체를 고정한다. 여러 입력에서 전부 일치하면 오히려 의심해야 한다.
+
+        한 입력만 보면 우연히 같을 수 있다 — 공격 150 / 방어 120 / HP 200 은 ADR-034 본가식에서
+        평균이 근사값과 정확히 같아졌다. 그래서 여러 입력 중 하나라도 다른지를 본다.
+        """
+        differs = []
+        for attack in (150, 151, 163, 177):
+            result = calculate(
+                chart,
+                Attacker(
+                    attack_stat=attack, special_attack_stat=attack, types=(PokemonType.GROUND,)
+                ),
+                Defender(
+                    defense_stat=120,
+                    special_defense_stat=120,
+                    hp_stat=200,
+                    types=(PokemonType.NORMAL,),
+                ),
+                MoveSpec(power=100, move_type=PokemonType.GROUND, category=MoveCategory.PHYSICAL),
+            )
+            exact = statistics.mean(result.rolls) / 200
+            estimate = estimated_damage_ratio(
+                offense_index(attack_stat=attack, power=100, stab=1.5),
+                bulk_index(hp_stat=200, defense_stat=120),
+                type_effectiveness=1.0,
+            )
+            differs.append(estimate != exact)
+        assert any(differs)
 
 
 class TestEstimatedDamage:

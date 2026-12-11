@@ -215,23 +215,25 @@ class TestSurviveFrontier:
 
 class TestKnockout:
     def test_impossible_returns_nothing(self, context, my_garchomp, slow_salamence, moves):
-        """명랑 A32 드래곤클로도 위협 −1 이면 76~90 — 메가보만다 HP 170 을 2타에 못 잡는다."""
+        """명랑 A32 드래곤클로도 위협 −1 이면 74~90 — 메가보만다 HP 170 을 2타에 못 잡는다."""
         goal = Goal("2타", GoalKind.KNOCKOUT, slow_salamence, moves.get("dragonclaw"), hits=2)
         assert requirements_for(context, my_garchomp, goal) == ()
 
     def test_minimal_points_is_a_boundary(self, context, build, moves):
         """경계값 분석 — 명랑 생명의구슬 한카리아스 지진 vs 무투자 저리더프(HP 175, 방어 140).
 
-        보정 자속 1.5 × 강철 2배 × 구슬 1.3 = 3.9 (A안, 한 번 내림).
-        - p=13: 공격 163 → 기초 floor(floor(22×100×163/140)/50)+2 = 53, 최저 floor(53×3.9×0.85)=175
-        - p=12: 공격 162 → 기초 52, 최저 floor(52×3.9×0.85)=172 < 175
+        본가식(ADR-034): 난수 → 자속 → 강철 2배 → 구슬 5324/4096, 단계마다 정수.
+        - p=19: 공격 169 → 기초 floor(floor(22×100×169/140)/50)+2 = 55,
+          최저 floor(55×0.85)=46 → 자속 69 → 138 → 구슬 179.4 → 179 ≥ 175
+        - p=18: 공격 168 → 기초 54, 최저 45 → 67.5 → 67 → 134 → 174.2 → 174 < 175
+          (A안에서는 기초 53 부터 175 가 닿아 p=13 이었다)
         """
         target = build("kingambit", "adamant", "supremeoverlord", ["ironhead"])
         goal = Goal("1타", GoalKind.KNOCKOUT, target, moves.get("earthquake"))
         me = build("garchomp", "jolly", "roughskin", ["earthquake"], item="lifeorb")
         (requirement,) = requirements_for(context, me, goal)
         points = requirement.points[StatKey.ATTACK]
-        assert points == 13
+        assert points == 19
 
         def holds(p):
             spread = EffortSpread(attack=p)
