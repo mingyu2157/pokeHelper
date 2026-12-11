@@ -28,9 +28,9 @@ export default async function BuilderPokemonPage({
         <Link href="/builder" className="text-xs text-slate-500 hover:text-slate-300">
           ← 포켓몬 다시 고르기
         </Link>
-        <h1 className="text-2xl font-bold">{defaults.name_ko ?? pokemonId} 위협 목록</h1>
+        <h1 className="text-2xl font-bold">{defaults.name_ko ?? pokemonId} 파티 빌더</h1>
         <p className="text-sm text-slate-400">
-          기본값은 메타 1위 조합입니다. 바꾸고 싶은 항목을 고친 뒤 계산하세요.
+          기본값은 메타 1위 조합입니다. 바꾸고 싶은 항목을 고친 뒤 &lsquo;위협 계산&rsquo;을 누르세요.
         </p>
       </header>
       <BuilderClient defaults={defaults} />
