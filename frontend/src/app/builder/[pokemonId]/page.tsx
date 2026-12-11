@@ -30,7 +30,9 @@ export default async function BuilderPokemonPage({
         </Link>
         <h1 className="text-2xl font-bold">{defaults.name_ko ?? pokemonId} 파티 빌더</h1>
         <p className="text-sm text-slate-400">
-          기본값은 메타 1위 조합입니다. 바꾸고 싶은 항목을 고친 뒤 &lsquo;위협 계산&rsquo;을 누르세요.
+          {defaults.has_meta
+            ? "기본값은 메타 1위 조합입니다. 바꾸고 싶은 항목을 고친 뒤 ‘약점 분석’을 누르세요."
+            : "메타 순위에 없는 포켓몬입니다. 기술을 고르고 샘플을 채운 뒤 ‘약점 분석’을 누르세요."}
         </p>
       </header>
       <BuilderClient defaults={defaults} />

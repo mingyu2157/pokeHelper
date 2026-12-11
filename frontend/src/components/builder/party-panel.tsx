@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 
 import { Attributions } from "@/components/attribution";
 import {
@@ -14,6 +14,7 @@ import {
   type Weakness,
 } from "@/lib/api/builder";
 
+import { DirectAdd } from "./direct-add";
 import {
   Assumptions,
   AttackSummary,
@@ -26,7 +27,10 @@ import {
 import { PARTY_LIMIT, useParty, type PartyMember } from "./party";
 
 /**
- * 파티 약점과 동료 후보 (ADR-029 B-3, ADR-033).
+ * 파티 약점과 채울 후보를 한 화면에 (ADR-029 B-3, ADR-033, 2026-12-12 사용자 결정).
+ *
+ * 왼쪽은 약점 요약표, 오른쪽은 채울 후보 — 우리가 추천하는 동료와 사용자가 직접 고르는
+ * 포켓몬을 나란히 둔다. 파티를 바꾸면 그 파티로 바로 다시 분석한다.
  *
  * 약점·이김/짐·교체 판정은 전부 백엔드 엔진이 만든 값을 그대로 띄운다 (CLAUDE.md 1-1).
  * 이 화면은 숫자를 만들지 않는다.
@@ -61,15 +65,22 @@ function Name({ name }: { name: string | null }) {
 export function PartyPanel({ current }: { current: PartyMember }) {
   const party = useParty();
   const [state, setState] = useState<State>({ kind: "idle" });
+  // 파티를 연달아 바꾸면 요청이 겹친다. 마지막에 보낸 요청의 응답만 화면에 둔다.
+  const latest = useRef(0);
   const inParty = party.has(current.build.pokemon_id);
 
-  async function analyze() {
-    const sent = party.members;
+  async function analyze(members: PartyMember[]) {
+    const ticket = ++latest.current;
+    if (members.length === 0) {
+      setState({ kind: "idle" });
+      return;
+    }
     setState({ kind: "loading" });
     try {
-      const data = await postParty(sent.map((member) => member.build));
-      setState({ kind: "ok", data, members: sent });
+      const data = await postParty(members.map((member) => member.build));
+      if (ticket === latest.current) setState({ kind: "ok", data, members });
     } catch (error) {
+      if (ticket !== latest.current) return;
       const message =
         error instanceof BuildRejectedError
           ? error.message
@@ -80,15 +91,45 @@ export function PartyPanel({ current }: { current: PartyMember }) {
     }
   }
 
+  function put(member: PartyMember) {
+    void analyze(party.put(member));
+  }
+
+  function remove(index: number) {
+    void analyze(party.remove(index));
+  }
+
+  const report = state.kind === "ok" ? state : null;
+
   return (
     <section className="space-y-5 rounded-xl border border-violet-900 bg-slate-900 p-5">
-      <div className="space-y-1">
-        <h2 className="text-base font-semibold text-slate-100">
-          파티 {party.members.length}/{PARTY_LIMIT}
-        </h2>
-        <p className="text-xs text-slate-500">
-          이 브라우저에만 저장됩니다. 다른 포켓몬의 빌더로 옮겨 가도 유지됩니다.
-        </p>
+      <div className="flex flex-wrap items-start justify-between gap-3">
+        <div className="space-y-1">
+          <h2 className="text-base font-semibold text-slate-100">
+            파티 {party.members.length}/{PARTY_LIMIT}
+          </h2>
+          <p className="text-xs text-slate-500">
+            이 브라우저에만 저장됩니다. 파티를 바꾸면 약점을 바로 다시 분석합니다.
+          </p>
+        </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <button
+            type="button"
+            className="rounded border border-violet-700 px-3 py-2 text-xs text-violet-200 hover:bg-violet-950 disabled:opacity-40"
+            disabled={!inParty && party.full}
+            onClick={() => put(current)}
+          >
+            {inParty ? "파티의 이 포켓몬을 지금 샘플로 바꾸기" : "지금 샘플을 파티에 넣기"}
+          </button>
+          <button
+            type="button"
+            className="rounded bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-600 disabled:opacity-40"
+            disabled={party.members.length === 0 || state.kind === "loading"}
+            onClick={() => void analyze(party.members)}
+          >
+            {state.kind === "loading" ? "분석 중…" : report ? "다시 분석" : "파티 약점 분석"}
+          </button>
+        </div>
       </div>
 
       {party.members.length === 0 ? (
@@ -105,7 +146,7 @@ export function PartyPanel({ current }: { current: PartyMember }) {
               <button
                 type="button"
                 className="text-xs text-slate-500 hover:text-rose-300"
-                onClick={() => party.remove(index)}
+                onClick={() => remove(index)}
               >
                 빼기
               </button>
@@ -114,71 +155,73 @@ export function PartyPanel({ current }: { current: PartyMember }) {
         </ol>
       )}
 
-      <div className="flex flex-wrap items-center gap-3">
-        <button
-          type="button"
-          className="rounded border border-violet-700 px-3 py-2 text-xs text-violet-200 hover:bg-violet-950 disabled:opacity-40"
-          disabled={!inParty && party.full}
-          onClick={() => party.put(current)}
-        >
-          {inParty ? "파티의 이 포켓몬을 지금 샘플로 바꾸기" : "지금 샘플을 파티에 넣기"}
-        </button>
-        <button
-          type="button"
-          className="rounded bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-600 disabled:opacity-40"
-          disabled={party.members.length === 0 || state.kind === "loading"}
-          onClick={analyze}
-        >
-          {state.kind === "loading" ? "분석 중…" : "파티 약점 분석"}
-        </button>
+      {state.kind === "error" && <p className="text-sm text-rose-400">{state.message}</p>}
+
+      <div className="grid gap-5 border-t border-slate-800 pt-4 lg:grid-cols-2">
+        <WeaknessColumn state={state} />
+        <FillColumn
+          report={report?.data ?? null}
+          loading={state.kind === "loading"}
+          full={party.full}
+          has={party.has}
+          onAdd={put}
+        />
       </div>
 
-      {state.kind === "error" && <p className="text-sm text-rose-400">{state.message}</p>}
-      {state.kind === "ok" && (
-        <Report
-          data={state.data}
-          members={state.members}
-          canAdd={(mate) => party.has(mate.pokemon_id) || !party.full}
-          onAdd={(mate) =>
-            party.put({ build: mate.build, name: mate.name_ko, summary: sampleText(mate.sample) })
-          }
-        />
+      {report && (
+        <>
+          <Assumptions items={report.data.assumptions} />
+          <Attributions
+            attributions={report.data.attributions}
+            collectedAt={report.data.snapshot.collected_at}
+            className="border-t border-slate-800 pt-4"
+          />
+        </>
       )}
     </section>
   );
 }
 
-function Report({
-  data,
-  members,
-  canAdd,
-  onAdd,
-}: {
-  data: PartyReport;
-  members: PartyMember[];
-  canAdd: (mate: Teammate) => boolean;
-  onAdd: (mate: Teammate) => void;
-}) {
-  const names = new Map(data.weaknesses.map((w) => [w.pokemon_id, w.name_ko]));
+// ---------------------------------------------------------------------------
+// 왼쪽 — 약점 요약표
+// ---------------------------------------------------------------------------
+
+function WeaknessColumn({ state }: { state: State }) {
+  if (state.kind !== "ok") {
+    return (
+      <div className="space-y-2">
+        <h3 className="text-base font-semibold text-slate-100">약점</h3>
+        <p className="text-xs text-slate-500">
+          {state.kind === "loading"
+            ? "분석 중…"
+            : "파티에 포켓몬을 넣으면 메타 상위 포켓몬 중 약점을 찾습니다."}
+        </p>
+      </div>
+    );
+  }
+  const { data, members } = state;
   const targets = new Set(data.targets);
   return (
-    <div className="space-y-5 border-t border-slate-800 pt-4">
-      <div className="space-y-2">
-        <h3 className="text-base font-semibold text-slate-100">
-          약점 {data.weaknesses.length}종{" "}
-          <span className="text-xs font-normal text-slate-500">
-            (메타 상위 {data.opponents_checked}종 중)
-          </span>
-        </h3>
-        {data.weaknesses.length === 0 ? (
-          <p className="text-xs text-slate-400">
-            메타 상위 {data.opponents_checked}종 모두 확실히 이기는 파티원이 있고, 2타 안에 잡는
-            파티원이 있습니다.
+    <div className="space-y-2">
+      <h3 className="text-base font-semibold text-slate-100">
+        약점 {data.weaknesses.length}종{" "}
+        <span className="text-xs font-normal text-slate-500">
+          (메타 상위 {data.opponents_checked}종 중)
+        </span>
+      </h3>
+      {data.weaknesses.length === 0 ? (
+        <p className="text-xs text-slate-400">
+          메타 상위 {data.opponents_checked}종 모두 확실히 이기는 파티원이 있고, 2타 안에 잡는
+          파티원이 있습니다.
+        </p>
+      ) : (
+        <>
+          <p className="text-xs text-slate-500">
+            ★ 는 오른쪽 추천 동료가 받아주려는 약점입니다. 줄을 누르면 파티원별 판정이 펼쳐집니다.
           </p>
-        ) : (
-          <ol className="space-y-2">
+          <ol className="divide-y divide-slate-800 rounded-lg border border-slate-800">
             {data.weaknesses.map((weakness) => (
-              <WeaknessCard
+              <WeaknessRow
                 key={weakness.pokemon_id}
                 weakness={weakness}
                 members={members}
@@ -186,51 +229,13 @@ function Report({
               />
             ))}
           </ol>
-        )}
-      </div>
-
-      {data.targets.length > 0 && (
-        <div className="space-y-2">
-          <h3 className="text-base font-semibold text-slate-100">
-            동료 후보 {data.teammates.length}종
-          </h3>
-          <p className="text-xs text-slate-500">
-            ★ 표시한 약점 {data.targets.length}종을 첫 턴 대면이나 교체로 이기는 수가 많은 순입니다.
-          </p>
-          {data.teammates.length === 0 ? (
-            <p className="text-xs text-slate-400">
-              {members.length >= PARTY_LIMIT
-                ? "파티가 꽉 차 동료 후보를 찾지 않았습니다."
-                : "약점을 하나라도 받아주는 동료 후보가 메타 상위에 없습니다."}
-            </p>
-          ) : (
-            <ol className="space-y-3">
-              {data.teammates.map((mate) => (
-                <TeammateCard
-                  key={mate.pokemon_id}
-                  mate={mate}
-                  names={names}
-                  total={data.targets.length}
-                  canAdd={canAdd(mate)}
-                  onAdd={() => onAdd(mate)}
-                />
-              ))}
-            </ol>
-          )}
-        </div>
+        </>
       )}
-
-      <Assumptions items={data.assumptions} />
-      <Attributions
-        attributions={data.attributions}
-        collectedAt={data.snapshot.collected_at}
-        className="border-t border-slate-800 pt-4"
-      />
     </div>
   );
 }
 
-function WeaknessCard({
+function WeaknessRow({
   weakness,
   members,
   target,
@@ -240,41 +245,45 @@ function WeaknessCard({
   target: boolean;
 }) {
   return (
-    <li className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/60 p-4 text-sm">
-      <div className="flex flex-wrap items-baseline gap-2 text-sm">
-        {target && <span className="text-violet-300">★</span>}
-        <span className="font-semibold">
-          <Name name={weakness.name_ko} />
-        </span>
-        <span className="text-xs text-slate-500">메타 {weakness.rank ?? "-"}위</span>
-        {weakness.face && (
-          <span className="rounded bg-rose-950 px-1.5 text-xs text-rose-300">대면 약점</span>
-        )}
-        {weakness.wall && (
-          <span className="rounded bg-amber-950 px-1.5 text-xs text-amber-300">돌파 약점</span>
-        )}
-      </div>
-      <p className="text-slate-500">
-        대표 샘플: <SampleView sample={weakness.sample} />
-      </p>
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm">
-          <thead>
-            <tr className="border-b border-slate-800 text-left text-xs text-slate-500">
-              <th className="py-1 font-normal">파티원</th>
-              <th className="py-1 font-normal">판정</th>
-              <th className="py-1 font-normal">순서</th>
-              <th className="py-1 font-normal">내 가장 빠른 확정타</th>
-              <th className="py-1 font-normal">상대 가장 빠른 확정타</th>
-            </tr>
-          </thead>
-          <tbody>
-            {weakness.checks.map((check) => (
-              <MemberRow key={check.member} check={check} member={members[check.member]} />
-            ))}
-          </tbody>
-        </table>
-      </div>
+    <li className="text-sm">
+      <details>
+        <summary className="flex cursor-pointer flex-wrap items-baseline gap-2 px-3 py-2 hover:bg-slate-900">
+          <span className="w-3 text-violet-300">{target ? "★" : ""}</span>
+          <span className="font-semibold">
+            <Name name={weakness.name_ko} />
+          </span>
+          <span className="text-xs text-slate-500">메타 {weakness.rank ?? "-"}위</span>
+          {weakness.face && (
+            <span className="rounded bg-rose-950 px-1.5 text-xs text-rose-300">대면 약점</span>
+          )}
+          {weakness.wall && (
+            <span className="rounded bg-amber-950 px-1.5 text-xs text-amber-300">돌파 약점</span>
+          )}
+        </summary>
+        <div className="space-y-2 px-3 pb-3">
+          <p className="text-xs text-slate-500">
+            대표 샘플: <SampleView sample={weakness.sample} />
+          </p>
+          <div className="overflow-x-auto">
+            <table className="w-full text-sm">
+              <thead>
+                <tr className="border-b border-slate-800 text-left text-xs text-slate-500">
+                  <th className="py-1 font-normal">파티원</th>
+                  <th className="py-1 font-normal">판정</th>
+                  <th className="py-1 font-normal">순서</th>
+                  <th className="py-1 font-normal">내 가장 빠른 확정타</th>
+                  <th className="py-1 font-normal">상대 가장 빠른 확정타</th>
+                </tr>
+              </thead>
+              <tbody>
+                {weakness.checks.map((check) => (
+                  <MemberRow key={check.member} check={check} member={members[check.member]} />
+                ))}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </details>
     </li>
   );
 }
@@ -300,23 +309,120 @@ function MemberRow({ check, member }: { check: MemberCheck; member: PartyMember 
   );
 }
 
+// ---------------------------------------------------------------------------
+// 오른쪽 — 채울 후보 (추천 동료 + 직접 고르기)
+// ---------------------------------------------------------------------------
+
+function FillColumn({
+  report,
+  loading,
+  full,
+  has,
+  onAdd,
+}: {
+  report: PartyReport | null;
+  loading: boolean;
+  full: boolean;
+  has: (pokemonId: string) => boolean;
+  onAdd: (member: PartyMember) => void;
+}) {
+  if (full) {
+    return (
+      <div className="space-y-2">
+        <h3 className="text-base font-semibold text-slate-100">채울 후보</h3>
+        <p className="text-xs text-slate-400">
+          파티가 {PARTY_LIMIT}마리로 꽉 찼습니다. 바꾸려면 위 파티 목록에서 먼저 빼세요.
+        </p>
+      </div>
+    );
+  }
+  return (
+    <div className="space-y-5">
+      <div className="space-y-2">
+        <h3 className="text-base font-semibold text-slate-100">추천 동료</h3>
+        <RecommendedList report={report} loading={loading} has={has} onAdd={onAdd} />
+      </div>
+      <div className="space-y-2 border-t border-slate-800 pt-4">
+        <h3 className="text-base font-semibold text-slate-100">직접 고르기</h3>
+        <p className="text-xs text-slate-500">
+          메타 순위에 없는 포켓몬도 고를 수 있습니다. 샘플을 짠 뒤 파티에 넣으면 약점을 다시
+          분석합니다.
+        </p>
+        <DirectAdd has={has} onAdd={onAdd} />
+      </div>
+    </div>
+  );
+}
+
+function RecommendedList({
+  report,
+  loading,
+  has,
+  onAdd,
+}: {
+  report: PartyReport | null;
+  loading: boolean;
+  has: (pokemonId: string) => boolean;
+  onAdd: (member: PartyMember) => void;
+}) {
+  if (report === null) {
+    return (
+      <p className="text-xs text-slate-500">
+        {loading ? "분석 중…" : "약점을 분석하면 그 약점을 받아주는 동료를 추천합니다."}
+      </p>
+    );
+  }
+  if (report.targets.length === 0) {
+    return <p className="text-xs text-slate-400">받아줄 약점이 없어 추천하지 않았습니다.</p>;
+  }
+  if (report.teammates.length === 0) {
+    return (
+      <p className="text-xs text-slate-400">
+        약점을 하나라도 받아주는 동료 후보가 메타 상위에 없습니다. 아래에서 직접 골라 보세요.
+      </p>
+    );
+  }
+  const names = new Map(report.weaknesses.map((w) => [w.pokemon_id, w.name_ko]));
+  return (
+    <>
+      <p className="text-xs text-slate-500">
+        ★ 약점 {report.targets.length}종을 첫 턴 대면이나 교체로 이기는 수가 많은 순입니다.
+      </p>
+      <ol className="space-y-2">
+        {report.teammates.map((mate) => (
+          <TeammateCard
+            key={mate.pokemon_id}
+            mate={mate}
+            names={names}
+            total={report.targets.length}
+            replacing={has(mate.pokemon_id)}
+            onAdd={() =>
+              onAdd({ build: mate.build, name: mate.name_ko, summary: sampleText(mate.sample) })
+            }
+          />
+        ))}
+      </ol>
+    </>
+  );
+}
+
 function TeammateCard({
   mate,
   names,
   total,
-  canAdd,
+  replacing,
   onAdd,
 }: {
   mate: Teammate;
   names: Map<string, string | null>;
   total: number;
-  canAdd: boolean;
+  replacing: boolean;
   onAdd: () => void;
 }) {
   return (
-    <li className="space-y-3 rounded-lg border border-slate-800 bg-slate-900/60 p-4 text-sm">
+    <li className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="flex flex-wrap items-baseline gap-2 text-sm">
+        <div className="flex flex-wrap items-baseline gap-2">
           <span className="font-semibold">
             <Name name={mate.name_ko} />
           </span>
@@ -327,21 +433,25 @@ function TeammateCard({
         </div>
         <button
           type="button"
-          className="rounded border border-violet-700 px-2 py-1 text-violet-200 hover:bg-violet-950 disabled:opacity-40"
-          disabled={!canAdd}
+          className="rounded border border-violet-700 px-2 py-1 text-xs text-violet-200 hover:bg-violet-950"
           onClick={onAdd}
         >
-          파티에 넣기
+          {replacing ? "이 샘플로 바꾸기" : "파티에 넣기"}
         </button>
       </div>
-      <p className="text-slate-500">
+      <p className="text-xs text-slate-500">
         샘플: <SampleView sample={mate.sample} />
       </p>
-      <ul className="grid gap-2 md:grid-cols-2">
-        {mate.covers.map((cover) => (
-          <CoverRow key={cover.weakness} cover={cover} name={names.get(cover.weakness) ?? null} />
-        ))}
-      </ul>
+      <details>
+        <summary className="cursor-pointer text-xs text-slate-400 hover:text-slate-200">
+          약점별 판정 자세히
+        </summary>
+        <ul className="mt-2 grid gap-2">
+          {mate.covers.map((cover) => (
+            <CoverRow key={cover.weakness} cover={cover} name={names.get(cover.weakness) ?? null} />
+          ))}
+        </ul>
+      </details>
     </li>
   );
 }
@@ -367,16 +477,15 @@ function CoverRow({ cover, name }: { cover: Cover; name: string | null }) {
       <div className="flex flex-wrap items-center gap-2">
         <span className="w-10 text-xs text-slate-500">교체</span>
         <OutcomeBadge outcome={cover.switch_in} />
-        <span className="text-xs text-slate-400">
-          남은 체력 {cover.remaining_percent}%
-        </span>
+        <span className="text-xs text-slate-400">남은 체력 {cover.remaining_percent}%</span>
       </div>
       <p className="pl-12 text-slate-400">
         받는 기술 <AttackSummary attack={cover.hit} />
         {cover.remaining_percent > 0 && (
           <>
             <br />
-            다음 턴 <span className={ORDER_STYLE[cover.duel_order]}>{ORDER_TEXT[cover.duel_order]}</span>{" "}
+            다음 턴{" "}
+            <span className={ORDER_STYLE[cover.duel_order]}>{ORDER_TEXT[cover.duel_order]}</span>{" "}
             · 내 <AttackSummary attack={cover.duel_mine} />
             <br />
             상대 <AttackSummary attack={cover.duel_theirs} />{" "}

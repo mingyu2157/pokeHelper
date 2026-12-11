@@ -7,6 +7,7 @@ import { API_BASE_URL, SERVER_API_BASE_URL } from "./config";
 export type BuildIn = components["schemas"]["BuildIn"];
 export type SpreadIn = components["schemas"]["SpreadIn"];
 export type BuildDefault = components["schemas"]["BuildDefaultOut"];
+export type PokemonChoice = components["schemas"]["PokemonChoiceOut"];
 export type Choice = components["schemas"]["ChoiceOut"];
 export type NatureChoice = components["schemas"]["NatureChoiceOut"];
 export type MoveChoice = components["schemas"]["MoveChoiceOut"];
@@ -41,13 +42,40 @@ export class BuilderUnavailableError extends Error {}
 export class BuildRejectedError extends Error {}
 
 /** 서버 컴포넌트에서 호출한다 — 컨테이너 안 주소를 쓴다 (config.ts 머리말). */
-export async function fetchBuildDefault(pokemonId: string): Promise<BuildDefault> {
+export function fetchBuildDefault(pokemonId: string): Promise<BuildDefault> {
+  return getBuildDefault(SERVER_API_BASE_URL, pokemonId);
+}
+
+/** 브라우저에서 호출한다 — 파티에 직접 추가할 포켓몬의 기본값. */
+export function fetchBuildDefaultInBrowser(pokemonId: string): Promise<BuildDefault> {
+  return getBuildDefault(API_BASE_URL, pokemonId);
+}
+
+/**
+ * 고를 수 있는 포켓몬 전부 (마스터 시드). 메타 순위에 없는 포켓몬도 들어 있다.
+ * `server` 면 컨테이너 안 주소로, 아니면 브라우저 주소로 부른다.
+ */
+export async function fetchPokemonChoices({
+  server,
+}: {
+  server: boolean;
+}): Promise<PokemonChoice[]> {
+  const base = server ? SERVER_API_BASE_URL : API_BASE_URL;
+  const response = await fetch(`${base}/api/v1/builder/pokemon`, { cache: "no-store" });
+  if (!response.ok) {
+    throw new Error(`HTTP ${response.status}`);
+  }
+  const data = (await response.json()) as components["schemas"]["PokemonListOut"];
+  return data.pokemon;
+}
+
+async function getBuildDefault(base: string, pokemonId: string): Promise<BuildDefault> {
   const response = await fetch(
-    `${SERVER_API_BASE_URL}/api/v1/builder/defaults/${encodeURIComponent(pokemonId)}`,
+    `${base}/api/v1/builder/defaults/${encodeURIComponent(pokemonId)}`,
     { cache: "no-store" },
   );
-  // 404: 활성 스냅샷에 없음 / 422: 시드에 없는 id 이거나 배틀 전용 폼(메가 등).
-  // 어느 쪽이든 이 주소로는 빌더를 열 수 없으므로 페이지는 404 로 처리한다.
+  // 404: 활성 스냅샷이 없음 / 422: 시드에 없는 id 이거나 배틀 전용 폼(메가 등).
+  // 어느 쪽이든 이 주소로는 빌더를 열 수 없다. 메타 순위에 없는 것만으로는 막지 않는다.
   if (response.status === 404 || response.status === 422) {
     throw new BuilderUnavailableError(`빌더를 열 수 없는 포켓몬이다 (HTTP ${response.status})`);
   }
