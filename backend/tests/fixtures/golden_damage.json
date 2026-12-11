@@ -3,20 +3,213 @@
     "purpose": "실제 게임 또는 검증된 계산기와 대조한 데미지 케이스를 쌓는다.",
     "rules": [
       "케이스가 깨지면 기대값을 수정하지 않는다. 엔진을 고친다. (CLAUDE.md 6장)",
-      "보정이 하나뿐인 케이스는 ADR-003 의 A/B 안이 같은 값을 내므로 검증 가치가 없다.",
-      "자속 + 약점 + 급소처럼 배율이 3개 이상 겹치는 경계 케이스를 우선 수집한다.",
-      "source 는 어디서 얻은 값인지 적는다: in-game(실측) / calculator(계산기 대조)."
+      "보정 체인은 ADR-034 의 본가식이다. 스마트누오 결과를 기준으로 삼는다 (2026-12-11 사용자 결정).",
+      "보정이 하나뿐인 케이스는 체인 순서를 검증하지 못한다. 배율이 여러 개 겹치는 경계 케이스를 우선 수집한다.",
+      "source 는 어디서 얻은 값인지 적는다: in-game(실측) / calculator(계산기 대조). calculator 면 calculator 에 이름을 적는다.",
+      "rolls 는 계산기 화면의 16개 값을 그대로 옮긴다. 최소·최대만 옮기지 않는다."
     ],
     "schema": {
       "name": "케이스 설명",
       "source": "in-game | calculator",
+      "calculator": "계산기 이름 (source 가 calculator 일 때)",
       "recorded_at": "YYYY-MM-DD",
-      "attacker": {"attack_stat": "int", "special_attack_stat": "int", "types": ["type id"]},
-      "defender": {"defense_stat": "int", "special_defense_stat": "int", "hp_stat": "int", "types": ["type id"]},
-      "move": {"power": "int", "move_type": "type id", "category": "PHYSICAL | SPECIAL | STATUS"},
-      "conditions": {"weather": "CLEAR|SUN|RAIN|SAND|SNOW", "is_critical": "bool", "is_burned": "bool", "screen": "float", "field": "float", "ability": "float", "item": "float"},
-      "expected": {"min_roll": "int", "max_roll": "int"}
+      "attacker": {
+        "attack_stat": "int",
+        "special_attack_stat": "int",
+        "types": [
+          "type id"
+        ],
+        "stat_multiplier": "float, 실수치 단계 배율 (구애안경 1.5 등). 생략하면 1.0",
+        "is_burned": "bool"
+      },
+      "defender": {
+        "defense_stat": "int",
+        "special_defense_stat": "int",
+        "hp_stat": "int",
+        "types": [
+          "type id"
+        ]
+      },
+      "move": {
+        "power": "int",
+        "move_type": "type id",
+        "category": "PHYSICAL | SPECIAL"
+      },
+      "conditions": {
+        "weather": "CLEAR|SUN|RAIN|SAND|SNOW",
+        "is_critical": "bool",
+        "screen": "float",
+        "field": "float",
+        "item": "도구 id 목록 (공격 측 → 방어 측 순서). items.json 의 단계·4096 값을 쓴다"
+      },
+      "expected": {
+        "rolls": [
+          "int × 16"
+        ],
+        "ko_summary": "계산기 판정 문구"
+      }
     }
   },
-  "cases": []
+  "cases": [
+    {
+      "name": "라티오스 구애안경 용성군 → 하마돈 H32 (특수공격 200 × 1.5 = 300)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-11",
+      "attacker": {
+        "attack_stat": 1,
+        "special_attack_stat": 200,
+        "types": [
+          "dragon",
+          "psychic"
+        ],
+        "stat_multiplier": 1.5
+      },
+      "defender": {
+        "defense_stat": 1,
+        "special_defense_stat": 92,
+        "hp_stat": 215,
+        "types": [
+          "ground"
+        ]
+      },
+      "move": {
+        "power": 130,
+        "move_type": "dragon",
+        "category": "SPECIAL"
+      },
+      "conditions": {
+        "item": []
+      },
+      "expected": {
+        "rolls": [
+          238,
+          241,
+          244,
+          247,
+          250,
+          253,
+          256,
+          258,
+          261,
+          264,
+          267,
+          270,
+          273,
+          276,
+          279,
+          282
+        ],
+        "ko_summary": "확정 1타"
+      }
+    },
+    {
+      "name": "개굴닌자 조심 C32 생명의구슬 악의파동 → 메가메타그로스 H2",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-11",
+      "attacker": {
+        "attack_stat": 1,
+        "special_attack_stat": 170,
+        "types": [
+          "water",
+          "dark"
+        ]
+      },
+      "defender": {
+        "defense_stat": 1,
+        "special_defense_stat": 130,
+        "hp_stat": 157,
+        "types": [
+          "steel",
+          "psychic"
+        ]
+      },
+      "move": {
+        "power": 80,
+        "move_type": "dark",
+        "category": "SPECIAL"
+      },
+      "conditions": {
+        "item": [
+          "lifeorb"
+        ]
+      },
+      "expected": {
+        "rolls": [
+          156,
+          159,
+          159,
+          164,
+          164,
+          166,
+          166,
+          172,
+          172,
+          174,
+          174,
+          179,
+          179,
+          182,
+          182,
+          187
+        ],
+        "ko_summary": "난수 1타 (93.8%)"
+      }
+    },
+    {
+      "name": "특수공격 225 생명의구슬 악의파동 → 메가메타그로스 H2 (스마트누오 '개굴닌자 (지우)' 폼 — 챔피언스엔 없는 폼이지만 체인 검증에는 유효)",
+      "source": "calculator",
+      "calculator": "스마트누오",
+      "recorded_at": "2026-12-11",
+      "attacker": {
+        "attack_stat": 1,
+        "special_attack_stat": 225,
+        "types": [
+          "water",
+          "dark"
+        ]
+      },
+      "defender": {
+        "defense_stat": 1,
+        "special_defense_stat": 130,
+        "hp_stat": 157,
+        "types": [
+          "steel",
+          "psychic"
+        ]
+      },
+      "move": {
+        "power": 80,
+        "move_type": "dark",
+        "category": "SPECIAL"
+      },
+      "conditions": {
+        "item": [
+          "lifeorb"
+        ]
+      },
+      "expected": {
+        "rolls": [
+          203,
+          205,
+          205,
+          211,
+          213,
+          213,
+          218,
+          221,
+          221,
+          226,
+          226,
+          229,
+          234,
+          234,
+          237,
+          242
+        ],
+        "ko_summary": "확정 1타"
+      }
+    }
+  ]
 }

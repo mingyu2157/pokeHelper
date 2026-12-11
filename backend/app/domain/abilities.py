@@ -17,7 +17,7 @@
    발동하므로 **느린 쪽의 날씨**가 남는다(ADR-030). 메가진화는 등장 뒤에 일어나므로
    메가진화로 얻은 날씨·위협은 등장 특성보다 뒤에 발동한다.
 2. `resolve_attack()` — 그 상태에서 기술 하나를 쓸 때 특성이 바꾸는 값.
-   결과는 `damage.calculate()` 에 넘길 재료이고, 곱셈은 여기서 하지 않는다 (ADR-003, ADR-007).
+   결과는 `damage.calculate()` 에 넘길 재료이고, 곱셈은 여기서 하지 않는다 (ADR-007, ADR-034).
 """
 
 from __future__ import annotations
@@ -29,7 +29,14 @@ from enum import Enum
 from typing import Any, Final
 
 from app.domain.constants import MAX_RANK_STAGE, MIN_RANK_STAGE
-from app.domain.damage import STAB_MULTIPLIER, Weather, weather_defense_multiplier
+from app.domain.damage import (
+    STAB_MULTIPLIER,
+    Boost,
+    Stage,
+    Weather,
+    nominal,
+    weather_defense_multiplier,
+)
 from app.domain.exceptions import UnknownAbility, UnknownAbilityEffect, UnknownPokemonType
 from app.domain.models import MoveCategory, MoveSpec
 from app.domain.movedex import MoveEntry
@@ -96,10 +103,14 @@ class AbilityScene(Enum):
 
 
 class EffectLayer(Enum):
-    """ADR-007 의 적용 지점. STAT 은 기초 계산 전 실수치, DAMAGE 는 `Modifiers.ability`."""
+    """배율의 적용 지점 (ADR-007, ADR-034).
+
+    STAT 은 기초 계산 전 실수치, POWER 는 기술 위력, FINAL 은 최종 데미지다.
+    """
 
     STAT = "stat"
-    DAMAGE = "damage"
+    POWER = "power"
+    FINAL = "final"
 
 
 class Terrain(Enum):
@@ -142,7 +153,7 @@ class AbilityEffect:
     name_en: str
     kind: AbilityEffectKind
     scene: AbilityScene = AbilityScene.ALWAYS
-    layer: EffectLayer = EffectLayer.DAMAGE
+    layer: EffectLayer = EffectLayer.FINAL
     multiplier: float = NEUTRAL
     move_type: PokemonType | None = None
     from_type: PokemonType | None = None
@@ -257,7 +268,7 @@ def _parse_effect(key: str, entry: Mapping[str, Any]) -> AbilityEffect:
         name_en=str(entry.get("name_en", key)),
         kind=_parse_enum(AbilityEffectKind, key, entry["kind"]),
         scene=_parse_enum(AbilityScene, key, entry.get("scene", "ALWAYS")),
-        layer=_parse_enum(EffectLayer, key, entry.get("layer", "damage")),
+        layer=_parse_enum(EffectLayer, key, entry.get("layer", "final")),
         multiplier=float(entry.get("multiplier", NEUTRAL)),
         move_type=_parse_type(entry.get("move_type")),
         from_type=_parse_type(entry.get("from_type")),
@@ -579,9 +590,10 @@ class AttackEffects:
     """특성·날씨·필드가 이 공격에 주는 영향. `damage.calculate()` 의 재료다.
 
     - `attack_multiplier` / `defense_multiplier` 는 **실수치 단계** — 호출자가
-      `stats.apply_stat_multiplier()` 로 내림해서 실수치에 반영한다 (ADR-007).
-    - `ability` / `field` 는 데미지 배율 — 그대로
-      `calculate(ability=, field_multiplier=)` 에 넘긴다.
+      `stats.apply_stat_multiplier()` 로 실수치에 반영한다 (ADR-007).
+    - `boosts` / `field` 는 데미지 배율 — 그대로
+      `calculate(ability=, field_multiplier=)` 에 넘긴다. `boosts` 는 배율마다 위력·최종
+      단계를 갖는다 (ADR-034). `ability` 는 그 표기값 곱으로, 설명·테스트용이다.
     - `ignore_*_ranks` 는 천진. 호출자가 랭크를 빼고 실수치를 만든다.
     - `ko_guard` / `first_hit_block` 은 배율이 아니다. 확정타 판정에서 호출자가 다룬다.
     """
@@ -590,7 +602,7 @@ class AttackEffects:
     stab: float
     attack_multiplier: float
     defense_multiplier: float
-    ability: float
+    boosts: tuple[Boost, ...]
     field: float
     weather: Weather
     is_immune: bool
@@ -601,6 +613,17 @@ class AttackEffects:
     first_hit_block: bool
     applied: tuple[str, ...]
     unmodeled: tuple[str, ...]
+
+    @property
+    def ability(self) -> float:
+        """특성 데미지 배율의 표기값 곱. 계산에는 `boosts` 를 쓴다."""
+        return nominal(self.boosts)
+
+
+_STAGE_BY_LAYER: Final[Mapping[EffectLayer, Stage]] = {
+    EffectLayer.POWER: Stage.POWER,
+    EffectLayer.FINAL: Stage.FINAL,
+}
 
 
 def is_active(effect: AbilityEffect, *, entry_effects: bool, active_later: frozenset[str]) -> bool:
@@ -644,14 +667,14 @@ def resolve_attack(
     applied: list[str] = []
     unmodeled = [e.ability_id for e in (atk, dfn) if e.kind is AbilityEffectKind.UNMODELED]
     attack_multiplier = NEUTRAL
-    damage_multiplier = NEUTRAL
+    boosts: list[Boost] = []
 
     def add(effect: AbilityEffect) -> None:
-        nonlocal attack_multiplier, damage_multiplier
+        nonlocal attack_multiplier
         if effect.layer is EffectLayer.STAT:
             attack_multiplier *= effect.multiplier
         else:
-            damage_multiplier *= effect.multiplier
+            boosts.append(Boost.of(_STAGE_BY_LAYER[effect.layer], effect.multiplier))
         applied.append(effect.ability_id)
 
     # 타입 변경이 자속·상성·무효보다 먼저다 — 스카이스킨의 노말 기술은 비행 기술로 계산한다.
@@ -740,7 +763,7 @@ def resolve_attack(
         attack_multiplier=attack_multiplier,
         # 날씨의 방어 보정은 필드 날씨를 따른다 — 메가솔라는 자기 기술에만 걸린다.
         defense_multiplier=weather_defense_multiplier(weather, defender.types, spec.category),
-        ability=damage_multiplier,
+        boosts=tuple(boosts),
         field=terrain_multiplier(
             catalog,
             terrain,

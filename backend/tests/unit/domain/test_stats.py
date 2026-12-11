@@ -300,13 +300,22 @@ class TestRankStage:
 
 
 class TestApplyStatMultiplier:
-    """특성·날씨의 실수치 배율 (ADR-007 실수치 단계). 곱한 뒤 내림한다."""
+    """특성·날씨·도구의 실수치 배율 (ADR-007 실수치 단계).
+
+    경계값 분석 — 4096 분의 n 으로 곱하고 반올림하되 정확히 .5 는 내린다 (ADR-034).
+    """
 
     @pytest.mark.parametrize(
         ("stat", "multiplier", "expected"),
-        [(100, 2.0, 200), (101, 1.5, 151), (150, 1.3, 195), (151, 1.33, 200)],
+        [
+            (100, 2.0, 200),
+            (101, 1.5, 151),  # 151.5 — 정확히 .5 는 내린다
+            (150, 1.3, 195),  # 150 × 5325/4096 = 195.007
+            (151, 1.33, 201),  # 151 × 5448/4096 = 200.84 — 내림이면 200
+            (202, 1.3, 263),  # 202 × 5325/4096 = 262.61 — 내림이면 262
+        ],
     )
-    def test_floor_after_multiply(self, stat, multiplier, expected):
+    def test_rounds_half_down_after_multiply(self, stat, multiplier, expected):
         assert apply_stat_multiplier(stat, multiplier) == expected
 
     def test_never_below_one(self):

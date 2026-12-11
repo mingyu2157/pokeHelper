@@ -16,7 +16,7 @@
 교체로 들어오는 장면(`evaluate_switch_in`)은 따로 계산한다 (ADR-029 B-3).
 
 곱셈은 여기서 하지 않는다. 실수치 단계 보정은 `stats`, 데미지 배율은 `damage.calculate()` 가
-맡는다 (ADR-003, ADR-007). 이 모듈은 재료를 모아 넘기고 결과를 묶는다.
+맡는다 (ADR-007, ADR-034). 이 모듈은 재료를 모아 넘기고 결과를 묶는다.
 """
 
 from __future__ import annotations
@@ -49,9 +49,9 @@ from app.domain.effort import EffortSpread
 from app.domain.items import (
     ItemEffect,
     ItemEffectKind,
-    defensive_multiplier,
+    defensive_boosts,
     grants_immunity,
-    offensive_multiplier,
+    offensive_boosts,
     stat_multiplier,
 )
 from app.domain.models import Attacker, Defender, MoveCategory
@@ -409,9 +409,9 @@ def _attack(
     spec = first_effects.move
     hp = actual_stat(d_form, d_build.spread, d_build.nature, StatKey.HP)
     type_effect = effectiveness(context.chart, spec.move_type, d_form.types)
-    item_multiplier = offensive_multiplier(
-        a_build.item, spec.move_type, type_effect
-    ) * defensive_multiplier(d_build.item, spec.move_type, type_effect)
+    item_boosts = offensive_boosts(a_build.item, spec.move_type, type_effect) + defensive_boosts(
+        d_build.item, spec.move_type, type_effect
+    )
     immune = first_effects.is_immune or grants_immunity(d_build.item, spec.move_type)
 
     def rolls(effects: AttackEffects) -> tuple[int, ...]:
@@ -420,7 +420,7 @@ def _attack(
         attack = actual_stat(a_form, a_build.spread, a_build.nature, offensive_key)
         if not effects.ignore_attacker_ranks:
             attack = apply_rank_stage(attack, turn.stage(attacker_index, offensive_key))
-        # 특성·날씨·도구의 실수치 배율은 한 곱으로 모아 한 번 내림한다 (items.STAT).
+        # 특성·날씨·도구의 실수치 배율은 한 곱으로 모아 한 번 반올림한다 (items.STAT).
         attack_multiplier = effects.attack_multiplier * stat_multiplier(a_build.item, offensive_key)
         if attack_multiplier != NEUTRAL:
             attack = apply_stat_multiplier(attack, attack_multiplier)
@@ -445,8 +445,8 @@ def _attack(
             weather=effects.weather,
             is_immune=immune,
             field_multiplier=effects.field,
-            ability=effects.ability,
-            item=item_multiplier,
+            ability=effects.boosts,
+            item=item_boosts,
             stab=effects.stab,
         )
         return result.rolls

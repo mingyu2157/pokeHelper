@@ -174,8 +174,9 @@ class TestParsing:
             AbilityCatalog.from_mapping({"x": {"kind": "ENTRY_WEATHER", "weather": "fog"}}, {})
 
     def test_unknown_layer_raises(self):
+        """부정 테스트 — ADR-034 로 없어진 옛 이름 damage 는 power / final 중 하나로 적어야 한다."""
         with pytest.raises(UnknownAbilityEffect):
-            AbilityCatalog.from_mapping({"x": {"kind": "STAT_BOOST", "layer": "final"}}, {})
+            AbilityCatalog.from_mapping({"x": {"kind": "STAT_BOOST", "layer": "damage"}}, {})
 
     def test_unknown_ability_id_is_not_treated_as_no_effect(self, catalog):
         with pytest.raises(UnknownAbility):

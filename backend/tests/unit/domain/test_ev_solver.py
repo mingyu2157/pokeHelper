@@ -187,7 +187,8 @@ class TestSurvive:
         result = solve(chart, catalog, target(), [constraint])
         assert isinstance(result, Solution)
         # 총 투자가 최소인 배분이어야 한다. HP 우선은 동점일 때만 적용된다.
-        assert result.spread.total == 36
+        # 본가식(ADR-034) 전수 탐색 최소: HP 2 + 방어 32 = 34 (A안에서는 36 이었다).
+        assert result.spread.total == 34
 
     def test_already_survives_needs_nothing(self, chart):
         constraint = SurviveConstraint(
@@ -368,14 +369,14 @@ class TestOptionsRespectBudget:
 
     @pytest.fixture
     def three_costly(self):
-        # 추월 9 / 확정1타 32 / 버티기 36 = 77 > 66
-        # 뒤의 둘만 골라도 32 + 36 = 68 로 예산을 넘는다.
+        # 추월 9 / 확정1타 32 / 버티기 40 = 81 > 66 (본가식, ADR-034)
+        # 뒤의 둘만 골라도 32 + 40 = 72 로 예산을 넘는다.
         return [
             OutspeedConstraint("추월 130", 130),
-            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=104), move=physical()),
+            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=103), move=physical()),
             SurviveConstraint(
                 "얼음 버티기",
-                opponent=opponent_attacker(attack=200, types=(PokemonType.ICE,)),
+                opponent=opponent_attacker(attack=205, types=(PokemonType.ICE,)),
                 move=ice_move(),
             ),
         ]
@@ -648,9 +649,12 @@ class TestAllocationEdges:
         assert result.spread.total <= MAX_TOTAL_POINTS
 
     def test_priority_stat_already_at_maximum(self, chart):
-        """제약이 이미 스탯을 32까지 밀어놨으면 더 못 넣는다."""
+        """제약이 이미 스탯을 32까지 밀어놨으면 더 못 넣는다.
+
+        HP 103 은 공격 32 에서야 최저 roll 103 이 닿는다 (31 이면 102). 104 는 본가식에서 불가능.
+        """
         constraints = [
-            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=104), move=physical())
+            KnockoutConstraint("확정 1타", opponent=opponent_defender(hp=103), move=physical())
         ]
         result = solve(
             chart, catalog, target(), constraints, priority=AllocationPriority.PHYSICAL_OFFENSE
@@ -676,14 +680,17 @@ class TestAllocationEdges:
             assert result.spread.total <= MAX_TOTAL_POINTS
 
     def test_constraints_consume_the_entire_budget(self, chart):
-        """제약이 66 을 정확히 다 쓰면 우선순위를 줘도 더 넣을 게 없다."""
+        """제약이 66 을 정확히 다 쓰면 우선순위를 줘도 더 넣을 게 없다.
+
+        버티기 34 (HP 2 + 방어 32) + 추월 153 에 스피드 32 (122+32=154) = 66.
+        """
         constraints = [
             SurviveConstraint(
                 "얼음 버티기",
                 opponent=opponent_attacker(attack=200, types=(PokemonType.ICE,)),
                 move=ice_move(),
             ),
-            OutspeedConstraint("추월 151", 151),
+            OutspeedConstraint("추월 153", 153),
         ]
         without = solve(chart, catalog, target(), constraints)
         assert isinstance(without, Solution)
@@ -897,7 +904,8 @@ class TestStatItemWiring:
         result = solve(chart, catalog, target(item_id="choiceband"), [constraint])
         assert isinstance(result, Solution)
         points = result.spread.attack
-        assert points == 2  # 0 이 아닌 경계라 p−1 쪽 판정이 실제로 일어난다
+        # 본가식: p=3 은 머리띠 공격 229 로 최저 129, p=4 는 231 로 130 (ADR-034)
+        assert points == 4  # 0 이 아닌 경계라 p−1 쪽 판정이 실제로 일어난다
 
         def min_roll(p):
             attack = apply_stat_multiplier(

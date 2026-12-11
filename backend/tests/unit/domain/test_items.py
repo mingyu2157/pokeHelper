@@ -8,19 +8,29 @@ from pathlib import Path
 
 import pytest
 
+from app.domain.damage import Stage, nominal
 from app.domain.exceptions import UnknownItemEffect, UnknownPokemonType
 from app.domain.items import (
     ItemCatalog,
     ItemEffectKind,
-    defensive_multiplier,
+    defensive_boosts,
     grants_immunity,
-    offensive_multiplier,
+    offensive_boosts,
     stat_multiplier,
 )
 from app.domain.nature import StatKey
 from app.domain.typechart import PokemonType
 
 ITEMS_PATH = Path(__file__).resolve().parents[3] / "data" / "items.json"
+
+
+def offensive_multiplier(effect, move_type, effectiveness):
+    """걸린 배율의 표기값. 어느 도구가 걸리는지를 보는 테스트용이다."""
+    return nominal(offensive_boosts(effect, move_type, effectiveness))
+
+
+def defensive_multiplier(effect, move_type, effectiveness):
+    return nominal(defensive_boosts(effect, move_type, effectiveness))
 
 
 @pytest.fixture(scope="module")
@@ -123,6 +133,41 @@ class TestOffensiveMultiplier:
     def test_non_damage_item_is_neutral(self, catalog):
         assert offensive_multiplier(catalog.get("leftovers"), PokemonType.FIRE, 2.0) == 1.0
         assert offensive_multiplier(catalog.get("choicescarf"), PokemonType.FIRE, 2.0) == 1.0
+
+
+class TestStages:
+    """결정 테이블 — 도구 종류 → 배율이 걸리는 단계와 4096 값 (ADR-034)."""
+
+    @pytest.mark.parametrize(
+        ("item_id", "stage", "value"),
+        [
+            ("lifeorb", Stage.FINAL, 5324),
+            ("expertbelt", Stage.FINAL, 4915),
+            ("magnet", Stage.POWER, 4915),
+            ("charcoal", Stage.POWER, 4915),
+            ("shucaberry", Stage.FINAL, 2048),
+        ],
+    )
+    def test_table(self, catalog, item_id, stage, value):
+        boost = catalog.get(item_id).boost
+        assert (boost.stage, boost.value) == (stage, value)
+
+    def test_life_orb_overrides_nearest_value(self, catalog):
+        """경계값 분석 — 1.3 에 가장 가까운 값은 5325 지만 생명의구슬은 본가 값 5324 를 쓴다."""
+        orb = catalog.get("lifeorb")
+        assert orb.chain_4096 == 5324
+        assert orb.boost.multiplier == 1.3
+
+    def test_nearest_value_is_used_without_override(self, catalog):
+        assert catalog.get("magnet").chain_4096 is None
+
+    @pytest.mark.parametrize("raw", [0, -1, 1.5, True, "5324"])
+    def test_invalid_chain_is_rejected(self, raw):
+        """부정 테스트 — chain_4096 은 양의 정수만."""
+        with pytest.raises(UnknownItemEffect):
+            ItemCatalog.from_mapping(
+                {"x": {"kind": "DAMAGE_FLAT", "multiplier": 1.3, "chain_4096": raw}}
+            )
 
 
 class TestDefensiveMultiplier:
