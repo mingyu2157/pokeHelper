@@ -2785,3 +2785,27 @@
     (분당 20회)에 더 빨리 닿는다.
   - 한 마리 기준 "약점 분석"과 파티 기준 "약점"(ADR-033)이 같은 낱말을 쓴다. 용어집(CLAUDE.md 4장)에
     둘을 나눠 적었다.
+
+## 2026-12-12 — 브라우저 번들에 다시 localhost 가 들어간 문제 (CI 가 PR 에서 잡음)
+
+- 증상: `feat/builder-custom-members` PR 의 CI `frontend (lint + build)` 가 "브라우저 번들에 localhost
+  주소 없음" 단계에서 실패했다. `.next/static/chunks/*.js:1:http://localhost:8000` 2건.
+- 기대 동작: 운영 빌드(`NEXT_PUBLIC_API_URL` 없음)의 브라우저 번들에는 localhost 주소가 없어야 한다.
+  브라우저는 상대 경로로 같은 오리진의 `/api/*` 를 부른다 (ADR-024).
+- 재현 절차:
+  ```bash
+  git checkout 4b3f27b
+  MSYS_NO_PATHCONV=1 docker compose run --rm --no-deps -T -e NEXT_PUBLIC_API_URL= -e SERVER_API_URL= frontend \
+    sh -c 'cp -r /app /tmp/b && cd /tmp/b && rm -rf .next && npm run build >/dev/null 2>&1; grep -rnoE "https?://(localhost|127\.0\.0\.1)(:[0-9]+)?" .next/static'
+  # 4b3f27b: 청크 2개에서 http://localhost:8000 / a59070c: 출력 없음
+  ```
+- 원인: 새로 만든 `fetchPokemonChoices({ server })` 가 한 함수 안에서 `server ? SERVER_API_BASE_URL :
+  API_BASE_URL` 로 주소를 골랐다. `SERVER_API_BASE_URL` 은 값이 없으면 `http://localhost:8000` 이다.
+  브라우저 컴포넌트(직접 고르기)가 이 함수를 부르자 서버 주소까지 브라우저 번들에 들어갔다. 기존
+  `fetchBuildDefault` 는 서버 전용 함수라 번들에서 빠져 있었고, 이번에는 그 구분을 플래그 하나로 합쳤다.
+- 해결: 서버용 `fetchPokemonChoices()` 와 브라우저용 `fetchPokemonChoicesInBrowser()` 로 나눴다.
+  같은 조건으로 운영 빌드해 수정 전 2건 → 수정 후 0건을 확인했다.
+- 배운 것: 서버/브라우저 주소를 인자로 고르는 함수는 두 주소를 모두 번들에 끌고 온다. 주소 선택은
+  함수 경계로 나눠야 트리 셰이킹이 서버 쪽을 버린다. 로컬 `next dev` 는 compose 가 주소를 주고 번들
+  검사도 하지 않아서 드러나지 않았다 — 2026-12-04 에 넣은 CI 검사가 의도대로 동작한 경우다.
+- 소요: 약 15분 (원인 확인 → 수정 → 수정 전후 운영 빌드 비교)
