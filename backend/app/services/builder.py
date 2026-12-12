@@ -51,6 +51,7 @@ from app.domain.samples import (
     select_items,
     select_moves,
     synthesize,
+    with_item_variants,
 )
 from app.domain.speed import TurnOrder
 from app.domain.teammates import (
@@ -59,8 +60,8 @@ from app.domain.teammates import (
     OpponentAssessment,
     TeammateFit,
     assess_opponent,
-    best_fit,
     duel_outcome,
+    ranked_fits,
 )
 from app.domain.tuning import (
     CandidateSearch,
@@ -107,6 +108,7 @@ from app.schemas.builder import (
     SpreadChoiceOut,
     SpreadIn,
     TeammateOut,
+    TeammateSampleOut,
     ThreatDetailOut,
     ThreatListOut,
     ThreatRequest,
@@ -1013,6 +1015,8 @@ async def candidates(session: AsyncSession, request: CandidateRequest) -> Candid
 #: 동료 후보를 판정할 약점 수 — 메타 순위 상위부터.
 MAX_TARGETS: Final[int] = 6
 #: 동료 포켓몬마다 판정할 합성 샘플 수 — 채용률 곱 상위부터 (2026-12-10 사용자 결정: 여러 개).
+#: 여기에 더해 이 안에 없는 도구마다 대표 샘플 하나씩을 판정한다 (2026-12-12 사용자 결정:
+#: 모든 동료 후보에 대해). 파티원과 도구가 겹칠 때 고를 대안을 보여주기 위해서다.
 TEAMMATE_SAMPLES: Final[int] = 5
 #: 돌려줄 동료 후보 수.
 MAX_TEAMMATES: Final[int] = 10
@@ -1026,8 +1030,10 @@ PARTY_ASSUMPTIONS: Final[tuple[str, ...]] = (
     "교체 판정은 동료가 교체로 들어와 상대 기술 중 가장 아픈 것을 최고 roll 로 한 번 맞고, "
     "다음 턴부터 남은 HP 로 대면하는 장면이다. 교체 턴에는 메가진화하지 못하고 기본 폼으로 "
     "맞는다. 동료의 등장 특성은 맞기 전에 발동하고, 상대의 위협은 동료에게 걸리지 않는다.",
-    f"동료 후보는 메타 상위 포켓몬마다 합성 샘플 상위 {TEAMMATE_SAMPLES}개 중 가장 잘 받아주는 "
-    f"것이다. 파티에 있는 포켓몬은 뺀다. 메타 순위가 높은 약점 {MAX_TARGETS}개까지로 판정한다.",
+    f"동료 후보는 메타 상위 포켓몬마다 합성 샘플 상위 {TEAMMATE_SAMPLES}개와, 거기 없는 도구마다 "
+    "채용률이 가장 높은 샘플 하나씩을 판정해 가장 잘 받아주는 것을 대표로 보여준다. 나머지 샘플은 "
+    f"'다른 샘플'로 잘 받아주는 순서대로 싣는다. 파티에 있는 포켓몬은 뺀다. 메타 순위가 높은 약점 "
+    f"{MAX_TARGETS}개까지로 판정한다.",
     BASE_ASSUMPTIONS[1],
     "상대·동료 기술은 채용률 10% 이상인 공격 기술 최대 4개다.",
     BASE_ASSUMPTIONS[3],
@@ -1110,8 +1116,12 @@ class _Weakness:
 @dataclass(frozen=True)
 class _Teammate:
     entry: repo.MetaEntry
-    sample: tuple[Sample, BattleBuild]
-    fit: TeammateFit
+    #: (샘플, 판정) — 잘 받아주는 순. 첫 번째가 대표다.
+    ranked: list[tuple[tuple[Sample, BattleBuild], TeammateFit]]
+
+    @property
+    def fit(self) -> TeammateFit:
+        return self.ranked[0][1]
 
 
 def _weakness_out(weakness: _Weakness) -> WeaknessOut:
@@ -1127,21 +1137,42 @@ def _weakness_out(weakness: _Weakness) -> WeaknessOut:
     )
 
 
-def _teammate_out(mate: _Teammate, targets: list[_Weakness]) -> TeammateOut:
-    sample, build = mate.sample
-    return TeammateOut(
-        pokemon_id=mate.entry.pokemon_id,
-        name_ko=mate.entry.name_ko or None,
-        rank=mate.entry.rank,
+def _teammate_sample_out(
+    pokemon_id: str,
+    pair: tuple[Sample, BattleBuild],
+    fit: TeammateFit,
+    targets: list[_Weakness],
+) -> TeammateSampleOut:
+    sample, build = pair
+    return TeammateSampleOut(
         sample=_sample_out(sample, build),
-        build=_build_in(mate.entry.pokemon_id, sample, build),
-        covered=mate.fit.covered,
-        switch_wins=mate.fit.switch_wins,
-        face_wins=mate.fit.face_wins,
+        build=_build_in(pokemon_id, sample, build),
+        covered=fit.covered,
+        switch_wins=fit.switch_wins,
+        face_wins=fit.face_wins,
         covers=[
             _cover_out(target.entry.pokemon_id, check)
-            for target, check in zip(targets, mate.fit.checks, strict=True)
+            for target, check in zip(targets, fit.checks, strict=True)
         ],
+    )
+
+
+def _teammate_out(mate: _Teammate, targets: list[_Weakness]) -> TeammateOut:
+    pokemon_id = mate.entry.pokemon_id
+    best, *rest = [
+        _teammate_sample_out(pokemon_id, pair, fit, targets) for pair, fit in mate.ranked
+    ]
+    return TeammateOut(
+        pokemon_id=pokemon_id,
+        name_ko=mate.entry.name_ko or None,
+        rank=mate.entry.rank,
+        sample=best.sample,
+        build=best.build,
+        covered=best.covered,
+        switch_wins=best.switch_wins,
+        face_wins=best.face_wins,
+        covers=best.covers,
+        alternatives=rest,
     )
 
 
@@ -1176,17 +1207,19 @@ async def party_report(session: AsyncSession, request: PartyRequest) -> PartyOut
         for entry in entries:
             if entry.pokemon_id in party_ids:
                 continue
-            pool = sampled.get(entry.pokemon_id, [])[:TEAMMATE_SAMPLES]
-            candidates = [pair for pair in pool if pair[1].moves]
+            pool = sampled.get(entry.pokemon_id, [])
+            picked = with_item_variants([sample for sample, _ in pool], TEAMMATE_SAMPLES)
+            candidates = [pool[index] for index in picked if pool[index][1].moves]
             if not candidates:
                 continue
-            fit = best_fit(context, [build for _, build in candidates], threats)
-            if fit.covered == 0:
+            fits = ranked_fits(context, [build for _, build in candidates], threats)
+            if fits[0].covered == 0:
                 continue
-            for cover in fit.checks:
-                _note_scenario(notes, cover.face_scenario)
-                _note_scenario(notes, cover.switch.duel)
-            teammates.append(_Teammate(entry, candidates[fit.sample], fit))
+            for fit in fits:
+                for cover in fit.checks:
+                    _note_scenario(notes, cover.face_scenario)
+                    _note_scenario(notes, cover.switch.duel)
+            teammates.append(_Teammate(entry, [(candidates[fit.sample], fit) for fit in fits]))
     # 같은 결과면 메타 순위 순을 유지한다 — sort 는 안정 정렬이다.
     teammates.sort(key=lambda mate: mate.fit.key())
 

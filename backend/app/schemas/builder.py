@@ -392,6 +392,17 @@ class CoverOut(BaseModel):
     duel_theirs: AttackOut | None = Field(description="확정타는 남은 HP 기준이다")
 
 
+class TeammateSampleOut(BaseModel):
+    """동료 포켓몬의 샘플 하나와 그 샘플의 약점별 판정."""
+
+    sample: SampleOut
+    build: BuildIn = Field(description="파티에 넣을 때 그대로 쓰는 샘플")
+    covered: int = Field(description="대면이나 교체로 이기는 약점 수")
+    switch_wins: int
+    face_wins: int
+    covers: list[CoverOut]
+
+
 class TeammateOut(BaseModel):
     pokemon_id: str
     name_ko: str | None
@@ -402,6 +413,9 @@ class TeammateOut(BaseModel):
     switch_wins: int
     face_wins: int
     covers: list[CoverOut]
+    alternatives: list[TeammateSampleOut] = Field(
+        description="판정한 나머지 샘플. 잘 받아주는 순이고, 하나도 못 받는 샘플도 포함한다"
+    )
 
 
 class PartyOut(BaseModel):
