@@ -266,48 +266,43 @@ function WeaknessRow({
           <p className="text-xs text-slate-500">
             대표 샘플: <SampleView sample={weakness.sample} />
           </p>
-          <div className="overflow-x-auto">
-            <table className="w-full text-sm">
-              <thead>
-                <tr className="border-b border-slate-800 text-left text-xs text-slate-500">
-                  <th className="py-1 font-normal">파티원</th>
-                  <th className="py-1 font-normal">판정</th>
-                  <th className="py-1 font-normal">순서</th>
-                  <th className="py-1 font-normal">내 가장 빠른 확정타</th>
-                  <th className="py-1 font-normal">상대 가장 빠른 확정타</th>
-                </tr>
-              </thead>
-              <tbody>
-                {weakness.checks.map((check) => (
-                  <MemberRow key={check.member} check={check} member={members[check.member]} />
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ul className="grid gap-2">
+            {weakness.checks.map((check) => (
+              <MemberRow key={check.member} check={check} member={members[check.member]} />
+            ))}
+          </ul>
         </div>
       </details>
     </li>
   );
 }
 
+/**
+ * 파티원 한 명의 판정 — 표가 아니라 세 줄로 쌓는다 (2026-12-12 사용자 피드백).
+ * 화면을 반으로 나눈 칸에 5열 표를 두면 열이 좁아져 이름이 한 글자씩 꺾였다.
+ */
 function MemberRow({ check, member }: { check: MemberCheck; member: PartyMember | undefined }) {
   return (
-    <tr className="border-b border-slate-900 align-top">
-      <td className="py-1.5 pr-3 font-semibold text-slate-200">
-        <Name name={member?.name ?? null} />
-      </td>
-      <td className="py-1.5 pr-3">
+    <li className="space-y-1 rounded-md border border-slate-800 bg-slate-950/40 p-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <span className="font-semibold whitespace-nowrap text-slate-200">
+          <Name name={member?.name ?? null} />
+        </span>
         <OutcomeBadge outcome={check.outcome} />
-        {check.walled && <span className="ml-1 text-xs text-amber-300">돌파 불가</span>}
-      </td>
-      <td className={`py-1.5 pr-3 ${ORDER_STYLE[check.order]}`}>{ORDER_TEXT[check.order]}</td>
-      <td className="py-1.5 pr-3">
+        {check.walled && <span className="text-xs whitespace-nowrap text-amber-300">돌파 불가</span>}
+        <span className={`text-xs whitespace-nowrap ${ORDER_STYLE[check.order]}`}>
+          {ORDER_TEXT[check.order]}
+        </span>
+      </div>
+      <p className="text-slate-400">
+        <span className="mr-1 text-xs text-slate-500">내</span>
         <AttackSummary attack={check.mine} />
-      </td>
-      <td className="py-1.5">
+      </p>
+      <p className="text-slate-400">
+        <span className="mr-1 text-xs text-slate-500">상대</span>
         <AttackSummary attack={check.theirs} />
-      </td>
-    </tr>
+      </p>
+    </li>
   );
 }
 
@@ -342,7 +337,16 @@ function FillColumn({
   }
   return (
     <div className="space-y-5">
+      {/* 직접 고르기를 위에 둔다 — 추천 목록이 길어 아래에 있으면 찾기 어렵다 (2026-12-12 사용자 피드백). */}
       <div className="space-y-2">
+        <h3 className="text-base font-semibold text-slate-100">직접 고르기</h3>
+        <p className="text-xs text-slate-500">
+          메타 순위에 없는 포켓몬도 고를 수 있습니다. 샘플을 짠 뒤 파티에 넣으면 약점을 다시
+          분석합니다.
+        </p>
+        <DirectAdd has={has} onAdd={onAdd} />
+      </div>
+      <div className="space-y-2 border-t border-slate-800 pt-4">
         <h3 className="text-base font-semibold text-slate-100">추천 동료</h3>
         <RecommendedList
           report={report}
@@ -351,14 +355,6 @@ function FillColumn({
           members={members}
           onAdd={onAdd}
         />
-      </div>
-      <div className="space-y-2 border-t border-slate-800 pt-4">
-        <h3 className="text-base font-semibold text-slate-100">직접 고르기</h3>
-        <p className="text-xs text-slate-500">
-          메타 순위에 없는 포켓몬도 고를 수 있습니다. 샘플을 짠 뒤 파티에 넣으면 약점을 다시
-          분석합니다.
-        </p>
-        <DirectAdd has={has} onAdd={onAdd} />
       </div>
     </div>
   );
