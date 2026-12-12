@@ -667,6 +667,8 @@ export interface components {
         };
         /** HealthResponse */
         HealthResponse: {
+            /** Commit */
+            commit: string;
             /** Service */
             service: string;
             /**
