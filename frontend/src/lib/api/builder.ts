@@ -95,11 +95,12 @@ async function getBuildDefault(base: string, pokemonId: string): Promise<BuildDe
   return (await response.json()) as BuildDefault;
 }
 
-async function postJson<T>(path: string, body: unknown): Promise<T> {
+async function postJson<T>(path: string, body: unknown, signal?: AbortSignal): Promise<T> {
   const response = await fetch(`${API_BASE_URL}${path}`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(body),
+    signal,
   });
   if (response.status === 422 || response.status === 404) {
     const payload = (await response.json().catch(() => null)) as { detail?: unknown } | null;
@@ -133,8 +134,12 @@ export function postCandidates(request: CandidateRequest): Promise<Candidates> {
 }
 
 /** 파티 약점과 동료 후보 (ADR-029 B-3). 브라우저에서 호출한다. */
-export function postParty(members: BuildIn[]): Promise<PartyReport> {
-  return postJson<PartyReport>("/api/v1/builder/party", { members, format: "Singles" });
+/**
+ * `signal` 로 취소하면 브라우저가 기다림을 멈춘다. 서버에서 이미 시작한 계산은 끝까지 돈다 —
+ * 그래서 호출하는 쪽이 연달아 바뀐 파티를 모아서 마지막 것만 보낸다 (party-panel).
+ */
+export function postParty(members: BuildIn[], signal?: AbortSignal): Promise<PartyReport> {
+  return postJson<PartyReport>("/api/v1/builder/party", { members, format: "Singles" }, signal);
 }
 
 /** HABCDS 표기 (CLAUDE.md 4장). 백엔드 `_notation` 과 같은 순서다. */
