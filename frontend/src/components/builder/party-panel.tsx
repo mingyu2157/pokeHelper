@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useRef, useState, type ReactNode } from "react";
 
 import { Attributions } from "@/components/attribution";
 import {
@@ -11,6 +11,7 @@ import {
   type PartyReport,
   type Sample,
   type Teammate,
+  type TeammateSample,
   type Weakness,
 } from "@/lib/api/builder";
 
@@ -164,6 +165,7 @@ export function PartyPanel({ current }: { current: PartyMember }) {
           loading={state.kind === "loading"}
           full={party.full}
           has={party.has}
+          members={party.members}
           onAdd={put}
         />
       </div>
@@ -318,12 +320,14 @@ function FillColumn({
   loading,
   full,
   has,
+  members,
   onAdd,
 }: {
   report: PartyReport | null;
   loading: boolean;
   full: boolean;
   has: (pokemonId: string) => boolean;
+  members: PartyMember[];
   onAdd: (member: PartyMember) => void;
 }) {
   if (full) {
@@ -340,7 +344,13 @@ function FillColumn({
     <div className="space-y-5">
       <div className="space-y-2">
         <h3 className="text-base font-semibold text-slate-100">추천 동료</h3>
-        <RecommendedList report={report} loading={loading} has={has} onAdd={onAdd} />
+        <RecommendedList
+          report={report}
+          loading={loading}
+          has={has}
+          members={members}
+          onAdd={onAdd}
+        />
       </div>
       <div className="space-y-2 border-t border-slate-800 pt-4">
         <h3 className="text-base font-semibold text-slate-100">직접 고르기</h3>
@@ -354,15 +364,40 @@ function FillColumn({
   );
 }
 
+/**
+ * 이 샘플의 도구를 이미 지닌 파티원 (2026-12-12 사용자 요청: 겹치면 경고).
+ *
+ * 같은 포켓몬은 빼고 센다 — 넣으면 그 자리를 바꾸므로 겹치는 게 아니다.
+ * 게임 규칙을 단정하지 않고 "겹친다"는 사실만 알린다.
+ */
+function itemClashes(sample: Sample, pokemonId: string, members: PartyMember[]): string[] {
+  const item = sample.item?.option_id;
+  if (!item) return [];
+  return members
+    .filter((m) => m.build.item === item && m.build.pokemon_id !== pokemonId)
+    .map((m) => m.name ?? m.build.pokemon_id);
+}
+
+function ItemClash({ sample, names }: { sample: Sample; names: string[] }) {
+  if (names.length === 0 || !sample.item) return null;
+  return (
+    <p className="text-xs text-amber-300">
+      ⚠ 파티의 {names.join(", ")}와(과) 도구({optionName(sample.item)})가 겹칩니다.
+    </p>
+  );
+}
+
 function RecommendedList({
   report,
   loading,
   has,
+  members,
   onAdd,
 }: {
   report: PartyReport | null;
   loading: boolean;
   has: (pokemonId: string) => boolean;
+  members: PartyMember[];
   onAdd: (member: PartyMember) => void;
 }) {
   if (report === null) {
@@ -396,8 +431,9 @@ function RecommendedList({
             names={names}
             total={report.targets.length}
             replacing={has(mate.pokemon_id)}
-            onAdd={() =>
-              onAdd({ build: mate.build, name: mate.name_ko, summary: sampleText(mate.sample) })
+            members={members}
+            onAdd={(judged) =>
+              onAdd({ build: judged.build, name: mate.name_ko, summary: sampleText(judged.sample) })
             }
           />
         ))}
@@ -406,52 +442,128 @@ function RecommendedList({
   );
 }
 
+/** 대표 샘플과 다른 샘플이 같은 모양으로 보이도록 — 판정 숫자와 약점별 판정. */
+type Judged = Pick<
+  TeammateSample,
+  "sample" | "build" | "covered" | "switch_wins" | "face_wins" | "covers"
+>;
+
+function JudgedSample({
+  judged,
+  pokemonId,
+  names,
+  total,
+  members,
+  action,
+}: {
+  judged: Judged;
+  pokemonId: string;
+  names: Map<string, string | null>;
+  total: number;
+  members: PartyMember[];
+  action: ReactNode;
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <span className="text-xs text-slate-300">
+          약점 {judged.covered}/{total} 받음 (교체 {judged.switch_wins} · 대면 {judged.face_wins})
+        </span>
+        {action}
+      </div>
+      <p className="text-xs text-slate-500">
+        샘플: <SampleView sample={judged.sample} />
+      </p>
+      <ItemClash sample={judged.sample} names={itemClashes(judged.sample, pokemonId, members)} />
+      <details>
+        <summary className="cursor-pointer text-xs text-slate-400 hover:text-slate-200">
+          약점별 판정 자세히
+        </summary>
+        <ul className="mt-2 grid gap-2">
+          {judged.covers.map((cover) => (
+            <CoverRow key={cover.weakness} cover={cover} name={names.get(cover.weakness) ?? null} />
+          ))}
+        </ul>
+      </details>
+    </div>
+  );
+}
+
 function TeammateCard({
   mate,
   names,
   total,
   replacing,
+  members,
   onAdd,
 }: {
   mate: Teammate;
   names: Map<string, string | null>;
   total: number;
   replacing: boolean;
-  onAdd: () => void;
+  members: PartyMember[];
+  onAdd: (judged: Judged) => void;
 }) {
+  const [showOthers, setShowOthers] = useState(false);
+  const clashes = itemClashes(mate.sample, mate.pokemon_id, members).length > 0;
+  const clean = mate.alternatives.filter(
+    (alt) => itemClashes(alt.sample, mate.pokemon_id, members).length === 0,
+  ).length;
+  const addButton = (judged: Judged) => (
+    <button
+      type="button"
+      className="rounded border border-violet-700 px-2 py-1 text-xs text-violet-200 hover:bg-violet-950"
+      onClick={() => onAdd(judged)}
+    >
+      {replacing ? "이 샘플로 바꾸기" : "파티에 넣기"}
+    </button>
+  );
   return (
     <li className="space-y-2 rounded-lg border border-slate-800 bg-slate-900/60 p-3 text-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <div className="flex flex-wrap items-baseline gap-2">
-          <span className="font-semibold">
-            <Name name={mate.name_ko} />
-          </span>
-          <span className="text-xs text-slate-500">메타 {mate.rank ?? "-"}위</span>
-          <span className="text-xs text-slate-300">
-            약점 {mate.covered}/{total} 받음 (교체 {mate.switch_wins} · 대면 {mate.face_wins})
-          </span>
-        </div>
-        <button
-          type="button"
-          className="rounded border border-violet-700 px-2 py-1 text-xs text-violet-200 hover:bg-violet-950"
-          onClick={onAdd}
-        >
-          {replacing ? "이 샘플로 바꾸기" : "파티에 넣기"}
-        </button>
+      <div className="flex flex-wrap items-baseline gap-2">
+        <span className="font-semibold">
+          <Name name={mate.name_ko} />
+        </span>
+        <span className="text-xs text-slate-500">메타 {mate.rank ?? "-"}위</span>
       </div>
-      <p className="text-xs text-slate-500">
-        샘플: <SampleView sample={mate.sample} />
-      </p>
-      <details>
-        <summary className="cursor-pointer text-xs text-slate-400 hover:text-slate-200">
-          약점별 판정 자세히
-        </summary>
-        <ul className="mt-2 grid gap-2">
-          {mate.covers.map((cover) => (
-            <CoverRow key={cover.weakness} cover={cover} name={names.get(cover.weakness) ?? null} />
-          ))}
-        </ul>
-      </details>
+      <JudgedSample
+        judged={mate}
+        pokemonId={mate.pokemon_id}
+        names={names}
+        total={total}
+        members={members}
+        action={addButton(mate)}
+      />
+      {mate.alternatives.length > 0 && (
+        <div className="space-y-2">
+          <button
+            type="button"
+            className="text-xs text-sky-400 hover:text-sky-300"
+            onClick={() => setShowOthers((open) => !open)}
+          >
+            {showOthers ? "다른 샘플 접기" : `다른 샘플 보기 (${mate.alternatives.length})`}
+            {clashes && clean > 0 && !showOthers && (
+              <span className="ml-1 text-amber-300">· 도구가 안 겹치는 샘플 {clean}개</span>
+            )}
+          </button>
+          {showOthers && (
+            <ol className="space-y-2 border-l border-slate-800 pl-3">
+              {mate.alternatives.map((alt, index) => (
+                <li key={index} className="rounded-md border border-slate-800 bg-slate-950/40 p-2">
+                  <JudgedSample
+                    judged={alt}
+                    pokemonId={mate.pokemon_id}
+                    names={names}
+                    total={total}
+                    members={members}
+                    action={addButton(alt)}
+                  />
+                </li>
+              ))}
+            </ol>
+          )}
+        </div>
+      )}
     </li>
   );
 }
