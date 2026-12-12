@@ -1237,6 +1237,11 @@ export interface components {
         };
         /** TeammateOut */
         TeammateOut: {
+            /**
+             * Alternatives
+             * @description 판정한 나머지 샘플. 잘 받아주는 순이고, 하나도 못 받는 샘플도 포함한다
+             */
+            alternatives: components["schemas"]["TeammateSampleOut"][];
             /** @description 파티에 넣을 때 그대로 쓰는 샘플 */
             build: components["schemas"]["BuildIn"];
             /**
@@ -1255,6 +1260,26 @@ export interface components {
             /** Rank */
             rank: number | null;
             /** @description 이 포켓몬의 합성 샘플 중 가장 잘 받아주는 것 */
+            sample: components["schemas"]["SampleOut"];
+            /** Switch Wins */
+            switch_wins: number;
+        };
+        /**
+         * TeammateSampleOut
+         * @description 동료 포켓몬의 샘플 하나와 그 샘플의 약점별 판정.
+         */
+        TeammateSampleOut: {
+            /** @description 파티에 넣을 때 그대로 쓰는 샘플 */
+            build: components["schemas"]["BuildIn"];
+            /**
+             * Covered
+             * @description 대면이나 교체로 이기는 약점 수
+             */
+            covered: number;
+            /** Covers */
+            covers: components["schemas"]["CoverOut"][];
+            /** Face Wins */
+            face_wins: number;
             sample: components["schemas"]["SampleOut"];
             /** Switch Wins */
             switch_wins: number;
