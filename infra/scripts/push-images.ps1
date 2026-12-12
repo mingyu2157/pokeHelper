@@ -239,9 +239,14 @@ Write-Note "프로필 $AwsProfile / 리전 $Region"
 # 4. 빌드 + 푸시
 ############################################################
 
+# ★ 백엔드에는 태그(커밋 SHA)를 이미지 안에도 굽는다 ★
+#   /health 가 그 값을 commit 으로 보여 준다. 배포 뒤 브라우저로 /health 만 열어도
+#   새 버전이 떴는지, 롤아웃 중 옛 파드가 섞였는지 알 수 있다 (backend/Dockerfile prod).
+#   태그와 같은 변수를 쓰므로 -dirty 도 그대로 드러난다.
+#   프론트 Dockerfile 은 이 인자를 받지 않는다 — 넘기면 "쓰이지 않은 build-arg" 경고만 난다.
 $targets = @(
-    @{ Name = "backend"; Context = "./backend" },
-    @{ Name = "frontend"; Context = "./frontend" }
+    @{ Name = "backend"; Context = "./backend"; BuildArgs = @("--build-arg", "BUILD_COMMIT=$sha") },
+    @{ Name = "frontend"; Context = "./frontend"; BuildArgs = @() }
 ) | Where-Object { $Service -eq "all" -or $_.Name -eq $Service }
 
 $pushed = @()
@@ -258,9 +263,8 @@ foreach ($t in $targets) {
         "--platform", "linux/arm64",
         "--target", "prod",
         "-t", $image,
-        "--load",
-        $t.Context
-    )
+        "--load"
+    ) + $t.BuildArgs + @($t.Context)
 
     if ($DryRun) {
         Write-Note "(건너뜀) docker $($buildArgs -join ' ')"
