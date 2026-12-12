@@ -11,6 +11,7 @@ import {
   OutcomeBadge,
   fastestAttack,
   optionName,
+  HeldNote,
   percentRange,
   rateText,
 } from "./labels";
@@ -127,7 +128,10 @@ function AttackTable({
                   )}
                 </td>
                 <td className="py-1.5 pr-2 font-mono text-slate-300">{percentRange(attack)}</td>
-                <td className="py-1.5 pr-2 text-slate-200">{attack.summary}</td>
+                <td className="py-1.5 pr-2 text-slate-200">
+                  {attack.summary}
+                  <HeldNote attack={attack} />
+                </td>
                 {action && (
                   <td className="py-1.5 text-right">
                     {attack.hits_min !== null && (
