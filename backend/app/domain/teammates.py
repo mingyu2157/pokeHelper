@@ -217,12 +217,13 @@ class TeammateFit:
         return (-self.covered, -self.switch_wins, -self.face_wins)
 
 
-def best_fit(
+def ranked_fits(
     context: MatchupContext, samples: Sequence[BattleBuild], threats: Sequence[BattleBuild]
-) -> TeammateFit:
-    """동료 샘플마다 약점 전부를 판정하고 가장 잘 받아주는 샘플을 고른다.
+) -> tuple[TeammateFit, ...]:
+    """동료 샘플마다 약점 전부를 판정하고, 잘 받아주는 순으로 전부 돌려준다.
 
-    같으면 앞의 샘플(채용률 곱 순)을 고른다.
+    같으면 앞의 샘플(채용률 곱 순)이 앞선다 — 안정 정렬이다. 첫 번째가 대표 샘플이고,
+    나머지는 화면의 "다른 샘플 보기"가 된다 (2026-12-12 사용자 결정).
     """
     if not samples:
         raise InvalidParty("동료 샘플이 한 개 이상 있어야 한다")
@@ -233,4 +234,11 @@ def best_fit(
         )
         for index, sample in enumerate(samples)
     ]
-    return min(fits, key=lambda fit: fit.key())
+    return tuple(sorted(fits, key=lambda fit: fit.key()))
+
+
+def best_fit(
+    context: MatchupContext, samples: Sequence[BattleBuild], threats: Sequence[BattleBuild]
+) -> TeammateFit:
+    """가장 잘 받아주는 샘플 — `ranked_fits` 의 첫 번째. 같으면 앞의 샘플을 고른다."""
+    return ranked_fits(context, samples, threats)[0]
