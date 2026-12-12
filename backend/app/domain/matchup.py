@@ -219,6 +219,10 @@ class AttackLine:
     knockout: Knockout
     applied: tuple[str, ...]
     unmodeled: tuple[str, ...]
+    #: HP 가 가득일 때 쓰러질 공격을 HP 1 로 버티게 한 도구 (기합의띠). 실제로 버틴 경우에만 채운다.
+    #: 확정타가 데미지 % 와 달라 보이는 이유를 화면에 적기 위해서다 (2026-12-12 사용자 질문:
+    #: "난수 1타인데 왜 확정 2타로 표시되는거야?"). 특성(옹골참)은 `applied` 에 이미 실린다.
+    held_by: str | None = None
 
 
 @dataclass(frozen=True)
@@ -460,7 +464,8 @@ def _attack(
         disguise = catalog.require(defender.ability)
         if disguise.chip_denominator:
             chip = hp // disguise.chip_denominator
-    guard = fresh and (first_effects.ko_guard or _item_kind(d_build.item, ItemEffectKind.KO_GUARD))
+    item_guard = fresh and _item_kind(d_build.item, ItemEffectKind.KO_GUARD)
+    guard = fresh and (first_effects.ko_guard or item_guard)
     current_hp = hp if damaged_hp is None else damaged_hp
 
     outcome = knockout(
@@ -471,6 +476,15 @@ def _attack(
         first_hit_fixed=chip,
     )
     worst = chip if chip is not None else first[-1]
+    # 특성으로도 버티면 특성이 먼저 실린다(applied). 도구는 그 특성이 없을 때만 이유로 적는다.
+    held_by = (
+        d_build.item.item_id
+        if item_guard
+        and d_build.item is not None
+        and not first_effects.ko_guard
+        and worst >= current_hp
+        else None
+    )
     if guard and worst >= current_hp:
         worst = current_hp - 1
     line = AttackLine(
@@ -481,6 +495,7 @@ def _attack(
         knockout=outcome,
         applied=first_effects.applied,
         unmodeled=first_effects.unmodeled,
+        held_by=held_by,
     )
     return _Hit(line=line, worst_dealt=worst)
 

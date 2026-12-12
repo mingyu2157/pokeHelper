@@ -138,6 +138,19 @@ export function percentRange(attack: Attack): string {
   return `${attack.min_percent.toFixed(1)}~${attack.max_percent.toFixed(1)}%`;
 }
 
+/**
+ * 기합의띠처럼 HP 1 로 버티게 한 도구 — 데미지가 100% 를 넘는데 확정 2타인 이유.
+ * 판정은 백엔드가 이미 했고, 여기서는 그 이유만 적는다 (2026-12-12 사용자 질문).
+ */
+export function HeldNote({ attack }: { attack: Attack }) {
+  if (!attack.held_by) return null;
+  return (
+    <span className="ml-1 text-xs whitespace-nowrap text-amber-300">
+      ({optionName(attack.held_by)}로 1 HP 버팀)
+    </span>
+  );
+}
+
 /** "드래곤클로 45.2~53.6% 확정 2타" */
 export function AttackSummary({ attack }: { attack: Attack | null }) {
   if (attack === null) return <span className="text-slate-500">계산할 공격 기술 없음</span>;
@@ -146,6 +159,7 @@ export function AttackSummary({ attack }: { attack: Attack | null }) {
       <span className="text-slate-100">{optionName(attack.move)}</span>{" "}
       <span className="font-mono text-slate-400">{percentRange(attack)}</span>{" "}
       <span className="text-slate-200">{attack.summary}</span>
+      <HeldNote attack={attack} />
     </span>
   );
 }

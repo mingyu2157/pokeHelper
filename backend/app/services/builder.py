@@ -439,6 +439,7 @@ def _attack_out(line: AttackLine) -> AttackOut:
         hits_min=line.knockout.hits_min,
         hits_max=line.knockout.hits_max,
         abilities=[_named(abilities, key) for key in line.applied],
+        held_by=_named(seed.item_name_map(), line.held_by) if line.held_by else None,
     )
 
 

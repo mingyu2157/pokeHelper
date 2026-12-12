@@ -227,6 +227,27 @@ class TestThreatList:
         (salamence,) = [o for o in threats["opponents"] if o["pokemon_id"] == "salamence"]
         assert "entry_off" in [s["kind"] for s in salamence["top"]["scenarios"]]
 
+    async def test_focus_sash_is_named_on_the_lines_it_holds(
+        self, client: AsyncClient, defaults: dict
+    ) -> None:
+        """기합의띠를 들면 쓰러질 줄에 그 도구가 실린다 — 확정타가 % 보다 늦은 이유 (2026-12-12)."""
+        build = {**defaults["build"], "item": "focussash"}
+        response = await client.post("/api/v1/builder/threats", json={"build": build})
+        assert response.status_code == 200, response.text
+        lines = [
+            attack
+            for opponent in response.json()["opponents"]
+            for scenario in opponent["top"]["scenarios"]
+            if scenario["kind"] == "base"
+            for attack in scenario["theirs"]
+        ]
+        held = [a for a in lines if a["held_by"] is not None]
+        assert held, "이 메타에는 한카리아스를 한 방에 쓰러뜨리는 줄이 있어야 한다"
+        for attack in lines:
+            assert (attack["held_by"] is not None) == (attack["max_percent"] >= 100)
+        assert {a["held_by"]["option_id"] for a in held} == {"focussash"}
+        assert all(a["held_by"]["name_ko"] == "기합의띠" for a in held)
+
     async def test_status_move_is_not_computed(self, threats: dict) -> None:
         """용의춤(변화 기술)은 계산 줄에 나오지 않는다."""
         (salamence,) = [o for o in threats["opponents"] if o["pokemon_id"] == "salamence"]
