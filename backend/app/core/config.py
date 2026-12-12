@@ -16,6 +16,13 @@ class Settings(BaseSettings):
     app_env: str = "development"
     log_level: str = "INFO"
 
+    # ★ 이 이미지를 만든 커밋 (운영 이미지 태그와 같은 SHA 12자) ★
+    # push-images.ps1 이 `--build-arg BUILD_COMMIT=<태그>` 로 넣고, Dockerfile prod
+    # 단계가 같은 이름의 환경변수로 굽는다. /health 가 그대로 보여 준다 —
+    # 브라우저만으로 "새 버전이 떴는지", "롤아웃 중 옛 파드가 섞였는지"를 볼 수 있다.
+    # 값을 넣지 않고 만든 이미지(로컬 dev·CI)는 "unknown" 이다. 지어내지 않는다.
+    build_commit: str = "unknown"
+
     # ★ 앱 런타임 계정. DML 만 가진다 — DDL 권한이 없다 (ADR-015).
     # 기본값을 최소 권한 계정으로 둔다. 부트스트랩 계정(POSTGRES_USER)을 기본값으로
     # 두면 .env 를 안 만든 환경이 조용히 슈퍼유저로 돌아간다.

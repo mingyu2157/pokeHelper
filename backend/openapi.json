@@ -1191,6 +1191,10 @@
       },
       "HealthResponse": {
         "properties": {
+          "commit": {
+            "title": "Commit",
+            "type": "string"
+          },
           "service": {
             "title": "Service",
             "type": "string"
@@ -1208,7 +1212,8 @@
         "required": [
           "status",
           "service",
-          "version"
+          "version",
+          "commit"
         ],
         "title": "HealthResponse",
         "type": "object"

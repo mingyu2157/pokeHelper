@@ -122,6 +122,12 @@ COPY ./sql ./sql
 # 를 남긴다. 서비스는 돌지만 **평소에 에러가 쌓이면 진짜 문제를 로그에서
 # 구분할 수 없다.** 익스포터 WAL 콜렉터 건과 같은 종류다 (JOURNAL 2026-11-17).
 RUN adduser --disabled-password --gecos "" appuser && chown -R appuser /app /home/appuser
+# ★ 이 이미지를 만든 커밋 — /health 의 commit 으로 나간다 ★
+# push-images.ps1 이 이미지 태그와 같은 값을 --build-arg 로 넘긴다.
+# 맨 끝에 두는 이유: ARG 값이 바뀌면 그 아래 층이 전부 다시 빌드된다. 의존성·소스 층
+# 위에 두면 릴리스마다 캐시가 통째로 깨진다.
+ARG BUILD_COMMIT=unknown
+ENV BUILD_COMMIT=${BUILD_COMMIT}
 USER appuser
 EXPOSE 8000
 CMD ["gunicorn", "app.main:app", "-k", "uvicorn.workers.UvicornWorker", \
