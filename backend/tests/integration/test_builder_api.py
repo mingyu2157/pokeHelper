@@ -8,6 +8,7 @@ API 가 테스트 세션을 쓰게 한 뒤 롤백한다. 커밋하지 않는다.
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import AsyncIterator
 from datetime import UTC, date, datetime
 
@@ -545,6 +546,52 @@ class TestParty:
             assert set(weakness["sample"]) == keys
         for mate in party["teammates"]:
             assert set(mate["sample"]) == keys
+
+
+def _loop_running_here() -> bool:
+    try:
+        asyncio.get_running_loop()
+    except RuntimeError:
+        return False
+    return True
+
+
+class TestComputeOffEventLoop:
+    """규칙을 테스트가 집행한다 — 수 초 걸리는 계산은 이벤트 루프 밖 스레드에서 돈다.
+
+    루프에서 돌리면 그동안 워커가 헬스체크도 받지 못해, 요청이 겹칠 때 운영 ALB 가
+    60초 뒤 504 를 냈다 (2026-12-13). 계산 함수가 불린 스레드에 실행 중인 루프가 없어야 한다.
+    """
+
+    async def test_party(
+        self, client: AsyncClient, defaults: dict, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        seen: list[bool] = []
+        original = builder_service._party_out
+
+        def spy(*args: object) -> object:
+            seen.append(_loop_running_here())
+            return original(*args)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(builder_service, "_party_out", spy)
+        response = await client.post("/api/v1/builder/party", json={"members": [defaults["build"]]})
+        assert response.status_code == 200, response.text
+        assert seen == [False]
+
+    async def test_threat_list(
+        self, client: AsyncClient, defaults: dict, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        seen: list[bool] = []
+        original = builder_service._threat_list_out
+
+        def spy(*args: object) -> object:
+            seen.append(_loop_running_here())
+            return original(*args)  # type: ignore[arg-type]
+
+        monkeypatch.setattr(builder_service, "_threat_list_out", spy)
+        response = await client.post("/api/v1/builder/threats", json={"build": defaults["build"]})
+        assert response.status_code == 200, response.text
+        assert seen == [False]
 
 
 class TestInvalidParty:

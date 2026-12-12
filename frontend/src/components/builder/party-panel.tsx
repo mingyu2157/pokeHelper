@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { Attributions } from "@/components/attribution";
 import {
@@ -37,6 +37,14 @@ import { PARTY_LIMIT, useParty, type PartyMember } from "./party";
  * 이 화면은 숫자를 만들지 않는다.
  */
 
+/**
+ * 파티를 바꾼 뒤 이만큼 더 바뀌지 않으면 분석을 보낸다.
+ *
+ * 브라우저에서 요청을 취소해도 서버는 이미 시작한 계산을 끝까지 한다. 연달아 넣을 때마다
+ * 보내면 계산이 서버에 쌓여, 운영에서 60초를 넘겨 504 가 났다 (2026-12-13).
+ */
+const PARTY_SETTLE_MS = 700;
+
 type State =
   | { kind: "idle" }
   | { kind: "loading" }
@@ -66,21 +74,50 @@ function Name({ name }: { name: string | null }) {
 export function PartyPanel({ current }: { current: PartyMember }) {
   const party = useParty();
   const [state, setState] = useState<State>({ kind: "idle" });
-  // 파티를 연달아 바꾸면 요청이 겹친다. 마지막에 보낸 요청의 응답만 화면에 둔다.
+  // 파티를 연달아 바꾸면 요청이 겹친다. 마지막에 바꾼 파티의 응답만 화면에 둔다.
   const latest = useRef(0);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const inflight = useRef<AbortController | null>(null);
   const inParty = party.has(current.build.pokemon_id);
 
-  async function analyze(members: PartyMember[]) {
+  useEffect(
+    () => () => {
+      if (timer.current !== null) clearTimeout(timer.current);
+      inflight.current?.abort();
+    },
+    [],
+  );
+
+  /**
+   * 파티를 바꿨을 때는 바로 보내지 않는다. `PARTY_SETTLE_MS` 동안 또 바뀌면 이전 것은 보내지 않는다.
+   * 분석 버튼은 사용자가 직접 누른 것이라 기다리지 않는다 (`wait = 0`).
+   */
+  function analyze(members: PartyMember[], wait = PARTY_SETTLE_MS) {
     const ticket = ++latest.current;
+    if (timer.current !== null) clearTimeout(timer.current);
+    timer.current = null;
+    inflight.current?.abort();
+    inflight.current = null;
     if (members.length === 0) {
       setState({ kind: "idle" });
       return;
     }
     setState({ kind: "loading" });
+    timer.current = setTimeout(() => {
+      timer.current = null;
+      void send(members, ticket);
+    }, wait);
+  }
+
+  async function send(members: PartyMember[], ticket: number) {
+    const controller = new AbortController();
+    inflight.current = controller;
     try {
-      const data = await postParty(members.map((member) => member.build));
+      const builds = members.map((member) => member.build);
+      const data = await postParty(builds, controller.signal);
       if (ticket === latest.current) setState({ kind: "ok", data, members });
     } catch (error) {
+      // 취소한 요청(AbortError)도 여기로 온다. 이미 새 파티가 있으니 조용히 버린다.
       if (ticket !== latest.current) return;
       const message =
         error instanceof BuildRejectedError
@@ -89,15 +126,17 @@ export function PartyPanel({ current }: { current: PartyMember }) {
             ? `계산 실패: ${error.message}`
             : "알 수 없는 오류";
       setState({ kind: "error", message });
+    } finally {
+      if (inflight.current === controller) inflight.current = null;
     }
   }
 
   function put(member: PartyMember) {
-    void analyze(party.put(member));
+    analyze(party.put(member));
   }
 
   function remove(index: number) {
-    void analyze(party.remove(index));
+    analyze(party.remove(index));
   }
 
   const report = state.kind === "ok" ? state : null;
@@ -126,7 +165,7 @@ export function PartyPanel({ current }: { current: PartyMember }) {
             type="button"
             className="rounded bg-violet-700 px-4 py-2 text-sm font-semibold text-white hover:bg-violet-600 disabled:opacity-40"
             disabled={party.members.length === 0 || state.kind === "loading"}
-            onClick={() => void analyze(party.members)}
+            onClick={() => analyze(party.members, 0)}
           >
             {state.kind === "loading" ? "분석 중…" : report ? "다시 분석" : "파티 약점 분석"}
           </button>

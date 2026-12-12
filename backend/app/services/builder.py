@@ -11,6 +11,7 @@
 
 from __future__ import annotations
 
+import asyncio
 from collections.abc import Iterable
 from dataclasses import dataclass, field
 from functools import lru_cache
@@ -563,7 +564,14 @@ async def threat_list(session: AsyncSession, request: ThreatRequest) -> ThreatLi
     notes = _Notes()
     me = _my_build(request.build, notes)
     entries = await repo.ranked_entries(session, snapshot_id=snapshot.id, limit=request.limit)
+    # 계산은 수 초 걸리는 CPU 작업이다. 이벤트 루프에서 돌리면 그동안 이 워커가 헬스체크도
+    # 받지 못한다 (2026-12-13 파티 분석 504). DB 는 위에서 끝냈고 스레드에는 순수 데이터만 넘긴다.
+    return await asyncio.to_thread(_threat_list_out, snapshot, me, notes, entries)
 
+
+def _threat_list_out(
+    snapshot: repo.SnapshotInfo, me: BattleBuild, notes: _Notes, entries: list[repo.MetaEntry]
+) -> ThreatListOut:
     opponents: list[tuple[tuple[int, int, int], OpponentThreatOut]] = []
     for entry in entries:
         evaluated = _evaluate_opponent(me, entry.pokemon_id, entry.data, notes)
@@ -1184,8 +1192,19 @@ async def party_report(session: AsyncSession, request: PartyRequest) -> PartyOut
     members = [_my_build(member, notes) for member in request.members]
     for member in members:
         _note_unmodeled_abilities(notes, member)
-    party_ids = {member.pokemon_id for member in request.members}
     entries = await repo.ranked_entries(session, snapshot_id=snapshot.id, limit=request.limit)
+    # threat_list 와 같은 이유로 계산은 스레드에서 돈다. 파티 6마리면 운영에서 10초를 넘는다.
+    return await asyncio.to_thread(_party_out, snapshot, request, members, notes, entries)
+
+
+def _party_out(
+    snapshot: repo.SnapshotInfo,
+    request: PartyRequest,
+    members: list[BattleBuild],
+    notes: _Notes,
+    entries: list[repo.MetaEntry],
+) -> PartyOut:
+    party_ids = {member.pokemon_id for member in request.members}
     context = _context()
 
     sampled: dict[str, list[tuple[Sample, BattleBuild]]] = {}

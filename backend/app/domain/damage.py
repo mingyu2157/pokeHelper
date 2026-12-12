@@ -136,12 +136,6 @@ def nominal(boosts: Iterable[Boost]) -> float:
     return math.prod(boost.multiplier for boost in boosts)
 
 
-def _apply_effectiveness(damage: int, type_effectiveness: float) -> int:
-    """상성 2배는 곱하고, 반감은 한 번 반감할 때마다 내린다 (floor(d/4) == floor(floor(d/2)/2))."""
-    ratio = Fraction(repr(type_effectiveness))
-    return damage * ratio.numerator // ratio.denominator
-
-
 @dataclass(frozen=True)
 class Modifiers:
     """기초 데미지 전후에 곱하는 배율.
@@ -189,14 +183,21 @@ class Modifiers:
         if self.screen != NEUTRAL:
             final_values.insert(0, chain_value(self.screen))
         final = chain(final_values)
+        # 배율 변환은 roll 마다 같은 값이다. 반복 밖에서 한 번만 한다 — 소수 → 분수 변환이
+        # 분석 시간의 40% 를 차지했다 (2026-12-13, 파티 분석 504).
+        stab = chain_value(self.stab) if self.stab != NEUTRAL else None
+        effectiveness = Fraction(repr(self.type_effectiveness))
+        burn = chain_value(BURN_MULTIPLIER) if self.burn else None
         rolls = []
         for roll in DAMAGE_ROLLS:
             value = damage * roll // ROLL_SCALE
-            if self.stab != NEUTRAL:
-                value = modify(value, chain_value(self.stab))
-            value = _apply_effectiveness(value, self.type_effectiveness)
-            if self.burn:
-                value = modify(value, chain_value(BURN_MULTIPLIER))
+            if stab is not None:
+                value = modify(value, stab)
+            # 상성 2배는 곱하고, 반감은 한 번 반감할 때마다 내린다
+            # (floor(d/4) == floor(floor(d/2)/2)).
+            value = value * effectiveness.numerator // effectiveness.denominator
+            if burn is not None:
+                value = modify(value, burn)
             if final != NEUTRAL_CHAIN:
                 value = modify(value, final)
             rolls.append(max(value, MINIMUM_DAMAGE))
