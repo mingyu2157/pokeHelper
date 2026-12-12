@@ -120,6 +120,17 @@ class TestModifierChainIsMainline:
         assert Modifiers(type_effectiveness=0.5).apply(100)[0] == 42
         assert Modifiers(type_effectiveness=0.25).apply(100)[0] == 21
 
+    def test_stab_resist_burn_floor_in_one_roll(self):
+        """자속·반감·화상이 한 roll 안에서 차례로 내림된다.
+
+        2026-12-13 배율 변환을 roll 반복 밖으로 뺐다. 바꾸기 전 코드에서도 통과하는 백투백 단정이다.
+
+        최소: 85 → ×1.5=127.5→127 → ×0.25=31 → ×0.5=15.5→15
+        최대: 100 → 150 → 37 → 18.5→18
+        """
+        rolls = Modifiers(stab=1.5, type_effectiveness=0.25, burn=True).apply(100)
+        assert (rolls[0], rolls[-1]) == (15, 18)
+
     def test_power_stage_rounds_power(self):
         """위력 단계: 위력 60 × 1.5 = 90, 위력 50 × 1.3(5325) = 65.003 → 65."""
         technician = Boost.of(Stage.POWER, 1.5)
