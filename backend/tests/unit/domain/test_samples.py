@@ -12,12 +12,14 @@ from app.domain.samples import (
     MetaDistribution,
     RatedOption,
     RatedSpread,
+    Sample,
     SynthesisRules,
     conflicts,
     select_abilities,
     select_items,
     select_moves,
     synthesize,
+    with_item_variants,
 )
 
 DATA = Path(__file__).resolve().parents[3] / "data"
@@ -164,6 +166,47 @@ class TestSynthesize:
         dist = distribution([(PHYSICAL, 30)], [("adamant", 40)], [], [("x", 99)])
         (sample,) = synthesize(dist, natures, mega_capable=False)
         assert sample.item is None
+
+
+def _sample(item, rate=10.0):
+    return Sample(
+        spread=RatedSpread(PHYSICAL, rate),
+        nature=RatedOption("adamant", 50),
+        item=RatedOption(item, rate) if item is not None else None,
+        ability=RatedOption("x", 99),
+    )
+
+
+class TestWithItemVariants:
+    """동등 분할 — (앞 head 개 안 / 밖) × (이미 본 도구 / 새 도구 / 도구 없음) 을 한 칸씩 본다."""
+
+    def test_adds_first_sample_of_each_missing_item(self):
+        samples = [
+            _sample("scarf"),
+            _sample("scarf"),
+            _sample("balloon"),
+            _sample("scarf"),
+            _sample("balloon"),
+            _sample("vest"),
+        ]
+        assert with_item_variants(samples, head=2) == (0, 1, 2, 5)
+
+    def test_items_already_in_head_are_not_repeated(self):
+        samples = [_sample("scarf"), _sample("balloon"), _sample("balloon"), _sample("scarf")]
+        assert with_item_variants(samples, head=2) == (0, 1)
+
+    def test_no_item_counts_as_its_own_item(self):
+        samples = [_sample("scarf"), _sample(None), _sample(None)]
+        assert with_item_variants(samples, head=1) == (0, 1)
+
+    @pytest.mark.parametrize(("head", "expected"), [(0, (0, 2)), (3, (0, 1, 2)), (9, (0, 1, 2))])
+    def test_head_boundaries(self, head, expected):
+        """경계값 분석 — head 0 이면 도구별 대표만, 길이 이상이면 전부."""
+        samples = [_sample("scarf"), _sample("scarf"), _sample("balloon")]
+        assert with_item_variants(samples, head=head) == expected
+
+    def test_empty(self):
+        assert with_item_variants([], head=5) == ()
 
 
 class TestSelectMoves:

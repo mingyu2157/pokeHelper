@@ -29,6 +29,7 @@ from app.ingestion.base import (
 )
 from app.main import app
 from app.schemas.meta import MAX_ENTRY_LIMIT
+from app.services import builder as builder_service
 from app.services.builder import (
     BASE_ASSUMPTIONS,
     CANDIDATE_ASSUMPTIONS,
@@ -476,6 +477,32 @@ class TestParty:
         assert response.status_code == 200, response.text
         for weakness in response.json()["weaknesses"]:
             assert [c["member"] for c in weakness["checks"]] == [0, 1]
+
+    async def test_alternatives_follow_in_cover_order(self, party: dict) -> None:
+        """대표 샘플 다음에 나머지 샘플이 잘 받아주는 순으로 온다 (2026-12-12 사용자 결정)."""
+        for mate in party["teammates"]:
+            samples = [mate, *mate["alternatives"]]
+            keys = [(-s["covered"], -s["switch_wins"], -s["face_wins"]) for s in samples]
+            assert keys == sorted(keys)
+            for alternative in mate["alternatives"]:
+                assert alternative["build"]["pokemon_id"] == mate["pokemon_id"]
+                assert [c["weakness"] for c in alternative["covers"]] == party["targets"]
+
+    async def test_other_items_are_judged_too(
+        self, client: AsyncClient, defaults: dict, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        """도구별 대표 샘플 — 상위 샘플 밖의 도구도 판정에 들어온다.
+
+        이 메타의 보만다 샘플은 4개뿐이라 기본값(상위 5개)으로는 생명의구슬이 이미 들어 있다.
+        상위를 1개로 줄여야 "상위 밖 도구를 더하는" 동작만 따로 확인된다.
+        """
+        monkeypatch.setattr(builder_service, "TEAMMATE_SAMPLES", 1)
+        response = await client.post("/api/v1/builder/party", json={"members": [defaults["build"]]})
+        assert response.status_code == 200, response.text
+        (salamence,) = [m for m in response.json()["teammates"] if m["pokemon_id"] == "salamence"]
+        samples = [salamence, *salamence["alternatives"]]
+        assert len(samples) == 2
+        assert {s["sample"]["item"]["option_id"] for s in samples} == {"salamencite", "lifeorb"}
 
     async def test_full_party_gets_no_teammates(self, client: AsyncClient, defaults: dict) -> None:
         """여섯 마리면 동료를 더 넣을 자리가 없다 (같은 포켓몬 중복은 여기서 검사하지 않는다)."""

@@ -5,6 +5,7 @@
 
 from fastapi import Depends, FastAPI, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from prometheus_client import CONTENT_TYPE_LATEST, generate_latest
 from prometheus_fastapi_instrumentator import Instrumentator
 from prometheus_fastapi_instrumentator import metrics as instrumentator_metrics
@@ -38,6 +39,12 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ★ 응답 압축 ★ 파티 분석 응답이 동료 샘플별 판정을 전부 싣게 되면서 1마리 파티도
+# 약 620KB 가 됐다 (2026-12-12 실측). 같은 판정 구조가 반복되는 JSON 이라 gzip 으로
+# 약 24KB(1/26)까지 준다. ALB·Envoy 는 압축하지 않고 그대로 통과시킨다.
+# 1KB 미만(/health 등)은 압축하는 비용이 더 커서 그대로 보낸다.
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 
 # 도메인 예외를 422 로 옮긴다. 불가능한 입력은 서버 오류가 아니다.
 register_handlers(app)

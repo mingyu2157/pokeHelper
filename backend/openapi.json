@@ -2553,6 +2553,14 @@
       },
       "TeammateOut": {
         "properties": {
+          "alternatives": {
+            "description": "판정한 나머지 샘플. 잘 받아주는 순이고, 하나도 못 받는 샘플도 포함한다",
+            "items": {
+              "$ref": "#/components/schemas/TeammateSampleOut"
+            },
+            "title": "Alternatives",
+            "type": "array"
+          },
           "build": {
             "$ref": "#/components/schemas/BuildIn",
             "description": "파티에 넣을 때 그대로 쓰는 샘플"
@@ -2617,9 +2625,52 @@
           "covered",
           "switch_wins",
           "face_wins",
-          "covers"
+          "covers",
+          "alternatives"
         ],
         "title": "TeammateOut",
+        "type": "object"
+      },
+      "TeammateSampleOut": {
+        "description": "동료 포켓몬의 샘플 하나와 그 샘플의 약점별 판정.",
+        "properties": {
+          "build": {
+            "$ref": "#/components/schemas/BuildIn",
+            "description": "파티에 넣을 때 그대로 쓰는 샘플"
+          },
+          "covered": {
+            "description": "대면이나 교체로 이기는 약점 수",
+            "title": "Covered",
+            "type": "integer"
+          },
+          "covers": {
+            "items": {
+              "$ref": "#/components/schemas/CoverOut"
+            },
+            "title": "Covers",
+            "type": "array"
+          },
+          "face_wins": {
+            "title": "Face Wins",
+            "type": "integer"
+          },
+          "sample": {
+            "$ref": "#/components/schemas/SampleOut"
+          },
+          "switch_wins": {
+            "title": "Switch Wins",
+            "type": "integer"
+          }
+        },
+        "required": [
+          "sample",
+          "build",
+          "covered",
+          "switch_wins",
+          "face_wins",
+          "covers"
+        ],
+        "title": "TeammateSampleOut",
         "type": "object"
       },
       "ThreatDetailOut": {

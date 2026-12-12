@@ -32,6 +32,7 @@ export type PartyReport = components["schemas"]["PartyOut"];
 export type Weakness = components["schemas"]["WeaknessOut"];
 export type MemberCheck = components["schemas"]["MemberCheckOut"];
 export type Teammate = components["schemas"]["TeammateOut"];
+export type TeammateSample = components["schemas"]["TeammateSampleOut"];
 export type Cover = components["schemas"]["CoverOut"];
 export type Outcome = Cover["face"];
 export type Order = Cover["face_order"];

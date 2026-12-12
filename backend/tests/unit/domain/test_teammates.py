@@ -32,6 +32,7 @@ from app.domain.teammates import (
     duel_outcome,
     fastest_hits,
     is_walled,
+    ranked_fits,
     switch_outcome,
 )
 from app.domain.typechart import PokemonType as T
@@ -255,3 +256,25 @@ class TestBestFit:
     def test_no_samples(self, context, weavile):
         with pytest.raises(InvalidParty):
             best_fit(context, [], [weavile])
+
+
+class TestRankedFits:
+    """동등 분할 — 받아주는 샘플 / 못 받는 샘플 / 같은 결과 샘플이 섞였을 때의 순서."""
+
+    def test_all_samples_in_cover_order(self, context, dragonite, corviknight, weavile):
+        fits = ranked_fits(context, [dragonite, corviknight], [weavile])
+        assert [fit.sample for fit in fits] == [1, 0]
+        assert [fit.covered for fit in fits] == [1, 0]
+
+    def test_ties_keep_input_order(self, context, corviknight, dragonite, weavile):
+        """같은 결과면 앞의 샘플(채용률 곱 순)이 앞선다 — 안정 정렬."""
+        fits = ranked_fits(context, [dragonite, corviknight, corviknight], [weavile])
+        assert [fit.sample for fit in fits] == [1, 2, 0]
+
+    def test_best_fit_is_the_first(self, context, dragonite, corviknight, weavile):
+        samples = [dragonite, corviknight]
+        assert best_fit(context, samples, [weavile]) == ranked_fits(context, samples, [weavile])[0]
+
+    def test_no_samples(self, context, weavile):
+        with pytest.raises(InvalidParty):
+            ranked_fits(context, [], [weavile])
