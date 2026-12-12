@@ -90,7 +90,7 @@ export function CandidatesPanel({
           목표 {goals.length}/{MAX_GOALS}
         </h2>
         <p className="text-xs text-slate-500">
-          위협 목록 기본 줄의 &lsquo;버티기 목표&rsquo;·&lsquo;확정타 목표&rsquo;·&lsquo;추월 목표&rsquo;로
+          약점 분석 기본 줄의 &lsquo;버티기 목표&rsquo;·&lsquo;확정타 목표&rsquo;·&lsquo;추월 목표&rsquo;로
           고릅니다. 목표를 모두 만족하는 성격·도구·노력치를 찾습니다.
         </p>
       </div>

@@ -181,8 +181,9 @@ jobs:
     steps:
       - uses: actions/checkout@v7
 
+      # 운영과 같게 커밋 SHA 12자를 굽는다 (push-images.ps1). 아래 헬스체크가 그 값을 확인한다.
       - name: backend prod 이미지 빌드
-        run: docker build --target prod -t pokehelper-backend:ci ./backend
+        run: docker build --target prod --build-arg BUILD_COMMIT="${GITHUB_SHA::12}" -t pokehelper-backend:ci ./backend
 
       - name: frontend prod 이미지 빌드
         run: docker build --target prod -t pokehelper-frontend:ci ./frontend
@@ -226,6 +227,13 @@ jobs:
             sleep 1
           done
           curl -fs http://localhost:8000/health | tee /dev/stderr | grep -q '"status":"ok"'
+
+          # ★ 빌드 인자가 /health 까지 닿는가 ★ Dockerfile 의 ARG/ENV 가 빠지거나 다른 단계로
+          # 옮겨지면 운영 /health 가 조용히 "unknown" 이 되고, 배포 확인 수단이 사라진다.
+          expected="${GITHUB_SHA::12}"
+          curl -fs http://localhost:8000/health | grep -q "\"commit\":\"$expected\"" \
+            || { echo "::error::/health 의 commit 이 $expected 가 아니다 - BUILD_COMMIT 이 이미지에 안 들어갔다"; exit 1; }
+          echo "commit 확인: $expected"
 
           echo "--- 기동 로그 ---"
           docker logs prodsmoke

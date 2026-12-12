@@ -146,6 +146,30 @@ def synthesize(
     return tuple(sample for _, _, sample in candidates[: rules.max_samples])
 
 
+def with_item_variants(samples: Sequence[Sample], head: int) -> tuple[int, ...]:
+    """앞 `head` 개에 더해, 거기 없는 도구마다 그 도구의 첫 샘플을 하나씩 고른다.
+
+    파티 동료 후보용이다 (2026-12-12 사용자 결정). 합성 샘플은 채용률 곱 순이라 앞쪽이
+    대부분 1위 도구로 채워진다. 그러면 "같은 포켓몬, 다른 도구" 샘플이 판정에 들어오지
+    않는다 — 파티원과 도구가 겹칠 때 고를 대안이 사라진다.
+
+    돌려주는 것은 `samples` 의 인덱스다. 앞 `head` 개가 먼저, 이어서 도구별 대표가
+    `samples` 순서(= 채용률 곱 순)대로 온다. 도구 없음(None)도 하나의 도구로 센다.
+    """
+    chosen = list(range(max(0, min(head, len(samples)))))
+    seen = {_item_key(samples[index]) for index in chosen}
+    for index in range(len(chosen), len(samples)):
+        key = _item_key(samples[index])
+        if key not in seen:
+            seen.add(key)
+            chosen.append(index)
+    return tuple(chosen)
+
+
+def _item_key(sample: Sample) -> str | None:
+    return sample.item.option_id if sample.item is not None else None
+
+
 def select_moves(
     moves: Sequence[RatedOption],
     dex: MoveDex,

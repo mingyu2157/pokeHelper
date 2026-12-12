@@ -9,7 +9,9 @@ import {
   type SpreadIn,
 } from "@/lib/api/builder";
 
-import { NatureName, STATS, natureLabel, optionName } from "./labels";
+import { ChoicePicker, type PickerOption } from "./choice-picker";
+import { NatureName, STATS, natureEffect, optionName } from "./labels";
+import { NatureTable } from "./nature-table";
 
 /**
  * 내 샘플 편집 — 접으면 한 줄 요약, 펼치면 입력 폼.
@@ -22,18 +24,26 @@ export const MAX_POINTS_PER_STAT = 32;
 export const MAX_TOTAL_POINTS = 66;
 const MAX_MOVES = 4;
 
-const SELECT =
-  "block w-full rounded-md border border-slate-700 bg-slate-950 px-3 py-2 text-sm text-slate-100 focus:border-sky-500 focus:outline-none";
-
-function choiceLabel(choice: Choice): string {
-  const name = optionName(choice);
-  return choice.rate === null ? name : `${name} · ${choice.rate.toFixed(1)}%`;
+function choiceOption(choice: Choice, group?: string): PickerOption {
+  return {
+    value: choice.option_id,
+    label: optionName(choice),
+    hint: choice.rate === null ? undefined : `${choice.rate.toFixed(1)}%`,
+    group,
+  };
 }
 
-function moveLabel(choice: MoveChoice): string {
-  const base = choiceLabel(choice);
-  return choice.computed ? base : `${base} (계산 안 함)`;
+function moveOption(choice: MoveChoice): PickerOption {
+  const option = choiceOption(
+    choice,
+    choice.computed ? "공격 기술" : "변화 기술 · 위력이 바뀌는 기술 (데미지 계산 안 함)",
+  );
+  if (choice.computed) return option;
+  return { ...option, hint: [option.hint, "계산 안 함"].filter(Boolean).join(" · ") };
 }
+
+const STAT_BUTTON =
+  "rounded border border-slate-700 px-1.5 py-0.5 text-[11px] text-slate-400 hover:bg-slate-800 hover:text-slate-200 disabled:opacity-30";
 
 export function totalPoints(spread: SpreadIn): number {
   return STATS.reduce((sum, { key }) => sum + (spread[key] ?? 0), 0);
@@ -47,6 +57,17 @@ export function buildProblems(build: BuildIn): string[] {
   if (build.moves.length === 0) problems.push("기술을 하나 이상 고르세요.");
   if (new Set(build.moves).size !== build.moves.length) problems.push("같은 기술을 두 번 골랐습니다.");
   return problems;
+}
+
+/** 파티 목록에 저장하는 한 줄 요약 (예: "A32S32 고집(공격+/특수공격−) @구애스카프"). */
+export function memberSummary(build: BuildIn, defaults: BuildDefault): string {
+  const nature = defaults.natures.find((c) => c.option_id === build.nature);
+  const item = defaults.items.find((c) => c.option_id === build.item);
+  return [
+    notation(build.spread),
+    nature ? `${optionName(nature)}(${natureEffect(nature)})` : build.nature,
+    item ? `@${optionName(item)}` : build.item ? `@${build.item}` : "도구 없음",
+  ].join(" ");
 }
 
 export function SampleSummary({ build, defaults }: { build: BuildIn; defaults: BuildDefault }) {
@@ -86,19 +107,38 @@ export function SampleEditor({
   const spread = build.spread;
   const total = totalPoints(spread);
   const moves = build.moves;
-  const moveChoices = defaults.moves;
-  const computed = moveChoices.filter((c) => c.computed);
-  const uncomputed = moveChoices.filter((c) => !c.computed);
+  // 공격 기술을 먼저, 그 안에서는 백엔드가 준 순서(채용률 순) 그대로.
+  const moveOptions = [
+    ...defaults.moves.filter((c) => c.computed),
+    ...defaults.moves.filter((c) => !c.computed),
+  ].map(moveOption);
+  const abilityOptions = defaults.abilities.map((c) => choiceOption(c));
+  const itemOptions = defaults.items.map((c) => choiceOption(c));
+
+  function putStat(key: keyof SpreadIn, value: number) {
+    const clamped = Math.max(0, Math.min(MAX_POINTS_PER_STAT, value));
+    onChange({ spread: { ...spread, [key]: clamped } });
+  }
 
   function setStat(key: keyof SpreadIn, raw: string) {
     const parsed = Number.parseInt(raw, 10);
-    const value = Number.isNaN(parsed) ? 0 : Math.max(0, Math.min(MAX_POINTS_PER_STAT, parsed));
-    onChange({ spread: { ...spread, [key]: value } });
+    putStat(key, Number.isNaN(parsed) ? 0 : parsed);
   }
 
-  function setMove(index: number, value: string) {
+  /**
+   * max 는 32 와 "지금 값 + 남은 포인트" 중 작은 값이다 (2026-12-12 사용자 결정).
+   * 총합 66 을 넘기지 않으므로 32·32·2 기본형이 버튼 세 번으로 끝난다.
+   * 이미 66 을 넘긴 상태면 지금 값보다 내려가지 않는다 — 누른다고 값이 줄면 놀란다.
+   */
+  function maxFor(key: keyof SpreadIn): number {
+    const current = spread[key] ?? 0;
+    const remaining = MAX_TOTAL_POINTS - total;
+    return Math.max(current, Math.min(MAX_POINTS_PER_STAT, current + remaining));
+  }
+
+  function setMove(index: number, value: string | null) {
     const next = [...moves];
-    if (value === "") next.splice(index, 1);
+    if (value === null) next.splice(index, 1);
     else if (index < next.length) next[index] = value;
     else next.push(value);
     onChange({ moves: next });
@@ -106,51 +146,38 @@ export function SampleEditor({
 
   return (
     <div className="space-y-5">
-      <div className="grid gap-4 sm:grid-cols-3">
-        <label className="space-y-1.5 text-sm text-slate-300">
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="space-y-1.5 text-sm text-slate-300">
           <span>특성</span>
-          <select
-            className={SELECT}
+          <ChoicePicker
+            ariaLabel="특성"
+            options={abilityOptions}
             value={build.ability}
-            onChange={(event) => onChange({ ability: event.target.value })}
-          >
-            {defaults.abilities.map((choice) => (
-              <option key={choice.option_id} value={choice.option_id}>
-                {choiceLabel(choice)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1.5 text-sm text-slate-300">
+            onChange={(value) => {
+              if (value !== null) onChange({ ability: value });
+            }}
+          />
+        </div>
+        <div className="space-y-1.5 text-sm text-slate-300">
           <span>도구</span>
-          <select
-            className={SELECT}
-            value={build.item ?? ""}
-            onChange={(event) => onChange({ item: event.target.value || null })}
-          >
-            <option value="">없음</option>
-            {defaults.items.map((choice) => (
-              <option key={choice.option_id} value={choice.option_id}>
-                {choiceLabel(choice)}
-              </option>
-            ))}
-          </select>
-        </label>
-        <label className="space-y-1.5 text-sm text-slate-300">
-          <span>성격</span>
-          <select
-            className={SELECT}
-            value={build.nature}
-            onChange={(event) => onChange({ nature: event.target.value })}
-          >
-            {defaults.natures.map((choice) => (
-              <option key={choice.option_id} value={choice.option_id}>
-                {natureLabel(choice)}
-                {choice.rate === null ? "" : ` · ${choice.rate.toFixed(1)}%`}
-              </option>
-            ))}
-          </select>
-        </label>
+          <ChoicePicker
+            ariaLabel="도구"
+            options={itemOptions}
+            value={build.item ?? null}
+            emptyLabel="없음"
+            placeholder="이름 일부를 입력하세요"
+            onChange={(value) => onChange({ item: value })}
+          />
+        </div>
+      </div>
+
+      <div className="space-y-1.5 text-sm text-slate-300">
+        <span>성격</span>
+        <NatureTable
+          natures={defaults.natures}
+          value={build.nature}
+          onChange={(value) => onChange({ nature: value })}
+        />
       </div>
 
       <div className="space-y-2">
@@ -181,9 +208,10 @@ export function SampleEditor({
         </div>
         <div className="grid grid-cols-3 gap-3 sm:grid-cols-6">
           {STATS.map(({ key, label }) => (
-            <label key={key} className="space-y-1 text-center text-sm text-slate-400">
-              <span>{label}</span>
+            <div key={key} className="space-y-1 text-center text-sm text-slate-400">
+              <label htmlFor={`stat-${key}`}>{label}</label>
               <input
+                id={`stat-${key}`}
                 type="number"
                 min={0}
                 max={MAX_POINTS_PER_STAT}
@@ -191,7 +219,27 @@ export function SampleEditor({
                 value={spread[key] ?? 0}
                 onChange={(event) => setStat(key, event.target.value)}
               />
-            </label>
+              <div className="flex justify-center gap-1">
+                <button
+                  type="button"
+                  className={STAT_BUTTON}
+                  aria-label={`${label} 0`}
+                  disabled={(spread[key] ?? 0) === 0}
+                  onClick={() => putStat(key, 0)}
+                >
+                  0
+                </button>
+                <button
+                  type="button"
+                  className={STAT_BUTTON}
+                  aria-label={`${label} 최대`}
+                  disabled={maxFor(key) === (spread[key] ?? 0)}
+                  onClick={() => putStat(key, maxFor(key))}
+                >
+                  max
+                </button>
+              </div>
+            </div>
           ))}
         </div>
       </div>
@@ -202,30 +250,15 @@ export function SampleEditor({
         </p>
         <div className="grid gap-3 sm:grid-cols-2">
           {Array.from({ length: Math.min(moves.length + 1, MAX_MOVES) }, (_, index) => (
-            <select
+            <ChoicePicker
               key={index}
-              className={SELECT}
-              value={moves[index] ?? ""}
-              onChange={(event) => setMove(index, event.target.value)}
-            >
-              <option value="">{index < moves.length ? "(빼기)" : "(기술 추가)"}</option>
-              <optgroup label="공격 기술">
-                {computed.map((choice) => (
-                  <option key={choice.option_id} value={choice.option_id}>
-                    {moveLabel(choice)}
-                  </option>
-                ))}
-              </optgroup>
-              {uncomputed.length > 0 && (
-                <optgroup label="변화 기술 · 위력이 바뀌는 기술 (데미지 계산 안 함)">
-                  {uncomputed.map((choice) => (
-                    <option key={choice.option_id} value={choice.option_id}>
-                      {moveLabel(choice)}
-                    </option>
-                  ))}
-                </optgroup>
-              )}
-            </select>
+              ariaLabel={`기술 ${index + 1}`}
+              options={moveOptions}
+              value={moves[index] ?? null}
+              emptyLabel={index < moves.length ? "(빼기)" : "(기술 추가)"}
+              placeholder="기술 이름 일부를 입력하세요"
+              onChange={(value) => setMove(index, value)}
+            />
           ))}
         </div>
         <p className="text-xs text-slate-500">

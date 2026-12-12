@@ -231,7 +231,10 @@ docker compose exec backend uv run mypy app/domain/
 - 운영 DB 는 시점 복구(PITR) 리허설을 두 번 완주했다 — ECS 기준(2026-11-26) 복원 34분 · 전환 4분 53초,
   쿠버네티스 기준(2026-12-09) 복원 35분 30초 · 전환 73초 (전환은 측정 끝점이 다르다 — [infra/terraform/README.md](infra/terraform/README.md) 5-G).
 
-**아직 없는 것**: 골든 데미지 케이스(게임 실측 필요 — [ADR-003](docs/adr/003-damage-chain.md) 은 `잠정 채택`), E2E,
+- 데미지 계산은 계산기(스마트누오)와 **13건을 16 roll 단위로 대조**한다 — 본가식 보정 체인([ADR-034](docs/adr/034-mainline-damage-chain.md)).
+  게임 내 실측 대조는 0건이다.
+
+**아직 없는 것**: 게임 실측 골든 데미지 케이스, E2E,
 커버리지 CI 게이트, 운영 경보 수신처. 전체 목록은 [TEST_STRATEGY §6](docs/TEST_STRATEGY.md#6-현재-한계).
 
 ---
@@ -307,7 +310,7 @@ terraform apply infra.tfplan
 | | Phase | 내용 | 상태 |
 |---|---|---|---|
 | ✅ | 0 | 저장소 · Docker Compose · CI 뼈대 | 완료 |
-| ✅ | 1 | 도메인 계산 엔진 + 테스트 | 완료 (골든 데미지 케이스는 게임 실측 트랙으로 남음) |
+| ✅ | 1 | 도메인 계산 엔진 + 테스트 | 완료 (골든 데미지 케이스는 계산기 대조 13건, 게임 실측 0건) |
 | 🔄 | 2 | 데이터 수집 + DB | 수집 · 스냅샷 · 메타 화면 · 도구 한글명 매핑 완료 |
 | ⬜ | 3 | 선출 추천 API + 화면 | |
 | ⬜ | 4 | LLM 설명 레이어 | |

@@ -239,9 +239,14 @@ Write-Note "프로필 $AwsProfile / 리전 $Region"
 # 4. 빌드 + 푸시
 ############################################################
 
+# ★ 백엔드에는 태그(커밋 SHA)를 이미지 안에도 굽는다 ★
+#   /health 가 그 값을 commit 으로 보여 준다. 배포 뒤 브라우저로 /health 만 열어도
+#   새 버전이 떴는지, 롤아웃 중 옛 파드가 섞였는지 알 수 있다 (backend/Dockerfile prod).
+#   태그와 같은 변수를 쓰므로 -dirty 도 그대로 드러난다.
+#   프론트 Dockerfile 은 이 인자를 받지 않는다 — 넘기면 "쓰이지 않은 build-arg" 경고만 난다.
 $targets = @(
-    @{ Name = "backend"; Context = "./backend" },
-    @{ Name = "frontend"; Context = "./frontend" }
+    @{ Name = "backend"; Context = "./backend"; BuildArgs = @("--build-arg", "BUILD_COMMIT=$sha") },
+    @{ Name = "frontend"; Context = "./frontend"; BuildArgs = @() }
 ) | Where-Object { $Service -eq "all" -or $_.Name -eq $Service }
 
 $pushed = @()
@@ -258,9 +263,8 @@ foreach ($t in $targets) {
         "--platform", "linux/arm64",
         "--target", "prod",
         "-t", $image,
-        "--load",
-        $t.Context
-    )
+        "--load"
+    ) + $t.BuildArgs + @($t.Context)
 
     if ($DryRun) {
         Write-Note "(건너뜀) docker $($buildArgs -join ' ')"
@@ -307,13 +311,14 @@ foreach ($image in $pushed) { Write-Host "    $image" -ForegroundColor Green }
 
 Write-Host @"
 
-다음: 위 태그를 infra/terraform/terraform.tfvars 의 image_tag 에 넣는다.
-      ecs.tf 의 태스크 정의가 그 값을 참조한다. 기본값이 없으므로 비우면
-      terraform plan 이 멈춰 서서 값을 묻는다.
+다음: 위 태그를 deploy 저장소(pokeHelper-deploy)의
+      apps/pokehelper/overlays/prod/kustomization.yaml newTag 두 줄(backend·frontend)에
+      넣고 PR 을 main 에 머지한다. Argo CD 가 PreSync(db-migrate) 뒤 롤아웃한다 (ADR-026).
+      배포 뒤 https://paoriprofessor.click/health 의 commit 이 이 태그와 같으면 새 백엔드가 응답한 것이다.
 
       ★ `git rev-parse HEAD` 를 다시 돌려 쓰지 않는다. 푸시 후에 커밋이
-        늘어났으면 그 SHA 의 이미지는 ECR 에 없고, 태스크가
-        CannotPullContainerError 로 떨어진다. 위에 찍힌 태그를 쓴다.
+        늘어났으면 그 SHA 의 이미지는 ECR 에 없고, 파드가
+        ImagePullBackOff 로 멈춘다. 위에 찍힌 태그를 쓴다.
 
       태그는 커밋 SHA 이므로 **무엇이 떠 있는지 git 에서 되짚을 수 있다.**
 "@ -ForegroundColor DarkGray

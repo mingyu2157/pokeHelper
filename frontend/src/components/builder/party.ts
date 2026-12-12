@@ -83,18 +83,26 @@ function write(next: PartyMember[]) {
 export function useParty() {
   const members = useSyncExternalStore(subscribe, snapshot, () => EMPTY);
 
-  /** 같은 포켓몬이 이미 있으면 그 자리를 바꾼다. 꽉 찼으면 아무것도 하지 않는다. */
-  function put(member: PartyMember) {
+  /**
+   * 같은 포켓몬이 이미 있으면 그 자리를 바꾼다. 꽉 찼으면 아무것도 하지 않는다.
+   * 바뀐 뒤의 파티를 돌려준다 — 호출자가 그 목록으로 바로 다시 분석한다.
+   */
+  function put(member: PartyMember): PartyMember[] {
     const index = members.findIndex((m) => m.build.pokemon_id === member.build.pokemon_id);
+    let next = members;
     if (index >= 0) {
-      write(members.map((m, i) => (i === index ? member : m)));
+      next = members.map((m, i) => (i === index ? member : m));
     } else if (members.length < PARTY_LIMIT) {
-      write([...members, member]);
+      next = [...members, member];
     }
+    if (next !== members) write(next);
+    return next;
   }
 
-  function remove(index: number) {
-    write(members.filter((_, i) => i !== index));
+  function remove(index: number): PartyMember[] {
+    const next = members.filter((_, i) => i !== index);
+    write(next);
+    return next;
   }
 
   function has(pokemonId: string): boolean {
