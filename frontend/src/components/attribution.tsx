@@ -48,18 +48,26 @@ export function Attributions({
 /**
  * 수집 시각을 사람이 읽는 형태로.
  *
- * ★ 서버와 브라우저가 같은 문자열을 만들어야 한다 ★ `toLocaleString()` 을
- * 인자 없이 쓰면 서버(UTC 컨테이너)와 브라우저(KST)가 다른 문자열을 만들어
- * 하이드레이션 불일치가 난다. 시간대를 고정해 양쪽을 같게 만든다.
+ * ★ 서버와 브라우저가 같은 문자열을 만들어야 한다 ★ 다르면 하이드레이션 불일치가 난다.
+ *
+ * 처음에는 `toLocaleString()` 이 서버(UTC 컨테이너)와 브라우저(KST)의 시간대 차이로
+ * 어긋나서 `Intl.DateTimeFormat("ko-KR", { timeZone: "Asia/Seoul" })` 로 고정했다.
+ * 그래도 어긋났다 (2026-12-12): 시간대가 아니라 **로캘 데이터(ICU) 버전**이 달라서다.
+ * 컨테이너 Node 22(ICU 78)는 `오후 10:41` 대신 `PM 10:41` 을 내고 브라우저는 `오후` 를 낸다.
+ * 그래서 Intl 에 기대지 않고 UTC+9 를 직접 더해 숫자로만 조립한다.
+ * KST 는 1988 년 이후 서머타임이 없어 고정 오프셋이 정확하다.
  */
+const KST_OFFSET_MS = 9 * 60 * 60 * 1000;
+
 function formatCollectedAt(value: string): string {
   const parsed = new Date(value);
   if (Number.isNaN(parsed.getTime())) {
     return value;
   }
-  return new Intl.DateTimeFormat("ko-KR", {
-    timeZone: "Asia/Seoul",
-    dateStyle: "medium",
-    timeStyle: "short",
-  }).format(parsed);
+  const kst = new Date(parsed.getTime() + KST_OFFSET_MS);
+  const pad = (n: number) => String(n).padStart(2, "0");
+  return (
+    `${kst.getUTCFullYear()}. ${kst.getUTCMonth() + 1}. ${kst.getUTCDate()}. ` +
+    `${pad(kst.getUTCHours())}:${pad(kst.getUTCMinutes())}`
+  );
 }
