@@ -2866,3 +2866,59 @@
   - 응답이 커졌다 (1마리 파티 약 147KB → 621KB). 백엔드에 gzip 을 켜서 실제 전송은 23.8KB 다. gzip 은 이
     결정이 만든 후속 조치다.
   - 4 는 게임 규칙(같은 도구 금지 여부)을 단정하지 않는다. 규칙이 있다면 사용자가 경고를 보고 판단한다.
+
+## 2026-12-13 — 파티에 3~4마리를 채우면 약점 분석이 HTTP 504 로 실패하는 문제
+
+- 증상: 운영(paoriprofessor.click) 빌더에서 파티에 포켓몬을 3~4마리 넣으면 파티 패널에
+  "계산 실패: HTTP 504" 가 나왔다 (사용자 보고). 504 는 ALB 가 대기 시간(기본 60초) 동안 응답을 못 받아
+  끊었다는 뜻이다.
+- 기대 동작: 파티를 어떻게 바꾸든 마지막 파티의 분석 결과가 나와야 한다. 분석이 도는 동안에도 다른 요청과
+  헬스체크는 바로 응답해야 한다.
+- 재현 절차 (고치기 전 커밋 `723e0cf`, 로컬 개발 컨테이너. 분석 2건이 도는 중에 `/health` 를 잰다):
+```powershell
+cd C:\project\pokehelper
+git switch --detach 723e0cf
+docker compose restart backend
+$script = @'
+import json, threading, time, urllib.request as u
+B = "http://localhost:8000"
+m = [json.load(u.urlopen(f"{B}/api/v1/builder/defaults/{p}"))["build"] for p in ("garchomp", "latios", "cinderace")]
+def party():
+    body = json.dumps({"members": m}).encode()
+    r = u.Request(f"{B}/api/v1/builder/party", data=body, headers={"Content-Type": "application/json"})
+    u.urlopen(r, timeout=300).read()
+ts = [threading.Thread(target=party) for _ in range(2)]
+[t.start() for t in ts]
+time.sleep(0.5)
+t0 = time.perf_counter()
+u.urlopen(f"{B}/health").read()
+print("health", round(time.perf_counter() - t0, 2), "s")
+[t.join() for t in ts]
+'@
+$script | docker compose exec -T backend uv run python -
+git switch develop
+```
+- 재현 결과: 고치기 전 `health 7.53 s`, 고친 뒤(`609de38`) `health 0.05 s`. 위 PowerShell 형태로도 실행되는 것을
+  확인했다 (고친 코드에서 `health 0.18 s`).
+- 원인: 세 가지가 겹쳤다.
+  1. 파티 분석은 수 초 걸리는 순수 CPU 계산인데 `async def` 엔드포인트 안에서 그대로 돌았다. 그동안 그 워커의
+     이벤트 루프가 멈춰 다른 요청도 헬스체크도 받지 못한다. 운영 워커는 파드 2개 × gunicorn 2개 = 4개다.
+  2. 파티 패널은 넣고 뺄 때마다 분석을 바로 보냈다. 화면은 마지막 응답만 썼지만(티켓 번호), 서버는 앞 요청도
+     끝까지 계산했다. 연달아 넣으면 14초짜리 계산(운영, 3마리 단독 측정)이 같은 워커에 줄을 서서 60초를 넘겼다.
+  3. 계산 자체도 느렸다. 프로파일링하니 데미지 계산의 roll 16개 반복 안에서 자속·화상·상성 배율을 매번
+     `Fraction(repr(1.5))` 처럼 문자열에서 분수로 바꾸고 있었다. 분석 한 번에 240만 번, 시간의 약 40% 였다.
+  - 확인하지 않은 것: 운영 로그·파드 재시작 횟수는 보지 않았다. 헬스체크(readiness·liveness 기본 1초 제한)가
+    막혀 파드가 트래픽에서 빠지거나 재시작됐을 가능성은 추정이다.
+- 해결: Claude 가 네 가지 안(A 계산 반복 제거 / B 계산을 스레드로 / C 프론트 연속 요청 정리 / D ALB 대기 시간
+  늘리기)을 제시했고, 사용자가 추천안 "A+B+C 모두" 를 골랐다. D 는 증상만 가린다고 보고 제외했다.
+  - A `perf(domain)`: 배율 변환을 roll 반복 밖에서 한 번만 한다. 파티 두 개의 응답 JSON 전체(1.4MB)가 바꾸기
+    전과 바이트 단위로 같은 것을 확인했다. 로컬: 1마리 4.75→2.59초, 3마리 8.16→4.33초, 4마리 10.05→5.15초.
+  - B `fix(backend)`: DB 조회까지만 async 로 하고, 계산은 순수 데이터만 넘겨 `asyncio.to_thread` 로 돌린다
+    (위협 목록·파티 분석). 계산 함수가 루프 없는 스레드에서 불리는지 보는 통합 테스트 2건을 더했고, 스레드를
+    빼면 둘 다 실패하는 것을 확인했다.
+  - C `fix(frontend)`: 파티를 바꾸면 700ms 기다렸다 마지막 파티만 보내고, 응답을 기다리던 이전 요청은
+    `AbortController` 로 취소한다. 분석 버튼은 기다리지 않는다.
+- 배운 것: `async def` 는 "빠르다"가 아니라 "기다리는 동안 양보한다"는 뜻이다. CPU 계산은 양보할 틈이 없어서
+  async 안에 두면 오히려 워커 전체를 막는다. 그리고 브라우저에서 요청을 취소해도 서버 계산은 멈추지 않는다 —
+  화면에서 응답을 버리는 것(티켓)만으로는 서버 부하가 줄지 않는다.
+- 소요: 약 1시간 30분 (Claude 작업 기준 추정: 원인 측정·프로파일링 약 40분, 수정·검증 약 50분)
