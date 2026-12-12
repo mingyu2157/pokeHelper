@@ -212,6 +212,8 @@ export interface components {
              * @description 이 결과에 영향을 준 특성
              */
             abilities: components["schemas"]["NamedOptionOut"][];
+            /** @description HP 가 가득일 때 쓰러질 공격을 HP 1 로 버티게 한 도구 (기합의띠). 확정타가 데미지 % 보다 늦게 나오는 이유다 */
+            held_by?: components["schemas"]["NamedOptionOut"] | null;
             /** Hits Max */
             hits_max: number | null;
             /** Hits Min */
