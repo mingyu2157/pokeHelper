@@ -403,6 +403,32 @@ class TestSwitchIn:
         switch = evaluate_switch_in(context, chomp, weavile)
         assert switch.remaining == 1
         assert switch.duel.theirs[1].knockout.summary == "확정 1타"  # 띠는 이미 썼다
+        assert switch.duel.theirs[1].held_by is None
+
+
+class TestHeldBy:
+    """차등 단정 — 기합의띠를 든 한카리아스와 안 든 한카리아스의 같은 기술 줄을 비교한다."""
+
+    def test_sash_is_named_when_it_actually_holds(self, context, build, weavile):
+        sash = build("garchomp", "jolly", "roughskin", ["earthquake"], item="focussash")
+        punch = evaluate_base(context, sash, weavile).theirs[1]
+        assert punch.move_id == "icepunch" and punch.max_percent >= 100
+        assert punch.held_by == "focussash"
+        assert punch.knockout.summary == "확정 2타"
+
+    def test_not_named_without_the_item(self, context, build, weavile):
+        plain = build("garchomp", "jolly", "roughskin", ["earthquake"])
+        punch = evaluate_base(context, plain, weavile).theirs[1]
+        assert punch.held_by is None
+        assert punch.knockout.hits_min == 1
+
+    def test_not_named_when_the_hit_would_not_knock_out(self, context, build, weavile):
+        """경계값 분석 — 최고 roll 도 HP 에 못 미치는 기술이면 띠가 일하지 않는다."""
+        sash = build("garchomp", "jolly", "roughskin", ["earthquake"], item="focussash")
+        lines = evaluate_base(context, sash, weavile).theirs
+        assert any(line.max_percent < 100 for line in lines)  # 깨트리기 — 띠가 일하지 않는 줄
+        for line in lines:
+            assert (line.held_by == "focussash") == (line.max_percent >= 100)
 
     def test_mega_takes_the_hit_in_base_form(self, context, mega_salamence, garchomp):
         """교체 턴은 기본 폼(방어 80)으로, 다음 턴은 메가 폼(방어 130)으로 맞는다.
